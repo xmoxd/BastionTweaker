@@ -2,6 +2,15 @@
 
 All notable changes to Bastion Tweaker. Versions follow Semantic Versioning, and each release lists what is new, improved and fixed.
 
+## 0.6.1 - 2026-12-24
+
+Bastion Tweaker 0.6.1: maintenance release.
+
+### Improved
+
+- Small packaging fixes.
+- No functional change.
+
 ## 0.6.0 - 2026-12-23
 
 Bastion Tweaker 0.6.0: a setup program, and your vault kept safe.
