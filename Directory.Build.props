@@ -1,0 +1,32 @@
+<Project>
+
+  <PropertyGroup Label="Versioning">
+    <Version>0.6.1</Version>
+    <Product>Bastion</Product>
+    <Authors>xmoxd</Authors>
+    <Copyright>Copyright (c) 2026 xmoxd</Copyright>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Targets">
+    <BastionTargetFramework>net10.0</BastionTargetFramework>
+    <BastionWindowsTargetFramework>net10.0-windows10.0.26100.0</BastionWindowsTargetFramework>
+    <BastionMinimumWindowsVersion>10.0.22000.0</BastionMinimumWindowsVersion>
+    <Platforms>x64;ARM64</Platforms>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Language">
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+  </PropertyGroup>
+
+  <!-- Release builds name their source files from the repository root, so a crash record
+       carries no folder from the build machine. -->
+  <PropertyGroup Label="Reproducible" Condition="'$(Configuration)' == 'Release'">
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+  </PropertyGroup>
+
+</Project>

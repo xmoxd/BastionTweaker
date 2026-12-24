@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(BastionTargetFramework)</TargetFramework>
+    <RootNamespace>Bastion.Vault</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>The vault: its file format, encryption through NSec (libsodium), search and the exposed-secret scan. It never uses the network and has no Windows dependencies.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NSec.Cryptography" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bastion.Core\Bastion.Core.csproj" />
+  </ItemGroup>
+
+</Project>

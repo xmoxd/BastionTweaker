@@ -1,0 +1,77 @@
+# Changelog
+
+All notable changes to Bastion Tweaker. Versions follow Semantic Versioning, and each release lists what is new, improved and fixed.
+
+## 0.6.0 - 2026-12-23
+
+Bastion Tweaker 0.6.0: a setup program, and your vault kept safe.
+
+### New
+
+- A setup program installs Bastion with a Start menu entry and an Installed apps entry.
+- Installing over an older version keeps your settings, history and automatic scans.
+- Uninstalling never removes your vault or your subscriptions.
+
+### Improved
+
+- The Install card in Settings now points to the setup program.
+
+### Fixed
+
+- Bastion no longer deletes your vault when its settings folder is missing.
+
+## 0.5.1 - 2026-12-23
+
+A fix for a crash at start after upgrading, and safer handling of everything Bastion keeps on your PC.
+
+### Fixed
+
+- **Bastion no longer closes at start after an upgrade.** Settings saved by an earlier version had no game session section, and 0.5.0 closed as soon as it started. Every part of the settings now gets its default when it is missing.
+- **Data from every earlier version loads.** Settings, history, clean plans, tweak state, health snapshots, reminders, subscriptions and the vault's own files from 0.1.0 onward are read correctly, including fields that were added later. A tweak applied by an older version can still be undone.
+- **A file that cannot be read no longer stops Bastion.** Bastion keeps the file beside the new one, with "unreadable" in its name, starts that part afresh and tells you which data was reset. If the excluded folders were reset, automatic cleaning is turned off until you check them. The vault is never reset or replaced: if its files cannot be read, the Vault page says so and leaves them as they are.
+- **Bastion no longer closes while the Startup page loads program icons.** This happened mostly in the first minutes after Windows started, or when a Windows prompt dimmed the screen. Bastion asked Windows for each icon while the window was busy drawing the page, and Windows closed it. Icons are now fetched in the background and only shown in the window. Icons that finish loading after you have moved on, or after a row shows another program, are dropped. The Apps page benefits in the same way.
+- **Optional parts start on their own.** Game sessions, health snapshots, automatic scans and the tweak check each start separately. If one fails, Bastion keeps running, notes what happened and tells you at the top of the window.
+- **After a crash, Bastion tells you.** The next time it starts, a message says when it happened, with a Copy details button for a bug report. Crash details no longer contain your user folder, email addresses or anything that looks like a password, token or key.
+
+### Good to know
+
+Bastion 0.5.1 saves its files in a newer format. Going back to an older version afterwards is not supported: an older version may not read them.
+
+### Install
+
+Download `BastionTweaker-0.5.1-win-x64.zip` for most PCs, or `BastionTweaker-0.5.1-win-arm64.zip` for ARM PCs. Extract it anywhere and run `Bastion.exe`. Your settings and history are kept. Releases are not code-signed yet, so SmartScreen may warn you the first time. Choose More info, then Run anyway.
+
+## 0.5.0 - 2026-12-21
+
+The first public release of Bastion Tweaker, a free, open-source app that keeps a Windows 11 PC tidy and quick. Nothing changes until you press a button, every change is written down first, and most can be undone from History. Bastion never connects to the internet.
+
+### Clean up storage
+
+- **Scan and clean.** Bastion scans your drives and sorts what it finds into Safe to clean and Review. Choose Quick (build output, package caches and old temporary files), Full (Quick plus NuGet package versions no project has used for 90 days) or Custom (exactly what you tick, with a running total). Before anything is deleted, you see exactly what will happen.
+- **Large files.** See the biggest files and folders on the drives you choose, filtered by size and age. Open the folder, move an item to the Recycle Bin, or move it to another drive. A move copies everything, checks every copy, and only then removes the original. A cancelled or failed move leaves the original as it was.
+- **Virtual machine checkpoints** are listed with their size and date. Bastion never deletes one.
+
+### Control what runs
+
+- **Startup.** Turn the apps that start when you sign in off and on, the way Task Manager does. Nothing is deleted.
+- **Services.** Each third-party service has a recommendation and a reason: Keep, Safe to turn off, Start when needed or Your choice. Windows' own services are shown but never changed.
+- **Apps.** Desktop and Microsoft Store apps with their size, install date and last use. Apps you no longer use are marked as suggestions to remove, and each one uninstalls with its own uninstaller.
+- **Locked files.** Find out what is holding a file or folder that won't delete, close or stop it, then move the item to the Recycle Bin or delete it.
+
+### Tune Windows
+
+- **Tweaks.** Reversible Windows settings for performance, privacy, annoyances and File Explorer. Each has a plain explanation and a risk label, and Recommended for this PC applies all the safe ones at once. Bastion never offers to turn off Windows Security, Windows Update, memory integrity, User Account Control or the firewall.
+- **Game session.** While a game fills the screen, Bastion holds back background programs that get busy. They get a lower priority and efficiency mode, and run on the efficiency cores of processors that have them. Everything is put back when the game closes, and repaired at the next start if Bastion was stopped mid-session. The game itself, anti-cheat, antivirus and drivers are never touched.
+- **Graphics advice.** See your graphics card, driver and displays, with recommendations based on Nvidia's and Microsoft's own guidance. Each recommendation shows the current value, the suggested value and the reason. Bastion changes no graphics setting.
+- **Health.** Start-up time, running processes, memory in use when idle, startup apps and free space, each with a trend, and a comparison of your first snapshot with today.
+
+### Keep track of things
+
+- **Vault.** An encrypted place for passwords, access tokens, certificates, key files, notes and files, protected by a master password and a recovery key. It can unlock with Windows Hello, locks when you are away, and can find key files and tokens left in your Desktop, Documents and Downloads.
+- **Subscriptions.** What you pay for, with totals, upcoming renewals, a calendar and reminders. Import and export as CSV.
+- **Home and History.** Your drives and suggestions at a glance, and every change Bastion made, newest first, with Undo where possible.
+- **Automatic scans.** Install Bastion from Settings to scan when you sign in and every week. It deletes nothing unless you turn on automatic cleaning.
+
+### Install
+
+Download `BastionTweaker-0.5.0-win-x64.zip` for most PCs, or `BastionTweaker-0.5.0-win-arm64.zip` for ARM PCs. Extract it anywhere and run `Bastion.exe`. Bastion needs Windows 11 and asks for administrator rights when it starts. Releases are not code-signed yet, so SmartScreen may warn you the first time. Choose More info, then Run anyway.

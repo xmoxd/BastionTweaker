@@ -1,0 +1,10 @@
+{
+  "buildFolders": [
+    "C:\\Users\\alex\\source"
+  ],
+  "theme": "dark",
+  "scanAtSignIn": true,
+  "scanWeekly": false,
+  "cleanSafeItemsAutomatically": true,
+  "remindersAtSignIn": true
+}

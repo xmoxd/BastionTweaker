@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(BastionWindowsTargetFramework)</TargetFramework>
+    <TargetPlatformMinVersion>$(BastionMinimumWindowsVersion)</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>$(BastionMinimumWindowsVersion)</SupportedOSPlatformVersion>
+    <RootNamespace>Bastion.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="JsonSchema.Net" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Bastion.Agent\Bastion.Agent.csproj" />
+    <ProjectReference Include="..\..\src\Bastion.Background\Bastion.Background.csproj" />
+    <ProjectReference Include="..\..\src\Bastion.Catalog\Bastion.Catalog.csproj" />
+    <ProjectReference Include="..\..\src\Bastion.Core\Bastion.Core.csproj" />
+    <ProjectReference Include="..\..\src\Bastion.Presentation\Bastion.Presentation.csproj" />
+    <ProjectReference Include="..\..\src\Bastion.Windows\Bastion.Windows.csproj" />
+    <ProjectReference Include="..\..\src\Bastion.Vault\Bastion.Vault.csproj" />
+    <ProjectReference Include="..\..\tools\Bastion.Release\Bastion.Release.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Startup\Fixtures\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Upgrade\Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

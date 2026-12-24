@@ -1,0 +1,26 @@
+{
+  "id": "0614a1b2c3d4e5f60718293a4b5c6d7e",
+  "gameName": "Contoso Racing",
+  "gamePath": "D:\\Games\\Contoso Racing\\racing.exe",
+  "gameProcessId": 4242,
+  "gameStartTime": 133793000000000000,
+  "startedAt": "2026-12-22T18:19:12.1234567+00:00",
+  "scansPaused": true,
+  "changes": [
+    {
+      "kind": "priority",
+      "processId": 5151,
+      "startTime": 133792990000000000,
+      "name": "fabrikam-sync.exe",
+      "path": "C:\\Program Files\\Fabrikam\\fabrikam-sync.exe",
+      "originalPriority": 32,
+      "originalThrottleControl": 0,
+      "originalThrottleState": 0,
+      "originalCpuSets": [],
+      "serviceName": null,
+      "changedAt": "2026-12-22T18:19:20.1234567+00:00"
+    }
+  ],
+  "busiest": [],
+  "closedApps": []
+}

@@ -1,0 +1,24 @@
+{
+  "finding": {
+    "category": "componentStore",
+    "path": "C:\\Windows\\WinSxS",
+    "sizeOnDisk": 7516192768,
+    "logicalSize": 9663676416,
+    "safety": "review",
+    "explanationKey": "Explain_ComponentStore",
+    "action": "compact",
+    "lastUsed": null,
+    "unreadableFolderCount": 2,
+    "facts": {
+      "actualSize": "7.0 GB",
+      "explorerReportedSize": "9.0 GB",
+      "sharedWithWindows": "4.6 GB",
+      "backupsAndDisabledFeatures": "1.9 GB",
+      "cacheAndTemporaryData": "0.5 GB",
+      "reclaimablePackages": "3",
+      "cleanupRecommended": "Yes",
+      "lastCleanup": "2026-11-02"
+    }
+  },
+  "measuredAt": "2026-12-22T18:03:12.1234567+00:00"
+}

@@ -1,0 +1,155 @@
+name: CI
+
+# Builds and tests every push. Packages and releases come from the Release workflow,
+# which is run by hand on main.
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  # Run by hand to preview the release pictures without releasing anything.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  repository:
+    name: Repository contents
+    runs-on: windows-latest
+    steps:
+      # The whole history, so that every commit's author and committer are checked. A pull
+      # request is checked at its own head, not at the merge commit GitHub makes to test it.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: No pictures, build output or personal data
+        shell: pwsh
+        run: ./tools/check-repo.ps1
+
+  build:
+    name: Build and test (${{ matrix.platform }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [x64, ARM64]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore Bastion.sln -p:Platform=${{ matrix.platform }}
+
+      - name: Build
+        run: dotnet build Bastion.sln -c Release -p:Platform=${{ matrix.platform }} --no-restore
+
+      # Hosted runners are x64, so ARM64 is built but not executed.
+      - name: Test
+        if: matrix.platform == 'x64'
+        run: dotnet test Bastion.sln -c Release -p:Platform=x64 --no-build --logger trx --results-directory TestResults
+
+      - name: Upload test results
+        if: always() && matrix.platform == 'x64'
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: TestResults
+          if-no-files-found: ignore
+
+  # The setup programs the test machine installs (docs/TESTING.md, area Setup), built the
+  # way the Release workflow builds them, with the version the next release would get.
+  # Beside them: an older setup program for the upgrade and downgrade steps, and version.txt
+  # and older.txt, which the test machine checks the files against before it runs anything.
+  # Nothing here is released.
+  setup:
+    name: Setup programs
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          dotnet run --project tools/Bastion.Release/Bastion.Release.csproj -c Release -p:Platform=x64 -- prepare --repo . --notes "$env:RUNNER_TEMP/notes.md"
+          if ($LASTEXITCODE -eq 2) {
+            [xml]$props = Get-Content Directory.Build.props
+            "version=$(@($props.Project.PropertyGroup.Version | Where-Object { $_ })[0])" >> $env:GITHUB_OUTPUT
+            exit 0
+          }
+          exit $LASTEXITCODE
+
+      - name: Publish and build the setup programs
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $inno = Join-Path $env:RUNNER_TEMP 'InnoSetup'
+          ./tools/publish.ps1 -Platform x64 -Rid win-x64 -Output publish/win-x64
+          ./tools/publish.ps1 -Platform ARM64 -Rid win-arm64 -Output publish/win-arm64
+          ./tools/build-setup.ps1 -Version $version -Arch x64 -SourceDir publish/win-x64 -OutputDir setup -InnoFolder $inno
+          ./tools/build-setup.ps1 -Version $version -Arch arm64 -SourceDir publish/win-arm64 -OutputDir setup -InnoFolder $inno
+
+          # The end-to-end tests upgrade from an older setup-installed copy and check that
+          # setup refuses to go back to it. That copy is this same code with a lower
+          # version number, so it can hear the close request as the next release will.
+          $current = [version]$version
+          $older = if ($current.Build -gt 0) { "$($current.Major).$($current.Minor).$($current.Build - 1)" }
+                   elseif ($current.Minor -gt 0) { "$($current.Major).$($current.Minor - 1).99" }
+                   else { "$($current.Major - 1).99.0" }
+          ./tools/publish.ps1 -Platform x64 -Rid win-x64 -Output publish/older -Version $older
+          ./tools/build-setup.ps1 -Version $older -Arch x64 -SourceDir publish/older -OutputDir setup -InnoFolder $inno
+
+          Set-Content -Encoding ascii setup/version.txt $version
+          Set-Content -Encoding ascii setup/older.txt $older
+          $listing = (Get-ChildItem setup -File | Sort-Object Name | ForEach-Object Name) -join "`n"
+          $listing
+          "### Setup programs ($version)`n`n``````text`n$listing`n``````" >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload the setup programs
+        uses: actions/upload-artifact@v7
+        with:
+          name: setup
+          path: setup
+          if-no-files-found: error
+
+  screenshots:
+    name: Screenshots (sample data)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Publish x64
+        shell: pwsh
+        run: ./tools/publish.ps1 -Platform x64 -Rid win-x64 -Output publish/BastionTweaker-win-x64
+
+      - name: Capture
+        shell: pwsh
+        run: ./tools/capture-screenshots.ps1 -App publish/BastionTweaker-win-x64/Bastion.exe -Output screenshots
+
+      - name: Upload pictures
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: screenshots

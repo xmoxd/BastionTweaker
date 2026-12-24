@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Components / Result summary. Card Surface, a 32 pixel status icon, then title, summary and detail. -->
+<UserControl
+    x:Class="Bastion.App.Controls.ResultSummary"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border
+      Padding="24,20,24,20"
+      Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+      BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+      BorderThickness="1"
+      CornerRadius="{ThemeResource OverlayCornerRadius}">
+    <Grid ColumnSpacing="20">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <FontIcon Glyph="&#xE930;" FontSize="32" VerticalAlignment="Top" Foreground="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind IsSuccess, Mode=OneWay}" />
+      <FontIcon Glyph="&#xE7BA;" FontSize="32" VerticalAlignment="Top" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind IsWarning, Mode=OneWay}" />
+      <StackPanel Grid.Column="1" Spacing="4">
+        <TextBlock Text="{x:Bind Title, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" />
+        <TextBlock Text="{x:Bind Summary, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" />
+        <TextBlock Text="{x:Bind Detail, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

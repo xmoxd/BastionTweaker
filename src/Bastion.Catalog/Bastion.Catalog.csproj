@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(BastionTargetFramework)</TargetFramework>
+    <RootNamespace>Bastion.Catalog</RootNamespace>
+    <Description>Tweak and item definitions for Bastion, stored as JSON and validated by a JSON schema.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Definitions\*.json" LogicalName="Definitions/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Schema\catalog.schema.json" LogicalName="Schema/catalog.schema.json" />
+    <EmbeddedResource Include="Gaming\*.json" LogicalName="Gaming/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Schema\gaming.schema.json" LogicalName="Schema/gaming.schema.json" />
+    <EmbeddedResource Include="Schema\graphics.schema.json" LogicalName="Schema/graphics.schema.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bastion.Core\Bastion.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Screens / Apps. Search, the Suggested to remove filter and the count, a warning InfoBar, then Desktop apps and Store apps. -->
+<Page
+    x:Class="Bastion.App.Views.AppsPage"
+    NavigationCacheMode="Required"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Bastion.App.Controls"
+    xmlns:viewModels="using:Bastion.Presentation.ViewModels">
+  <ScrollViewer>
+    <StackPanel Padding="36,32,36,32" Spacing="20">
+      <TextBlock x:Uid="AppsTitle" Style="{StaticResource TitleTextBlockStyle}" />
+      <Grid ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <AutoSuggestBox x:Uid="AppsSearch" AutomationProperties.AutomationId="AppsSearch" Width="320" QueryIcon="Find" Text="{x:Bind ViewModel.SearchText, Mode=TwoWay}" />
+        <ToggleButton x:Uid="AppsSuggestedFilter" Grid.Column="1" IsChecked="{x:Bind ViewModel.ShowSuggestedOnly, Mode=TwoWay}" />
+        <ProgressRing Grid.Column="2" Width="20" Height="20" HorizontalAlignment="Left" IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+        <TextBlock Grid.Column="3" Text="{x:Bind ViewModel.CountText, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" VerticalAlignment="Center" />
+      </Grid>
+      <InfoBar
+          Severity="Warning"
+          IsClosable="True"
+          IsOpen="{x:Bind ViewModel.IsMessageOpen, Mode=TwoWay}"
+          Title="{x:Bind ViewModel.MessageTitle, Mode=OneWay}"
+          Message="{x:Bind ViewModel.MessageText, Mode=OneWay}"
+          Visibility="{x:Bind ViewModel.IsMessageOpen, Mode=OneWay}" />
+
+      <StackPanel Spacing="4">
+        <StackPanel Padding="0,0,0,4" Orientation="Horizontal" Spacing="8">
+          <TextBlock x:Uid="AppsDesktopHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+          <TextBlock x:Uid="AppsDesktopDetail" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Bottom" Margin="0,0,0,1" />
+        </StackPanel>
+        <ItemsRepeater ItemsSource="{x:Bind ViewModel.DesktopApps}">
+          <ItemsRepeater.Layout>
+            <StackLayout Spacing="4" />
+          </ItemsRepeater.Layout>
+          <ItemsRepeater.ItemTemplate>
+            <DataTemplate x:DataType="viewModels:AppRowViewModel">
+              <controls:AppRow Item="{x:Bind}" />
+            </DataTemplate>
+          </ItemsRepeater.ItemTemplate>
+        </ItemsRepeater>
+        <TextBlock Text="{x:Bind ViewModel.DesktopEmptyText, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" Visibility="{x:Bind ViewModel.IsDesktopEmpty, Mode=OneWay}" />
+      </StackPanel>
+
+      <StackPanel Spacing="4">
+        <StackPanel Padding="0,0,0,4" Orientation="Horizontal" Spacing="8">
+          <TextBlock x:Uid="AppsStoreHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+          <TextBlock x:Uid="AppsStoreDetail" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Bottom" Margin="0,0,0,1" />
+        </StackPanel>
+        <ItemsRepeater ItemsSource="{x:Bind ViewModel.StoreApps}">
+          <ItemsRepeater.Layout>
+            <StackLayout Spacing="4" />
+          </ItemsRepeater.Layout>
+          <ItemsRepeater.ItemTemplate>
+            <DataTemplate x:DataType="viewModels:AppRowViewModel">
+              <controls:AppRow Item="{x:Bind}" />
+            </DataTemplate>
+          </ItemsRepeater.ItemTemplate>
+        </ItemsRepeater>
+        <TextBlock Text="{x:Bind ViewModel.StoreEmptyText, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" Visibility="{x:Bind ViewModel.IsStoreEmpty, Mode=OneWay}" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

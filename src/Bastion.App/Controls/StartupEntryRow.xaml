@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Components / Startup row. Card Surface: the app's icon in a 24 pixel image slot (generic glyph U+ECAA as fallback), name and command, publisher (180), and source (140), then the toggle. Bastion runs as administrator, so no entry needs a prompt. -->
+<UserControl
+    x:Class="Bastion.App.Controls.StartupEntryRow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border
+      Padding="16,11,16,11"
+      MinHeight="60"
+      Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+      BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+      BorderThickness="1"
+      CornerRadius="{ThemeResource OverlayCornerRadius}">
+    <Grid ColumnSpacing="16">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="24" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="180" />
+        <ColumnDefinition Width="140" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Border
+          Width="24"
+          Height="24"
+          VerticalAlignment="Center"
+          CornerRadius="4"
+          Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1">
+        <Grid>
+          <FontIcon x:Name="FallbackIcon" Glyph="&#xECAA;" FontSize="16" />
+          <Image x:Name="AppIcon" Width="20" Height="20" Stretch="Uniform" Visibility="Collapsed" />
+        </Grid>
+      </Border>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+        <TextBlock Text="{x:Bind Item.Name, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{x:Bind Item.Command, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Item.Command, Mode=OneWay}" />
+      </StackPanel>
+      <TextBlock Grid.Column="2" Text="{x:Bind Item.Publisher, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+      <TextBlock Grid.Column="3" Text="{x:Bind Item.SourceText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+      <ToggleSwitch
+          Grid.Column="4"
+          MinWidth="0"
+          Margin="0,-8,0,-8"
+          VerticalAlignment="Center"
+          IsOn="{x:Bind Item.IsEnabled, Mode=TwoWay}"
+          IsEnabled="{x:Bind Item.CanToggle, Mode=OneWay}"
+          AutomationProperties.AutomationId="StartupToggle"
+          AutomationProperties.FullDescription="{x:Bind Item.Entry.Id, Mode=OneWay}"
+          AutomationProperties.Name="{x:Bind Item.Name, Mode=OneWay}" />
+    </Grid>
+  </Border>
+</UserControl>

@@ -1,0 +1,844 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Subscriptions screens: the overview with List, Calendar and Insights, the add and edit form, the detail, and the empty page. The automation ids are used by the end-to-end tests. -->
+<Page
+    x:Class="Bastion.App.Views.SubscriptionsPage"
+    NavigationCacheMode="Required"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Bastion.App.Controls"
+    xmlns:local="using:Bastion.App.Views"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+    xmlns:vm="using:Bastion.Presentation.ViewModels">
+  <Page.Resources>
+    <Style x:Key="SubsCardStyle" TargetType="Border">
+      <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{ThemeResource OverlayCornerRadius}" />
+    </Style>
+    <Style x:Key="SubsLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+      <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+    </Style>
+    <Style x:Key="SubsHintStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+      <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="SubsRowButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="14,10,14,10" />
+      <Setter Property="CornerRadius" Value="{ThemeResource OverlayCornerRadius}" />
+      <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+    </Style>
+
+    <!-- Payment history and price changes. -->
+    <DataTemplate x:Key="HistoryRowTemplate" x:DataType="vm:SubscriptionHistoryRowViewModel">
+      <Grid Padding="0,8,0,8" ColumnSpacing="12" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="100" />
+        </Grid.ColumnDefinitions>
+        <FontIcon Glyph="&#xE73E;" FontSize="14" Foreground="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind controls:Show.Unless(IsSkipped)}" />
+        <FontIcon Glyph="&#xE893;" FontSize="14" Visibility="{x:Bind IsSkipped}" />
+        <TextBlock Grid.Column="1" Text="{x:Bind DateText}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Text="{x:Bind Text}" Style="{StaticResource SubsLabelStyle}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="3" Text="{x:Bind AmountText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+  </Page.Resources>
+
+  <Grid>
+    <!-- Figma: Subscriptions - Narrow window: the view switch moves below the title. -->
+    <VisualStateManager.VisualStateGroups>
+      <VisualStateGroup>
+        <VisualState x:Name="WideLayout" />
+        <VisualState x:Name="NarrowLayout">
+          <VisualState.Setters>
+            <Setter Target="ViewSwitch.(Grid.Row)" Value="1" />
+            <Setter Target="ViewSwitch.(Grid.Column)" Value="0" />
+            <Setter Target="ViewSwitch.(Grid.ColumnSpan)" Value="4" />
+            <Setter Target="ViewSwitch.HorizontalAlignment" Value="Left" />
+            <Setter Target="ViewSwitch.Margin" Value="0,12,0,0" />
+          </VisualState.Setters>
+        </VisualState>
+      </VisualStateGroup>
+    </VisualStateManager.VisualStateGroups>
+    <ProgressRing IsActive="{x:Bind ViewModel.IsLoadingScreen, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsLoadingScreen, Mode=OneWay}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+    <!-- Figma: Subscriptions - Empty. -->
+    <Grid Padding="36,32,36,24" RowSpacing="16" Visibility="{x:Bind ViewModel.IsEmptyScreen, Mode=OneWay}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <TextBlock x:Uid="SubsTitle" Style="{StaticResource TitleTextBlockStyle}" />
+      <StackPanel Grid.Row="1" Spacing="8">
+        <InfoBar IsOpen="{x:Bind ViewModel.IsNoticeOpen, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsNoticeOpen, Mode=OneWay}" Severity="Warning" Title="{x:Bind ViewModel.NoticeTitle, Mode=OneWay}" Message="{x:Bind ViewModel.NoticeText, Mode=OneWay}" CloseButtonCommand="{x:Bind ViewModel.CloseNoticeCommand}" AutomationProperties.AutomationId="SubsNotice" />
+        <InfoBar IsOpen="{x:Bind ViewModel.IsStatusOpen, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsStatusOpen, Mode=OneWay}" Severity="Success" Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" CloseButtonCommand="{x:Bind ViewModel.CloseStatusCommand}" AutomationProperties.AutomationId="SubsStatus" />
+      </StackPanel>
+      <Border Grid.Row="2" Style="{StaticResource SubsCardStyle}">
+        <StackPanel MaxWidth="440" Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Border Width="52" Height="52" CornerRadius="26" HorizontalAlignment="Center" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+            <FontIcon Glyph="&#xE8C7;" FontSize="22" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+          </Border>
+          <TextBlock x:Uid="SubsEmptyTitle" HorizontalAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" />
+          <TextBlock x:Uid="SubsEmptyText" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+            <Button AutomationProperties.AutomationId="SubsEmptyAdd" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.AddCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xE710;" FontSize="14" />
+                <TextBlock x:Uid="SubsAddText" />
+              </StackPanel>
+            </Button>
+            <Button AutomationProperties.AutomationId="SubsEmptyImport" Click="OnImportCsvClick">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xE8B5;" FontSize="14" />
+                <TextBlock x:Uid="SubsImportText" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- Figma: Subscriptions - List, Calendar, Insights and CSV import result. -->
+    <Grid Padding="36,32,36,24" RowSpacing="16" Visibility="{x:Bind ViewModel.IsOverviewScreen, Mode=OneWay}" SizeChanged="OnOverviewSizeChanged">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <Grid ColumnSpacing="12">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Uid="SubsTitle" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        <toolkit:Segmented x:Name="ViewSwitch" Grid.Column="1" VerticalAlignment="Center" AutomationProperties.AutomationId="SubsViews" SelectedIndex="{x:Bind ViewModel.ViewIndex, Mode=TwoWay}">
+          <toolkit:SegmentedItem x:Uid="SubsViewList" AutomationProperties.AutomationId="SubsViewList">
+            <toolkit:SegmentedItem.Icon>
+              <FontIcon Glyph="&#xE8FD;" />
+            </toolkit:SegmentedItem.Icon>
+          </toolkit:SegmentedItem>
+          <toolkit:SegmentedItem x:Uid="SubsViewCalendar" AutomationProperties.AutomationId="SubsViewCalendar">
+            <toolkit:SegmentedItem.Icon>
+              <FontIcon Glyph="&#xE787;" />
+            </toolkit:SegmentedItem.Icon>
+          </toolkit:SegmentedItem>
+          <toolkit:SegmentedItem x:Uid="SubsViewInsights" AutomationProperties.AutomationId="SubsViewInsights">
+            <toolkit:SegmentedItem.Icon>
+              <FontIcon Glyph="&#xE9D9;" />
+            </toolkit:SegmentedItem.Icon>
+          </toolkit:SegmentedItem>
+        </toolkit:Segmented>
+        <Button Grid.Column="2" AutomationProperties.AutomationId="SubsAdd" Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Center" Command="{x:Bind ViewModel.AddCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <FontIcon Glyph="&#xE710;" FontSize="14" />
+            <TextBlock x:Uid="SubsAddText" />
+          </StackPanel>
+        </Button>
+        <Button x:Uid="SubsMoreButton" Grid.Column="3" AutomationProperties.AutomationId="SubsMore" Style="{StaticResource SubtleButtonStyle}" VerticalAlignment="Center">
+          <FontIcon Glyph="&#xE712;" FontSize="16" />
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuFlyoutItem x:Uid="SubsImportCsv" AutomationProperties.AutomationId="SubsImportCsv" Click="OnImportCsvClick">
+                <MenuFlyoutItem.Icon>
+                  <FontIcon Glyph="&#xE8B5;" />
+                </MenuFlyoutItem.Icon>
+              </MenuFlyoutItem>
+              <MenuFlyoutItem x:Uid="SubsExportCsv" AutomationProperties.AutomationId="SubsExportCsv" Click="OnExportCsvClick">
+                <MenuFlyoutItem.Icon>
+                  <FontIcon Glyph="&#xEDE1;" />
+                </MenuFlyoutItem.Icon>
+              </MenuFlyoutItem>
+              <MenuFlyoutSeparator />
+              <MenuFlyoutItem x:Uid="SubsHomeCurrency" AutomationProperties.AutomationId="SubsHomeCurrency" Click="OnHomeCurrencyClick">
+                <MenuFlyoutItem.Icon>
+                  <FontIcon Glyph="&#xE8EF;" />
+                </MenuFlyoutItem.Icon>
+              </MenuFlyoutItem>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </Grid>
+
+      <StackPanel Grid.Row="1" Spacing="8">
+        <InfoBar IsOpen="{x:Bind ViewModel.IsNoticeOpen, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsNoticeOpen, Mode=OneWay}" Severity="Warning" Title="{x:Bind ViewModel.NoticeTitle, Mode=OneWay}" Message="{x:Bind ViewModel.NoticeText, Mode=OneWay}" CloseButtonCommand="{x:Bind ViewModel.CloseNoticeCommand}" AutomationProperties.AutomationId="SubsNotice" />
+        <InfoBar IsOpen="{x:Bind ViewModel.IsStatusOpen, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsStatusOpen, Mode=OneWay}" Severity="Success" Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" CloseButtonCommand="{x:Bind ViewModel.CloseStatusCommand}" AutomationProperties.AutomationId="SubsStatus" />
+      </StackPanel>
+
+      <!-- The four summary cards. -->
+      <Grid Grid.Row="2" ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource SubsCardStyle}" Padding="14,12,14,12">
+          <StackPanel Spacing="2">
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE8C7;" FontSize="12" Margin="0,2,0,0" VerticalAlignment="Top" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <TextBlock x:Uid="SubsPerMonth" Grid.Column="1" Style="{StaticResource SubsHintStyle}" />
+            </Grid>
+            <TextBlock Text="{x:Bind ViewModel.MonthlyText, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="SubsMonthly" />
+            <TextBlock Text="{x:Bind ViewModel.MonthlyDetail, Mode=OneWay}" Style="{StaticResource SubsLabelStyle}" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="SubsMonthlyDetail" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Style="{StaticResource SubsCardStyle}" Padding="14,12,14,12">
+          <StackPanel Spacing="2">
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE787;" FontSize="12" Margin="0,2,0,0" VerticalAlignment="Top" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <TextBlock x:Uid="SubsPerYear" Grid.Column="1" Style="{StaticResource SubsHintStyle}" />
+            </Grid>
+            <TextBlock Text="{x:Bind ViewModel.YearlyText, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="SubsYearly" />
+            <TextBlock Text="{x:Bind ViewModel.YearlyDetail, Mode=OneWay}" Style="{StaticResource SubsLabelStyle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Style="{StaticResource SubsCardStyle}" Padding="14,12,14,12">
+          <StackPanel Spacing="2">
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE823;" FontSize="12" Margin="0,2,0,0" VerticalAlignment="Top" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <TextBlock x:Uid="SubsDueSeven" Grid.Column="1" Style="{StaticResource SubsHintStyle}" />
+            </Grid>
+            <TextBlock Text="{x:Bind ViewModel.DueSoonText, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="SubsDueSoon" />
+            <TextBlock Text="{x:Bind ViewModel.DueSoonDetail, Mode=OneWay}" Style="{StaticResource SubsLabelStyle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="3" Style="{StaticResource SubsCardStyle}" Padding="14,12,14,12">
+          <StackPanel Spacing="2">
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE73E;" FontSize="12" Margin="0,2,0,0" VerticalAlignment="Top" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <TextBlock x:Uid="SubsActive" Grid.Column="1" Style="{StaticResource SubsHintStyle}" />
+            </Grid>
+            <TextBlock Text="{x:Bind ViewModel.ActiveText, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.AutomationId="SubsActiveCount" />
+            <TextBlock Text="{x:Bind ViewModel.ActiveDetail, Mode=OneWay}" Style="{StaticResource SubsLabelStyle}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- List view. -->
+      <Grid Grid.Row="3" RowSpacing="12" Visibility="{x:Bind ViewModel.IsListView, Mode=OneWay}">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid ColumnSpacing="8">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="180" />
+            <ColumnDefinition Width="150" />
+            <ColumnDefinition Width="160" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="{x:Bind ViewModel.CountText, Mode=OneWay}" Style="{StaticResource SubsLabelStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="SubsCount" />
+          <ComboBox x:Uid="SubsSort" Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="SubsSort" ItemsSource="{x:Bind ViewModel.SortChoices}" SelectedIndex="{x:Bind ViewModel.SortIndex, Mode=TwoWay}" />
+          <ComboBox x:Uid="SubsStatusFilter" Grid.Column="2" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="SubsStatusFilter" ItemsSource="{x:Bind ViewModel.StatusChoices}" SelectedIndex="{x:Bind ViewModel.StatusIndex, Mode=TwoWay}" />
+          <ComboBox x:Uid="SubsCategoryFilter" Grid.Column="3" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="SubsCategoryFilter" ItemsSource="{x:Bind ViewModel.Categories}" SelectedIndex="{x:Bind ViewModel.CategoryIndex, Mode=TwoWay}" />
+        </Grid>
+        <ScrollViewer Grid.Row="1">
+          <StackPanel Spacing="6">
+            <TextBlock x:Uid="SubsNoMatches" Style="{StaticResource SubsHintStyle}" Visibility="{x:Bind ViewModel.HasNoMatches, Mode=OneWay}" />
+            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Rows}" AutomationProperties.AutomationId="SubsRows">
+              <ItemsRepeater.Layout>
+                <StackLayout Spacing="6" />
+              </ItemsRepeater.Layout>
+              <ItemsRepeater.ItemTemplate>
+                <DataTemplate x:DataType="vm:SubscriptionRowViewModel">
+                  <Button Style="{StaticResource SubsRowButtonStyle}" Tag="{x:Bind}" Click="OnRowClick" AutomationProperties.Name="{x:Bind Name}" AutomationProperties.AutomationId="SubsRow">
+                    <Grid ColumnSpacing="16">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="140" />
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="100" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <Border Width="36" Height="36" CornerRadius="18" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                        <Grid>
+                          <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Visibility="{x:Bind HasGlyph}" />
+                          <TextBlock Text="{x:Bind Initial}" Style="{StaticResource BodyStrongTextBlockStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Visibility="{x:Bind controls:Show.Unless(HasGlyph)}" />
+                        </Grid>
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{x:Bind PaymentText}" Style="{StaticResource SubsLabelStyle}" TextTrimming="CharacterEllipsis" Visibility="{x:Bind HasPayment}" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                        <TextBlock Text="{x:Bind AmountText}" HorizontalAlignment="Right" />
+                        <TextBlock Text="{x:Bind CycleText}" Style="{StaticResource SubsLabelStyle}" HorizontalAlignment="Right" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                        <TextBlock Text="{x:Bind DateText}" />
+                        <TextBlock Text="{x:Bind DueText}" Style="{StaticResource SubsLabelStyle}" />
+                      </StackPanel>
+                      <controls:StatusPill Grid.Column="4" Tone="{x:Bind controls:StatusPill.ToneOfStatus(Status)}" Text="{x:Bind StatusText}" />
+                      <FontIcon Grid.Column="5" Glyph="&#xE76C;" FontSize="12" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+
+      <!-- Calendar view. -->
+      <Grid Grid.Row="3" ColumnSpacing="12" Visibility="{x:Bind ViewModel.IsCalendarView, Mode=OneWay}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="260" />
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource SubsCardStyle}" Padding="12">
+          <Grid RowSpacing="8">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{x:Bind ViewModel.MonthTitle, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="SubsMonthTitle" />
+              <Button x:Uid="SubsToday" Grid.Column="1" MinWidth="96" AutomationProperties.AutomationId="SubsToday" Command="{x:Bind ViewModel.GoToTodayCommand}" />
+              <Button x:Uid="SubsPreviousMonth" Grid.Column="2" Style="{StaticResource SubtleButtonStyle}" AutomationProperties.AutomationId="SubsPreviousMonth" Command="{x:Bind ViewModel.PreviousMonthCommand}">
+                <FontIcon Glyph="&#xE70E;" FontSize="12" />
+              </Button>
+              <Button x:Uid="SubsNextMonth" Grid.Column="3" Style="{StaticResource SubtleButtonStyle}" AutomationProperties.AutomationId="SubsNextMonth" Command="{x:Bind ViewModel.NextMonthCommand}">
+                <FontIcon Glyph="&#xE70D;" FontSize="12" />
+              </Button>
+            </Grid>
+            <Grid Grid.Row="1">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{x:Bind local:SubscriptionsPage.Weekday(0)}" Style="{StaticResource SubsLabelStyle}" Margin="6,0,0,0" />
+              <TextBlock Grid.Column="1" Text="{x:Bind local:SubscriptionsPage.Weekday(1)}" Style="{StaticResource SubsLabelStyle}" Margin="6,0,0,0" />
+              <TextBlock Grid.Column="2" Text="{x:Bind local:SubscriptionsPage.Weekday(2)}" Style="{StaticResource SubsLabelStyle}" Margin="6,0,0,0" />
+              <TextBlock Grid.Column="3" Text="{x:Bind local:SubscriptionsPage.Weekday(3)}" Style="{StaticResource SubsLabelStyle}" Margin="6,0,0,0" />
+              <TextBlock Grid.Column="4" Text="{x:Bind local:SubscriptionsPage.Weekday(4)}" Style="{StaticResource SubsLabelStyle}" Margin="6,0,0,0" />
+              <TextBlock Grid.Column="5" Text="{x:Bind local:SubscriptionsPage.Weekday(5)}" Style="{StaticResource SubsLabelStyle}" Margin="6,0,0,0" />
+              <TextBlock Grid.Column="6" Text="{x:Bind local:SubscriptionsPage.Weekday(6)}" Style="{StaticResource SubsLabelStyle}" Margin="6,0,0,0" />
+            </Grid>
+            <ScrollViewer Grid.Row="2">
+              <ItemsRepeater ItemsSource="{x:Bind ViewModel.CalendarDays}" AutomationProperties.AutomationId="SubsCalendar">
+                <ItemsRepeater.Layout>
+                  <UniformGridLayout MaximumRowsOrColumns="7" MinItemWidth="36" MinItemHeight="64" ItemsStretch="Fill" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CalendarDayViewModel">
+                    <Button Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" CornerRadius="0" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" Background="Transparent" Tag="{x:Bind}" Click="OnDayClick" AutomationProperties.Name="{x:Bind local:SubscriptionsPage.DayName(Date)}" AutomationProperties.AutomationId="SubsDay">
+                      <Grid>
+                      <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" Visibility="{x:Bind IsSelected, Mode=OneWay}" />
+                      <StackPanel Spacing="3" Margin="6,4,6,4" Opacity="{x:Bind local:SubscriptionsPage.DayOpacity(IsInMonth)}">
+                        <Grid HorizontalAlignment="Left">
+                          <Ellipse Width="22" Height="22" Fill="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{x:Bind IsToday}" />
+                          <TextBlock Text="{x:Bind DayText}" Style="{StaticResource CaptionTextBlockStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0,4,0" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" Visibility="{x:Bind IsToday}" />
+                          <TextBlock Text="{x:Bind DayText}" Style="{StaticResource CaptionTextBlockStyle}" Visibility="{x:Bind controls:Show.Unless(IsToday)}" />
+                        </Grid>
+                        <ItemsRepeater ItemsSource="{x:Bind Chips}">
+                          <ItemsRepeater.Layout>
+                            <StackLayout Spacing="2" />
+                          </ItemsRepeater.Layout>
+                          <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CalendarChipViewModel">
+                              <Grid>
+                                <Border Padding="4,1,4,1" CornerRadius="2" Background="{ThemeResource SystemFillColorCautionBackgroundBrush}" Visibility="{x:Bind IsFirstCharge}">
+                                  <TextBlock Text="{x:Bind Text}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                </Border>
+                                <Border Padding="4,1,4,1" CornerRadius="2" Background="{ThemeResource SubtleFillColorSecondaryBrush}" Visibility="{x:Bind controls:Show.Unless(IsFirstCharge)}">
+                                  <TextBlock Text="{x:Bind Text}" FontSize="11" TextTrimming="CharacterEllipsis" Opacity="{x:Bind local:SubscriptionsPage.ChipOpacity(IsQuiet)}" />
+                                </Border>
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                        <TextBlock Text="{x:Bind MoreText}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind HasMore}" />
+                      </StackPanel>
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+              </ItemsRepeater>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+        <Border Grid.Column="1" Style="{StaticResource SubsCardStyle}" Padding="12">
+          <ScrollViewer>
+            <StackPanel Spacing="10">
+              <TextBlock Text="{x:Bind ViewModel.SelectedDayTitle, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.AutomationId="SubsDayTitle" />
+              <ItemsRepeater ItemsSource="{x:Bind ViewModel.DayCharges}">
+                <ItemsRepeater.Layout>
+                  <StackLayout Spacing="8" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CalendarChargeViewModel">
+                    <Border Padding="10" CornerRadius="4" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                      <StackPanel Spacing="4">
+                        <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+                        <TextBlock Text="{x:Bind Description}" Style="{StaticResource SubsHintStyle}" />
+                        <TextBlock Text="{x:Bind Detail}" Style="{StaticResource SubsHintStyle}" />
+                        <Button x:Uid="SubsOpenCharge" Margin="0,4,0,0" HorizontalAlignment="Stretch" Tag="{x:Bind}" Click="OnChargeOpenClick" AutomationProperties.AutomationId="SubsOpenCharge" />
+                        <Button HorizontalAlignment="Stretch" Tag="{x:Bind}" Click="OnChargeManageClick" Visibility="{x:Bind HasManagePage}" AutomationProperties.AutomationId="SubsChargeManage">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE8A7;" FontSize="14" />
+                            <TextBlock x:Uid="SubsOpenManageText" />
+                          </StackPanel>
+                        </Button>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+              </ItemsRepeater>
+              <TextBlock Text="{x:Bind ViewModel.DayEmptyText, Mode=OneWay}" Style="{StaticResource SubsHintStyle}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+
+      <!-- Insights view. -->
+      <Grid Grid.Row="3" ColumnSpacing="12" Visibility="{x:Bind ViewModel.IsInsightsView, Mode=OneWay}">
+        <Grid.Resources>
+          <!-- Figma draws the category bars 6 pixels high on a track of the same height. -->
+          <x:Double x:Key="ProgressBarTrackHeight">6</x:Double>
+          <x:Double x:Key="ProgressBarMinHeight">6</x:Double>
+          <CornerRadius x:Key="ProgressBarTrackCornerRadius">3</CornerRadius>
+        </Grid.Resources>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="1.28*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource SubsCardStyle}" Padding="16">
+          <Grid RowSpacing="12">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel Spacing="4">
+              <TextBlock x:Uid="SubsSpendingTitle" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.CategoryNote, Mode=OneWay}" Style="{StaticResource SubsHintStyle}" Visibility="{x:Bind controls:Show.WhenText(ViewModel.CategoryNote), Mode=OneWay}" />
+            </StackPanel>
+            <ScrollViewer Grid.Row="1">
+              <StackPanel Spacing="12">
+                <TextBlock x:Uid="SubsNoSpending" Style="{StaticResource SubsHintStyle}" Visibility="{x:Bind controls:Show.Unless(ViewModel.HasCategorySpend), Mode=OneWay}" />
+                <ItemsRepeater ItemsSource="{x:Bind ViewModel.CategorySpend}" AutomationProperties.AutomationId="SubsCategorySpend">
+                  <ItemsRepeater.Layout>
+                    <StackLayout Spacing="14" />
+                  </ItemsRepeater.Layout>
+                  <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CategorySpendViewModel">
+                      <StackPanel Spacing="4" AutomationProperties.Name="{x:Bind Name}">
+                        <Grid>
+                          <TextBlock Text="{x:Bind Name}" />
+                          <TextBlock Text="{x:Bind AmountText}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <ProgressBar Maximum="1" Value="{x:Bind Share}" MinHeight="6" CornerRadius="3" Background="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+              </StackPanel>
+            </ScrollViewer>
+            <Grid Grid.Row="2" Visibility="{x:Bind ViewModel.HasCategorySpend, Mode=OneWay}">
+              <TextBlock x:Uid="SubsTotalPerMonth" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.CategoryTotal, Mode=OneWay}" HorizontalAlignment="Right" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.AutomationId="SubsCategoryTotal" />
+            </Grid>
+          </Grid>
+        </Border>
+        <Border Grid.Column="1" Style="{StaticResource SubsCardStyle}" Padding="16">
+          <Grid RowSpacing="12">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel>
+              <TextBlock x:Uid="SubsNextThirty" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.NextThirtyTotal, Mode=OneWay}" Style="{StaticResource SubsLabelStyle}" AutomationProperties.AutomationId="SubsNextThirtyTotal" />
+            </StackPanel>
+            <ScrollViewer Grid.Row="1">
+              <StackPanel>
+                <TextBlock x:Uid="SubsNothingDue" Style="{StaticResource SubsHintStyle}" Visibility="{x:Bind controls:Show.Unless(ViewModel.HasTimeline), Mode=OneWay}" />
+                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Timeline}" AutomationProperties.AutomationId="SubsTimeline">
+                  <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TimelineEntryViewModel">
+                      <Button Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0" Tag="{x:Bind}" Click="OnTimelineClick" AutomationProperties.Name="{x:Bind Name}">
+                        <Grid Height="36" ColumnSpacing="10">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="44" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                          </Grid.ColumnDefinitions>
+                          <TextBlock Text="{x:Bind DateText}" Style="{StaticResource SubsLabelStyle}" VerticalAlignment="Center" />
+                          <Rectangle Grid.Column="1" Width="1" HorizontalAlignment="Center" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                          <Ellipse Grid.Column="1" Width="8" Height="8" Fill="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{x:Bind controls:Show.Unless(IsFirstCharge)}" />
+                          <Ellipse Grid.Column="1" Width="8" Height="8" Fill="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind IsFirstCharge}" />
+                          <TextBlock Grid.Column="2" Text="{x:Bind Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="3" Text="{x:Bind AmountText}" VerticalAlignment="Center" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- Figma: Subscriptions - Add, free trial and Edit, card number refused. -->
+    <Grid Padding="36,32,36,24" RowSpacing="16" Visibility="{x:Bind ViewModel.IsEditorScreen, Mode=OneWay}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Button x:Uid="SubsBackButton" Style="{StaticResource SubtleButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="SubsEditorBack" Command="{x:Bind ViewModel.CancelEditorCommand}">
+          <FontIcon Glyph="&#xE72B;" FontSize="16" />
+        </Button>
+        <TextBlock Text="{x:Bind ViewModel.Editor.Title, Mode=OneWay, FallbackValue=''}" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.AutomationId="SubsEditorTitle" />
+      </StackPanel>
+      <Border Grid.Row="1" Style="{StaticResource SubsCardStyle}">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <ScrollViewer>
+            <Grid Padding="20" ColumnSpacing="28">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <StackPanel Spacing="12">
+                <TextBox x:Uid="SubsNameBox" AutomationProperties.AutomationId="SubsName" Text="{x:Bind ViewModel.Editor.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}" />
+                <Grid ColumnSpacing="12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Uid="SubsAmountBox" AutomationProperties.AutomationId="SubsAmount" Text="{x:Bind ViewModel.Editor.AmountText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}" />
+                  <ComboBox x:Uid="SubsCurrencyBox" Grid.Column="1" HorizontalAlignment="Stretch" IsEditable="True" AutomationProperties.AutomationId="SubsCurrency" ItemsSource="{x:Bind ViewModel.Editor.CurrencyChoices, Mode=OneWay, FallbackValue={x:Null}}" SelectedIndex="{x:Bind ViewModel.Editor.CurrencyIndex, Mode=TwoWay, FallbackValue=-1}" Text="{x:Bind ViewModel.Editor.Currency, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}" />
+                </Grid>
+                <Grid ColumnSpacing="8">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <ComboBox x:Uid="SubsCycleBox" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="SubsCycle" ItemsSource="{x:Bind ViewModel.Editor.CycleChoices, Mode=OneWay, FallbackValue={x:Null}}" SelectedIndex="{x:Bind ViewModel.Editor.CycleIndex, Mode=TwoWay, FallbackValue=1}" />
+                  <TextBox x:Uid="SubsEveryBox" Grid.Column="1" Width="72" VerticalAlignment="Bottom" AutomationProperties.AutomationId="SubsEvery" Text="{x:Bind ViewModel.Editor.EveryText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}" Visibility="{x:Bind ViewModel.Editor.IsCustomCycle, Mode=OneWay, FallbackValue=Collapsed}" />
+                  <ComboBox x:Uid="SubsUnitBox" Grid.Column="2" MinWidth="110" VerticalAlignment="Bottom" AutomationProperties.AutomationId="SubsUnit" ItemsSource="{x:Bind ViewModel.Editor.UnitChoices, Mode=OneWay, FallbackValue={x:Null}}" SelectedIndex="{x:Bind ViewModel.Editor.UnitIndex, Mode=TwoWay, FallbackValue=0}" Visibility="{x:Bind ViewModel.Editor.IsCustomCycle, Mode=OneWay, FallbackValue=Collapsed}" />
+                </Grid>
+                <Grid ColumnSpacing="12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <CalendarDatePicker DateFormat="{}{day.integer} {month.abbreviated} {year.full}" x:Uid="SubsNextDue" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="SubsNextDue" Date="{x:Bind ViewModel.Editor.NextDue, Mode=TwoWay, FallbackValue={x:Null}}" />
+                  <CalendarDatePicker DateFormat="{}{day.integer} {month.abbreviated} {year.full}" x:Uid="SubsStartDate" Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="SubsStartDate" Date="{x:Bind ViewModel.Editor.StartDate, Mode=TwoWay, FallbackValue={x:Null}}" />
+                </Grid>
+                <Grid ColumnSpacing="12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <ComboBox x:Uid="SubsStatusBox" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="SubsStatusChoice" ItemsSource="{x:Bind ViewModel.Editor.StatusChoices, Mode=OneWay, FallbackValue={x:Null}}" SelectedIndex="{x:Bind ViewModel.Editor.StatusIndex, Mode=TwoWay, FallbackValue=0}" />
+                  <CalendarDatePicker DateFormat="{}{day.integer} {month.abbreviated} {year.full}" x:Uid="SubsTrialEnds" Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="SubsTrialEnds" Date="{x:Bind ViewModel.Editor.TrialEnds, Mode=TwoWay, FallbackValue={x:Null}}" IsEnabled="{x:Bind ViewModel.Editor.IsTrial, Mode=OneWay, FallbackValue=False}" />
+                </Grid>
+                <ComboBox x:Uid="SubsCategoryBox" HorizontalAlignment="Stretch" IsEditable="True" AutomationProperties.AutomationId="SubsCategory" ItemsSource="{x:Bind ViewModel.Editor.CategoryChoices, Mode=OneWay, FallbackValue={x:Null}}" SelectedIndex="{x:Bind ViewModel.Editor.CategoryIndex, Mode=TwoWay, FallbackValue=-1}" Text="{x:Bind ViewModel.Editor.Category, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="12">
+                <StackPanel Spacing="4">
+                  <TextBox x:Uid="SubsPaymentBox" AutomationProperties.AutomationId="SubsPayment" Text="{x:Bind ViewModel.Editor.PaymentMethod, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}" />
+                  <TextBlock x:Uid="SubsPaymentHint" Style="{StaticResource SubsHintStyle}" Visibility="{x:Bind controls:Show.Unless(ViewModel.Editor.HasPaymentError), Mode=OneWay, FallbackValue=Visible}" />
+                  <TextBlock Text="{x:Bind ViewModel.Editor.PaymentError, Mode=OneWay, FallbackValue=''}" Style="{StaticResource SubsHintStyle}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind ViewModel.Editor.HasPaymentError, Mode=OneWay, FallbackValue=Collapsed}" AutomationProperties.AutomationId="SubsPaymentError" />
+                </StackPanel>
+                <Grid>
+                  <TextBlock x:Uid="SubsRenewsLabel" VerticalAlignment="Center" />
+                  <ToggleSwitch HorizontalAlignment="Right" MinWidth="0" AutomationProperties.AutomationId="SubsRenews" IsOn="{x:Bind ViewModel.Editor.RenewsAutomatically, Mode=TwoWay, FallbackValue=True}" />
+                </Grid>
+                <StackPanel Spacing="4">
+                  <TextBlock x:Uid="SubsRemindMe" />
+                  <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <CheckBox x:Uid="SubsRemindSeven" AutomationProperties.AutomationId="SubsRemindSeven" IsChecked="{x:Bind ViewModel.Editor.RemindSevenDays, Mode=TwoWay, FallbackValue=False}" />
+                    <CheckBox x:Uid="SubsRemindThree" Grid.Column="1" AutomationProperties.AutomationId="SubsRemindThree" IsChecked="{x:Bind ViewModel.Editor.RemindThreeDays, Mode=TwoWay, FallbackValue=False}" />
+                    <CheckBox x:Uid="SubsRemindOne" Grid.Row="1" AutomationProperties.AutomationId="SubsRemindOne" IsChecked="{x:Bind ViewModel.Editor.RemindOneDay, Mode=TwoWay, FallbackValue=False}" />
+                    <CheckBox x:Uid="SubsRemindSame" Grid.Row="1" Grid.Column="1" AutomationProperties.AutomationId="SubsRemindSame" IsChecked="{x:Bind ViewModel.Editor.RemindSameDay, Mode=TwoWay, FallbackValue=False}" />
+                  </Grid>
+                </StackPanel>
+                <TextBox x:Uid="SubsManageBox" AutomationProperties.AutomationId="SubsManage" Text="{x:Bind ViewModel.Editor.ManageUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}" />
+                <ComboBox x:Uid="SubsVaultBox" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="SubsVaultItem" ItemsSource="{x:Bind ViewModel.Editor.VaultChoices, Mode=OneWay, FallbackValue={x:Null}}" SelectedIndex="{x:Bind ViewModel.Editor.VaultIndex, Mode=TwoWay, FallbackValue=0}" />
+                <TextBox x:Uid="SubsNotesBox" AutomationProperties.AutomationId="SubsNotes" Text="{x:Bind ViewModel.Editor.Notes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}" />
+              </StackPanel>
+            </Grid>
+          </ScrollViewer>
+          <Grid Grid.Row="1" Padding="20,8,20,20" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <InfoBar Severity="Error" IsClosable="False" IsOpen="{x:Bind ViewModel.Editor.HasError, Mode=OneWay, FallbackValue=False}" Visibility="{x:Bind ViewModel.Editor.HasError, Mode=OneWay, FallbackValue=Collapsed}" Message="{x:Bind ViewModel.Editor.ErrorText, Mode=OneWay, FallbackValue=''}" AutomationProperties.AutomationId="SubsEditorError" />
+            <Button x:Uid="SubsCancelButton" Grid.Column="1" MinWidth="96" VerticalAlignment="Bottom" AutomationProperties.AutomationId="SubsEditorCancel" Command="{x:Bind ViewModel.CancelEditorCommand}" />
+            <Button x:Uid="SubsSaveButton" Grid.Column="2" MinWidth="96" VerticalAlignment="Bottom" AutomationProperties.AutomationId="SubsEditorSave" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.SaveEditorCommand}" IsEnabled="{x:Bind ViewModel.Editor.CanSave, Mode=OneWay, FallbackValue=False}" />
+          </Grid>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- Figma: Subscriptions - Detail. -->
+    <Grid Padding="36,32,36,24" RowSpacing="16" Visibility="{x:Bind ViewModel.IsDetailScreen, Mode=OneWay}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <Grid ColumnSpacing="8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Button x:Uid="SubsBackButton" Style="{StaticResource SubtleButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="SubsDetailBack" Command="{x:Bind ViewModel.BackCommand}">
+          <FontIcon Glyph="&#xE72B;" FontSize="16" />
+        </Button>
+        <TextBlock Grid.Column="1" Margin="4,0,0,0" Text="{x:Bind ViewModel.Detail.Name, Mode=OneWay, FallbackValue=''}" Style="{StaticResource TitleTextBlockStyle}" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="SubsDetailTitle" />
+        <Button Grid.Column="2" MinWidth="96" VerticalAlignment="Center" AutomationProperties.AutomationId="SubsEdit" Command="{x:Bind ViewModel.EditCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <FontIcon Glyph="&#xE70F;" FontSize="14" />
+            <TextBlock x:Uid="SubsEditText" />
+          </StackPanel>
+        </Button>
+        <Button x:Uid="SubsMoreButton" Grid.Column="3" Style="{StaticResource SubtleButtonStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="SubsDetailMore">
+          <FontIcon Glyph="&#xE712;" FontSize="16" />
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuFlyoutItem x:Uid="SubsDelete" AutomationProperties.AutomationId="SubsDelete" Command="{x:Bind ViewModel.DeleteCommand}">
+                <MenuFlyoutItem.Icon>
+                  <FontIcon Glyph="&#xE74D;" />
+                </MenuFlyoutItem.Icon>
+              </MenuFlyoutItem>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </Grid>
+      <InfoBar Grid.Row="1" IsOpen="{x:Bind ViewModel.IsStatusOpen, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsStatusOpen, Mode=OneWay}" Severity="Success" Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" CloseButtonCommand="{x:Bind ViewModel.CloseStatusCommand}" AutomationProperties.AutomationId="SubsDetailStatus" />
+      <Border Grid.Row="2" Style="{StaticResource SubsCardStyle}" Padding="16">
+        <StackPanel Spacing="14">
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Border Width="40" Height="40" CornerRadius="20" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+              <Grid>
+                <FontIcon Glyph="{x:Bind ViewModel.Detail.Glyph, Mode=OneWay, FallbackValue=''}" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Visibility="{x:Bind ViewModel.Detail.HasGlyph, Mode=OneWay, FallbackValue=Collapsed}" />
+                <TextBlock Text="{x:Bind ViewModel.Detail.Initial, Mode=OneWay, FallbackValue=''}" Style="{StaticResource BodyStrongTextBlockStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Visibility="{x:Bind controls:Show.Unless(ViewModel.Detail.HasGlyph), Mode=OneWay, FallbackValue=Collapsed}" />
+              </Grid>
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{x:Bind ViewModel.Detail.AmountLine, Mode=OneWay, FallbackValue=''}" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.AutomationId="SubsDetailAmount" />
+              <TextBlock Text="{x:Bind ViewModel.Detail.NextLine, Mode=OneWay, FallbackValue=''}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.AutomationId="SubsDetailNext" />
+            </StackPanel>
+            <controls:StatusPill Grid.Column="2" VerticalAlignment="Top" Tone="{x:Bind controls:StatusPill.ToneOfStatus(ViewModel.Detail.Status), Mode=OneWay}" Text="{x:Bind ViewModel.Detail.StatusText, Mode=OneWay, FallbackValue=''}" AutomationProperties.AutomationId="SubsDetailStatusPill" />
+          </Grid>
+          <Grid ColumnSpacing="16" RowSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel>
+              <TextBlock x:Uid="SubsFactPayment" Style="{StaticResource SubsLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.Detail.PaymentMethodText, Mode=OneWay, FallbackValue=''}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+              <TextBlock x:Uid="SubsFactCategory" Style="{StaticResource SubsLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.Detail.CategoryText, Mode=OneWay, FallbackValue=''}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock x:Uid="SubsFactStarted" Style="{StaticResource SubsLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.Detail.StartedText, Mode=OneWay, FallbackValue=''}" />
+            </StackPanel>
+            <StackPanel Grid.Column="3">
+              <TextBlock x:Uid="SubsFactRenews" Style="{StaticResource SubsLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.Detail.RenewsText, Mode=OneWay, FallbackValue=''}" />
+            </StackPanel>
+            <StackPanel Grid.Row="1">
+              <TextBlock x:Uid="SubsFactReminders" Style="{StaticResource SubsLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.Detail.RemindersText, Mode=OneWay, FallbackValue=''}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="1">
+              <TextBlock x:Uid="SubsFactVault" Style="{StaticResource SubsLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.Detail.VaultItemText, Mode=OneWay, FallbackValue=''}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="2">
+              <TextBlock x:Uid="SubsFactManage" Style="{StaticResource SubsLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.Detail.ManageText, Mode=OneWay, FallbackValue=''}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="3">
+              <TextBlock x:Uid="SubsFactNotes" Style="{StaticResource SubsLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.Detail.NotesText, Mode=OneWay, FallbackValue=''}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Grid>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button AutomationProperties.AutomationId="SubsMarkPaid" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.MarkPaidCommand}" IsEnabled="{x:Bind ViewModel.Detail.CanMarkPaid, Mode=OneWay, FallbackValue=False}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xE73E;" FontSize="14" />
+                <TextBlock x:Uid="SubsMarkPaidText" />
+              </StackPanel>
+            </Button>
+            <Button AutomationProperties.AutomationId="SubsSkip" Command="{x:Bind ViewModel.SkipCommand}" IsEnabled="{x:Bind ViewModel.Detail.CanSkip, Mode=OneWay, FallbackValue=False}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xE893;" FontSize="14" />
+                <TextBlock x:Uid="SubsSkipText" />
+              </StackPanel>
+            </Button>
+            <Button AutomationProperties.AutomationId="SubsCancel" Click="OnCancelSubscriptionClick" IsEnabled="{x:Bind ViewModel.Detail.CanCancel, Mode=OneWay, FallbackValue=False}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xE711;" FontSize="14" />
+                <TextBlock x:Uid="SubsCancelText" />
+              </StackPanel>
+            </Button>
+            <Button AutomationProperties.AutomationId="SubsOpenManage" Command="{x:Bind ViewModel.OpenManagePageCommand}" Visibility="{x:Bind ViewModel.Detail.HasManagePage, Mode=OneWay, FallbackValue=Collapsed}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xE8A7;" FontSize="14" />
+                <TextBlock x:Uid="SubsOpenManageText" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <Grid Grid.Row="3" ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="3*" />
+          <ColumnDefinition Width="2*" />
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource SubsCardStyle}" Padding="12">
+          <ScrollViewer>
+            <StackPanel Spacing="6">
+              <TextBlock x:Uid="SubsPaymentHistory" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              <TextBlock x:Uid="SubsNoPayments" Style="{StaticResource SubsHintStyle}" Visibility="{x:Bind controls:Show.Unless(ViewModel.Detail.HasPayments), Mode=OneWay, FallbackValue=Collapsed}" />
+              <ItemsRepeater ItemsSource="{x:Bind ViewModel.Detail.Payments, Mode=OneWay, FallbackValue={x:Null}}" ItemTemplate="{StaticResource HistoryRowTemplate}" AutomationProperties.AutomationId="SubsPayments" />
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+        <Border Grid.Column="1" Style="{StaticResource SubsCardStyle}" Padding="12">
+          <ScrollViewer>
+            <StackPanel Spacing="6">
+              <TextBlock x:Uid="SubsPriceChanges" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              <ItemsRepeater ItemsSource="{x:Bind ViewModel.Detail.PriceChanges, Mode=OneWay, FallbackValue={x:Null}}" AutomationProperties.AutomationId="SubsPriceChanges">
+                <ItemsRepeater.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SubscriptionHistoryRowViewModel">
+                    <StackPanel Padding="0,8,0,8" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                      <TextBlock Text="{x:Bind Text}" />
+                      <TextBlock Text="{x:Bind DateText}" Style="{StaticResource SubsLabelStyle}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+              </ItemsRepeater>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <!-- Figma: Subscriptions - Cancel confirmation. -->
+    <ContentDialog x:Name="CancelDialog" x:Uid="SubsCancelDialog" Title="{x:Bind ViewModel.CancelTitle, Mode=OneWay}" DefaultButton="Close">
+      <StackPanel Width="360" Spacing="12">
+        <TextBlock Text="{x:Bind ViewModel.CancelText, Mode=OneWay}" TextWrapping="Wrap" />
+        <TextBlock Text="{x:Bind ViewModel.CancelNote, Mode=OneWay}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <HyperlinkButton x:Uid="SubsCancelManageLink" Padding="0" Command="{x:Bind ViewModel.OpenManagePageCommand}" Visibility="{x:Bind ViewModel.Detail.HasManagePage, Mode=OneWay, FallbackValue=Collapsed}" />
+      </StackPanel>
+    </ContentDialog>
+
+    <!-- Figma: Subscriptions - Home currency and rates. -->
+    <ContentDialog x:Name="HomeCurrencyDialog" x:Uid="SubsHomeCurrencyDialog" DefaultButton="Primary" PrimaryButtonClick="OnHomeCurrencyPrimary">
+      <StackPanel Width="360" Spacing="12">
+        <Grid>
+          <TextBlock x:Uid="SubsHomeEnabledLabel" VerticalAlignment="Center" />
+          <ToggleSwitch HorizontalAlignment="Right" MinWidth="0" AutomationProperties.AutomationId="SubsHomeEnabled" IsOn="{x:Bind ViewModel.HomeEnabled, Mode=TwoWay}" />
+        </Grid>
+        <ComboBox x:Uid="SubsHomeCurrencyBox" HorizontalAlignment="Stretch" IsEditable="True" AutomationProperties.AutomationId="SubsHomeCurrencyChoice" ItemsSource="{x:Bind ViewModel.HomeCurrencyChoices}" SelectedIndex="{x:Bind ViewModel.HomeCurrencyIndex, Mode=TwoWay}" Text="{x:Bind ViewModel.HomeCurrency, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{x:Bind ViewModel.HomeEnabled, Mode=OneWay}" />
+        <TextBlock x:Uid="SubsRatesLabel" Visibility="{x:Bind ViewModel.HomeEnabled, Mode=OneWay}" />
+        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Rates}" Visibility="{x:Bind ViewModel.HomeEnabled, Mode=OneWay}">
+          <ItemsRepeater.Layout>
+            <StackLayout Spacing="8" />
+          </ItemsRepeater.Layout>
+          <ItemsRepeater.ItemTemplate>
+            <DataTemplate x:DataType="vm:CurrencyRateViewModel">
+              <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="64" />
+                  <ColumnDefinition Width="120" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{x:Bind Label}" VerticalAlignment="Center" />
+                <TextBox Grid.Column="1" Text="{x:Bind RateText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Bind Label}" AutomationProperties.AutomationId="SubsRate" />
+                <TextBlock Grid.Column="2" Text="{x:Bind HomeCurrency, Mode=OneWay}" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ItemsRepeater.ItemTemplate>
+        </ItemsRepeater>
+        <TextBlock Text="{x:Bind ViewModel.HomeNote, Mode=OneWay}" Style="{StaticResource SubsHintStyle}" />
+        <InfoBar Severity="Error" IsClosable="False" IsOpen="{x:Bind ViewModel.HasHomeError, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasHomeError, Mode=OneWay}" Message="{x:Bind ViewModel.HomeError, Mode=OneWay}" AutomationProperties.AutomationId="SubsHomeError" />
+      </StackPanel>
+    </ContentDialog>
+  </Grid>
+</Page>

@@ -1,0 +1,27 @@
+{
+  "$schema": "../Schema/catalog.schema.json",
+  "schemaVersion": 3,
+  "items": [
+    {
+      "id": "storage.user-temp",
+      "name": "Temporary files",
+      "description": "Files that programs leave behind in your temporary folder. Files in use cannot be removed.",
+      "kind": "folder",
+      "target": "%TEMP%"
+    },
+    {
+      "id": "storage.nuget-packages",
+      "name": "NuGet package cache",
+      "description": "Packages downloaded by .NET builds. They are downloaded again the next time a project restores.",
+      "kind": "folder",
+      "target": "%USERPROFILE%\\.nuget\\packages"
+    },
+    {
+      "id": "storage.hibernation-file",
+      "name": "Hibernation file",
+      "description": "Holds the contents of memory for hibernation and Fast Startup. Windows sizes it from installed memory.",
+      "kind": "file",
+      "target": "%SystemDrive%\\hiberfil.sys"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "now": "2026-12-18T09:30:00+00:00",
+  "runValues": [
+    { "root": "CurrentUser", "key": "Run", "name": "Steam", "command": "\"D:\\Steam\\steam.exe\" -silent" },
+    { "root": "CurrentUser", "key": "Run", "name": "Fabrikam Chat", "command": "C:\\Users\\alex\\AppData\\Local\\Fabrikam\\chat.exe --minimized", "turnedOffDaysAgo": 5 },
+    { "root": "LocalMachine", "key": "Run", "name": "ContosoTray", "command": "%ProgramFiles%\\Contoso\\ContosoTray.exe" },
+    { "root": "LocalMachine", "key": "Run32", "name": "Litware Helper", "command": "\"C:\\Program Files (x86)\\Litware\\helper.exe\" /background", "turnedOffDaysAgo": 5 }
+  ],
+  "descriptions": [
+    { "path": "D:\\Steam\\steam.exe", "description": "Steam", "publisher": "Valve Corporation" },
+    { "path": "%ProgramFiles%\\Contoso\\ContosoTray.exe", "description": "Contoso tray", "publisher": "Contoso Ltd" }
+  ],
+  "userStartupFolder": "Users\\alex\\Startup",
+  "allUsersStartupFolder": "ProgramData\\StartUp",
+  "userStartupItems": [
+    { "file": "Notes.lnk", "text": "shortcut", "target": "C:\\Tools\\notes.exe" },
+    { "file": "desktop.ini", "text": "[.ShellClassInfo]" }
+  ],
+  "tasks": [
+    { "path": "\\Samsung Magician", "name": "Samsung Magician", "command": "\"C:\\Program Files (x86)\\Samsung\\Samsung Magician\\SamsungMagician.exe\"", "author": "SamsungMagician", "isEnabled": true, "needsAdministrator": true },
+    { "path": "\\ExitLag", "name": "ExitLag", "command": "C:\\Program Files\\ExitLag\\exitlag_autostart.exe", "isEnabled": true }
+  ]
+}

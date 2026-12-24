@@ -1,0 +1,136 @@
+{
+  "$schema": "../Schema/catalog.schema.json",
+  "schemaVersion": 3,
+  "recommendations": [
+    {
+      "id": "services.armoury-crate",
+      "name": "ASUS Armoury Crate",
+      "appliesTo": "service",
+      "serviceNames": [ "ArmouryCrateService", "ArmouryCrateControlInterface", "AsusAppService", "ROG Live Service", "AsusCertService", "AsusUpdateCheck", "asus" ],
+      "group": "ASUS Armoury Crate",
+      "recommendation": "safeToTurnOff",
+      "reason": "Only needed while Armoury Crate is open.",
+      "hardware": { "kind": "board", "names": [ "ASUS" ], "description": "ASUS board" }
+    },
+    {
+      "id": "services.asus-lighting",
+      "name": "ASUS Aura lighting",
+      "appliesTo": "service",
+      "serviceNames": [ "LightingService" ],
+      "group": "ASUS Armoury Crate",
+      "recommendation": "startWhenNeeded",
+      "reason": "Runs the lights on ASUS boards and RGB parts.",
+      "hardware": { "kind": "board", "names": [ "ASUS" ], "description": "ASUS board" }
+    },
+    {
+      "id": "services.samsung-magician",
+      "name": "Samsung Magician",
+      "appliesTo": "service",
+      "serviceNames": [ "SamsungMagicianSVC", "Samsung Magician Service" ],
+      "recommendation": "startWhenNeeded",
+      "reason": "Only needed while Samsung Magician is open.",
+      "hardware": { "kind": "disk", "names": [ "Samsung" ], "description": "Samsung drive" }
+    },
+    {
+      "id": "services.intel-optane",
+      "name": "Intel Optane memory",
+      "appliesTo": "service",
+      "serviceNames": [ "iaStorAfsService", "iaStorAfsNative" ],
+      "recommendation": "startWhenNeeded",
+      "reason": "Manages Intel Optane memory.",
+      "hardware": { "kind": "device", "names": [ "Optane" ], "description": "Intel Optane memory" }
+    },
+    {
+      "id": "services.intel-storage-middleware",
+      "name": "Intel storage middleware",
+      "appliesTo": "service",
+      "serviceNames": [ "RstMwService", "IAStorDataMgrSvc" ],
+      "recommendation": "startWhenNeeded",
+      "reason": "Used by Intel's storage app, not by the drives.",
+      "hardware": { "kind": "device", "names": [ "Optane", "Intel(R) Chipset SATA", "Intel RST", "Volume Management Device" ], "description": "Intel storage controller" }
+    },
+    {
+      "id": "services.vmware",
+      "name": "VMware Workstation",
+      "appliesTo": "service",
+      "serviceNames": [ "VMAuthdService", "VMUSBArbService", "VMnetDHCP", "VMware NAT Service" ],
+      "group": "VMware Workstation",
+      "recommendation": "startWhenNeeded",
+      "reason": "Only needed with VMware Workstation."
+    },
+    {
+      "id": "services.postgresql",
+      "name": "PostgreSQL",
+      "appliesTo": "service",
+      "serviceNames": [ "postgresql*" ],
+      "recommendation": "startWhenNeeded",
+      "reason": "A database server for development work."
+    },
+    {
+      "id": "services.exitlag",
+      "name": "ExitLag",
+      "appliesTo": "service",
+      "serviceNames": [ "ExitLag*" ],
+      "publishers": [ "ExitLag" ],
+      "recommendation": "startWhenNeeded",
+      "reason": "Only needed while ExitLag is open."
+    },
+    {
+      "id": "services.pc-manager",
+      "name": "Microsoft PC Manager",
+      "appliesTo": "service",
+      "serviceNames": [ "PCManager Service Store", "PCManagerService" ],
+      "recommendation": "safeToTurnOff",
+      "reason": "Only needed while PC Manager is open."
+    },
+    {
+      "id": "services.logitech",
+      "name": "Logitech G HUB",
+      "appliesTo": "service",
+      "serviceNames": [ "LGHUBUpdaterService", "LogiRegistryService", "logi_lamparray_service" ],
+      "recommendation": "startWhenNeeded",
+      "reason": "Keeps Logitech G HUB and its lighting up to date.",
+      "hardware": { "kind": "device", "names": [ "Logitech" ], "description": "Logitech device" }
+    },
+    {
+      "id": "services.anti-cheat",
+      "name": "Anti-cheat",
+      "appliesTo": "service",
+      "serviceNames": [ "EasyAntiCheat", "EasyAntiCheat_EOS", "BEService", "vgc", "vgk", "FACEIT", "FACEITService", "Steam Client Service" ],
+      "recommendation": "keep",
+      "reason": "Games need it to start."
+    },
+    {
+      "id": "services.antivirus",
+      "name": "Antivirus",
+      "appliesTo": "service",
+      "publishers": [ "Kaspersky", "ESET", "Bitdefender", "Avast", "AVG Technologies", "Gen Digital", "NortonLifeLock", "McAfee", "Malwarebytes", "Sophos", "Trend Micro", "F-Secure", "WithSecure", "G DATA" ],
+      "recommendation": "keep",
+      "reason": "Protects this PC. Leave it running."
+    },
+    {
+      "id": "services.vpn",
+      "name": "VPN clients",
+      "appliesTo": "service",
+      "publishers": [ "Nord Security", "NordVPN", "Proton", "Private Internet Access", "Kape", "ExpressVPN", "Mullvad", "WireGuard", "OpenVPN", "Cloudflare", "Tailscale" ],
+      "recommendation": "keep",
+      "reason": "Keeps your VPN connection working."
+    },
+    {
+      "id": "services.graphics-and-audio",
+      "name": "Graphics and audio drivers",
+      "appliesTo": "service",
+      "publishers": [ "NVIDIA", "Advanced Micro Devices", "AMD", "Intel Corporation", "Realtek", "Dolby", "Creative Technology", "Waves Audio", "Nahimic", "A-Volute" ],
+      "recommendation": "keep",
+      "reason": "Part of your graphics or audio driver."
+    },
+    {
+      "id": "services.ai-tools",
+      "name": "Claude and Codex",
+      "appliesTo": "service",
+      "publishers": [ "Anthropic", "OpenAI" ],
+      "recommendation": "keep",
+      "reason": "Used by Claude or Codex."
+    }
+  ]
+}

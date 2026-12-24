@@ -1,0 +1,47 @@
+{
+  "id": "0401a1b2c3d4e5f60718293a4b5c6d7e",
+  "createdAt": "2026-12-19T13:05:12.1234567+00:00",
+  "buildRoots": [
+    "C:\\Users\\alex\\source"
+  ],
+  "exclusions": [
+    "C:\\Users\\alex\\source\\Fabrikam.Keep"
+  ],
+  "items": [
+    {
+      "kind": "buildOutputFolder",
+      "category": "buildOutput",
+      "path": "C:\\Users\\alex\\source\\Contoso.App\\bin",
+      "allowedRoot": "C:\\Users\\alex\\source",
+      "resolvedAllowedRoot": "C:\\Users\\alex\\source",
+      "isFolder": true,
+      "isLink": false,
+      "sizeOnDisk": 18874368,
+      "fileCount": 42
+    },
+    {
+      "kind": "cacheEntry",
+      "category": "nuGetCache",
+      "path": "C:\\Users\\alex\\.nuget\\packages\\fabrikam.logging\\1.2.0",
+      "allowedRoot": "C:\\Users\\alex\\.nuget\\packages",
+      "resolvedAllowedRoot": "C:\\Users\\alex\\.nuget\\packages",
+      "isFolder": true,
+      "isLink": false,
+      "sizeOnDisk": 1048576,
+      "fileCount": 9
+    },
+    {
+      "kind": "temporaryEntry",
+      "category": "temporaryFiles",
+      "path": "C:\\Users\\alex\\AppData\\Local\\Temp\\contoso-setup.log",
+      "allowedRoot": "C:\\Users\\alex\\AppData\\Local\\Temp",
+      "resolvedAllowedRoot": "C:\\Users\\alex\\AppData\\Local\\Temp",
+      "isFolder": false,
+      "isLink": false,
+      "sizeOnDisk": 8192,
+      "fileCount": 1
+    }
+  ],
+  "totalSizeOnDisk": 19931136,
+  "totalFileCount": 52
+}

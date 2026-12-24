@@ -1,0 +1,10 @@
+{
+  "trigger": "signIn",
+  "finishedAt": "2026-12-19T13:13:12.1234567+00:00",
+  "safeBytes": 52428800,
+  "reviewBytes": 7516192768,
+  "cleaned": true,
+  "cleanedBytes": 52428800,
+  "resetTweakCount": 0,
+  "deletedAtSignIn": 1
+}

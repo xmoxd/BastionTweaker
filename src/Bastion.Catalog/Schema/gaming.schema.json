@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bastion:gaming:1",
+  "title": "Bastion gaming catalog",
+  "description": "The programs a game session never touches, the services it may stop, and suggestions for busy background programs. Program entries are file names.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [ "schemaVersion", "neverTouch", "antiCheat", "antivirus", "launchers", "stoppableServices", "suggestions" ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "neverTouch": { "$ref": "#/$defs/names" },
+    "antiCheat": { "$ref": "#/$defs/names" },
+    "antivirus": { "$ref": "#/$defs/names" },
+    "launchers": { "$ref": "#/$defs/names" },
+    "stoppableServices": { "$ref": "#/$defs/names" },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [ "program", "text" ],
+        "properties": {
+          "program": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "names": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "pattern": "^[^\\\\/]+$" }
+    }
+  }
+}

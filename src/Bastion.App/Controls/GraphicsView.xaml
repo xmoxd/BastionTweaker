@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Gaming - Graphics (whole page), no Nvidia card, settings not read and Nvidia app not installed. -->
+<UserControl
+    x:Class="Bastion.App.Controls.GraphicsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Bastion.App.Controls"
+    xmlns:models="using:Bastion.Presentation.Models"
+    xmlns:viewModels="using:Bastion.Presentation.ViewModels">
+  <UserControl.Resources>
+    <Style x:Key="GraphicsCardStyle" TargetType="Border">
+      <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{ThemeResource OverlayCornerRadius}" />
+    </Style>
+    <Style x:Key="GraphicsLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+      <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+    </Style>
+  </UserControl.Resources>
+
+  <Grid>
+    <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Width="32" Height="32" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,48,0,0" AutomationProperties.AutomationId="GraphicsLoading" />
+
+    <StackPanel Spacing="16" Visibility="{x:Bind ViewModel.IsShown, Mode=OneWay}" AutomationProperties.AutomationId="GraphicsContent">
+      <InfoBar
+          x:Uid="GraphicsNoNvidia"
+          Severity="Informational"
+          IsOpen="{x:Bind ViewModel.HasNoNvidia, Mode=OneWay}"
+          Message="{x:Bind ViewModel.NoNvidiaMessage, Mode=OneWay}"
+          AutomationProperties.AutomationId="GraphicsNoNvidia" />
+
+      <TextBlock x:Uid="GraphicsIntro" Style="{StaticResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Visibility="{x:Bind ViewModel.HasNvidia, Mode=OneWay}" />
+
+      <!-- The Nvidia card, its driver and global settings. -->
+      <Border Style="{StaticResource GraphicsCardStyle}" Padding="16" Visibility="{x:Bind ViewModel.HasNvidia, Mode=OneWay}" AutomationProperties.AutomationId="GraphicsCard">
+        <StackPanel Spacing="12">
+          <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <FontIcon Glyph="&#xE950;" FontSize="20" VerticalAlignment="Top" Margin="0,2,0,0" />
+            <StackPanel Grid.Column="1">
+              <TextBlock Text="{x:Bind ViewModel.CardName, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.AutomationId="GraphicsCardName" />
+              <TextBlock Text="{x:Bind ViewModel.DriverText, Mode=OneWay}" Style="{StaticResource GraphicsLabelStyle}" TextWrapping="Wrap" AutomationProperties.AutomationId="GraphicsDriver" />
+            </StackPanel>
+          </Grid>
+          <Rectangle Height="1" Fill="{ThemeResource CardStrokeColorDefaultBrush}" />
+          <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock x:Uid="GraphicsVsyncLabel" Style="{StaticResource GraphicsLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.VerticalSyncText, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.AutomationId="GraphicsVsync" />
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+              <TextBlock x:Uid="GraphicsLowLatencyLabel" Style="{StaticResource GraphicsLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.LowLatencyText, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock x:Uid="GraphicsPowerLabel" Style="{StaticResource GraphicsLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.PowerText, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="3">
+              <TextBlock x:Uid="GraphicsFrameRateLabel" Style="{StaticResource GraphicsLabelStyle}" />
+              <TextBlock Text="{x:Bind ViewModel.FrameRateText, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+          <TextBlock Text="{x:Bind ViewModel.SettingsNote, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" AutomationProperties.AutomationId="GraphicsSettingsNote" />
+        </StackPanel>
+      </Border>
+
+      <!-- Displays. -->
+      <Border Style="{StaticResource GraphicsCardStyle}" AutomationProperties.AutomationId="GraphicsDisplays">
+        <StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="12" Padding="16,12">
+            <FontIcon Glyph="&#xE7F4;" FontSize="20" />
+            <TextBlock x:Uid="GraphicsDisplaysHeading" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+          </StackPanel>
+          <ItemsRepeater ItemsSource="{x:Bind ViewModel.Displays}">
+            <ItemsRepeater.ItemTemplate>
+              <DataTemplate x:DataType="models:DisplayLine">
+                <Grid Padding="52,10,16,10" ColumnSpacing="16" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" AutomationProperties.AutomationId="GraphicsDisplay" AutomationProperties.Name="{x:Bind Name}">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{x:Bind Detail}" Style="{StaticResource GraphicsLabelStyle}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock x:Uid="GraphicsRefreshLabel" Style="{StaticResource GraphicsLabelStyle}" />
+                    <TextBlock Text="{x:Bind RefreshText}" Style="{StaticResource BodyTextBlockStyle}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2">
+                    <TextBlock x:Uid="GraphicsVariableRefreshLabel" Style="{StaticResource GraphicsLabelStyle}" />
+                    <TextBlock Text="{x:Bind VariableRefreshText}" Style="{StaticResource BodyTextBlockStyle}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="3">
+                    <TextBlock x:Uid="GraphicsHdrLabel" Style="{StaticResource GraphicsLabelStyle}" />
+                    <TextBlock Text="{x:Bind HdrText}" Style="{StaticResource BodyTextBlockStyle}" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsRepeater.ItemTemplate>
+          </ItemsRepeater>
+        </StackPanel>
+      </Border>
+
+      <!-- Recommendations. -->
+      <StackPanel Margin="0,8,0,0">
+        <TextBlock x:Uid="GraphicsRecommendationsHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
+        <TextBlock Text="{x:Bind ViewModel.RecommendationsIntro, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+      <TextBlock Text="{x:Bind ViewModel.RecommendationsEmptyText}" Style="{StaticResource BodyTextBlockStyle}" Visibility="{x:Bind ViewModel.HasNoRecommendations, Mode=OneWay}" />
+      <ItemsRepeater ItemsSource="{x:Bind ViewModel.Recommendations}" AutomationProperties.AutomationId="GraphicsRecommendations">
+        <ItemsRepeater.Layout>
+          <StackLayout Spacing="8" />
+        </ItemsRepeater.Layout>
+        <ItemsRepeater.ItemTemplate>
+          <DataTemplate x:DataType="viewModels:RecommendationRowViewModel">
+            <Border Style="{StaticResource GraphicsCardStyle}" Padding="16,12" AutomationProperties.AutomationId="GraphicsRecommendation" AutomationProperties.Name="{x:Bind Title}">
+              <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="2">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{x:Bind Title}" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                    <local:StatusPill Text="{x:Bind ConfidenceText}" Tone="{x:Bind local:GraphicsView.ToneOf(Confidence)}" />
+                  </StackPanel>
+                  <Grid ColumnSpacing="12" RowSpacing="2" Margin="0,2,0,2">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="58" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Uid="GraphicsNowLabel" Style="{StaticResource GraphicsLabelStyle}" />
+                    <TextBlock Grid.Column="1" Text="{x:Bind NowText}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.AutomationId="GraphicsRecommendationNow" />
+                    <TextBlock Grid.Row="1" x:Uid="GraphicsSuggestedLabel" Style="{StaticResource GraphicsLabelStyle}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind SuggestedText}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
+                  </Grid>
+                  <TextBlock Text="{x:Bind Reason}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
+                  <TextBlock Text="{x:Bind SourceText}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" VerticalAlignment="Top" Content="{x:Bind ActionText}" Command="{x:Bind OpenCommand}" Visibility="{x:Bind HasAction}" AutomationProperties.AutomationId="GraphicsRecommendationOpen" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsRepeater.ItemTemplate>
+      </ItemsRepeater>
+    </StackPanel>
+  </Grid>
+</UserControl>

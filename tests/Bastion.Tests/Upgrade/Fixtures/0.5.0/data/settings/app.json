@@ -1,0 +1,26 @@
+{
+  "buildFolders": [
+    "C:\\Users\\alex\\source"
+  ],
+  "theme": "dark",
+  "scanAtSignIn": true,
+  "scanWeekly": false,
+  "cleanSafeItemsAutomatically": true,
+  "remindersAtSignIn": true,
+  "gaming": {
+    "mode": "automatic",
+    "restoreAfterSeconds": 60,
+    "holdBackPrograms": true,
+    "useEfficiencyCores": false,
+    "pauseScans": true,
+    "stopManualServices": false,
+    "addedGames": [
+      "D:\\Games\\Contoso Racing\\racing.exe"
+    ],
+    "alwaysHoldBack": [
+      "fabrikam-sync.exe"
+    ],
+    "neverHoldBack": [],
+    "closeApps": []
+  }
+}

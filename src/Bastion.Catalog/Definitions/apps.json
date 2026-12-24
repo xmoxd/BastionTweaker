@@ -1,0 +1,99 @@
+{
+  "$schema": "../Schema/catalog.schema.json",
+  "schemaVersion": 3,
+  "recommendations": [
+    {
+      "id": "apps.armoury-crate",
+      "name": "ASUS Armoury Crate",
+      "appliesTo": "app",
+      "appNames": [ "Armoury Crate" ],
+      "recommendation": "suggestedToRemove",
+      "reason": "Only needed to set up ASUS hardware.",
+      "hardware": { "kind": "board", "names": [ "ASUS" ], "description": "ASUS board" }
+    },
+    {
+      "id": "apps.samsung-magician",
+      "name": "Samsung Magician",
+      "appliesTo": "app",
+      "appNames": [ "Samsung Magician" ],
+      "recommendation": "suggestedToRemove",
+      "reason": "Only needed to manage Samsung drives.",
+      "hardware": { "kind": "disk", "names": [ "Samsung" ], "description": "Samsung drive" }
+    },
+    {
+      "id": "apps.intel-optane",
+      "name": "Intel Optane memory and storage management",
+      "appliesTo": "app",
+      "appNames": [ "Intel(R) Optane", "Intel Optane", "Intel(R) Rapid Storage Technology" ],
+      "recommendation": "suggestedToRemove",
+      "reason": "Only needed with Intel Optane memory.",
+      "hardware": { "kind": "device", "names": [ "Optane" ], "description": "Intel Optane memory" }
+    },
+    {
+      "id": "apps.pc-manager",
+      "name": "Microsoft PC Manager",
+      "appliesTo": "app",
+      "appNames": [ "Microsoft PC Manager" ],
+      "recommendation": "suggestedToRemove",
+      "reason": "Repeats tools Windows already has."
+    },
+    {
+      "id": "apps.exitlag",
+      "name": "ExitLag",
+      "appliesTo": "app",
+      "appNames": [ "ExitLag" ],
+      "recommendation": "suggestedToRemove",
+      "reason": "Only needed while you play online."
+    },
+    {
+      "id": "apps.logitech",
+      "name": "Logitech G HUB",
+      "appliesTo": "app",
+      "appNames": [ "Logitech G HUB", "LGHUB" ],
+      "recommendation": "suggestedToRemove",
+      "reason": "Only needed to set up Logitech devices.",
+      "hardware": { "kind": "device", "names": [ "Logitech" ], "description": "Logitech device" }
+    },
+    {
+      "id": "apps.ai-tools",
+      "name": "Claude and Codex",
+      "appliesTo": "app",
+      "appNames": [ "Claude", "Codex" ],
+      "publishers": [ "Anthropic", "OpenAI" ],
+      "recommendation": "keep",
+      "reason": "You use this app."
+    },
+    {
+      "id": "apps.antivirus",
+      "name": "Antivirus",
+      "appliesTo": "app",
+      "publishers": [ "Kaspersky", "ESET", "Bitdefender", "Avast", "AVG Technologies", "Gen Digital", "NortonLifeLock", "McAfee", "Malwarebytes", "Sophos", "Trend Micro", "F-Secure", "WithSecure", "G DATA" ],
+      "recommendation": "keep",
+      "reason": "Protects this PC."
+    },
+    {
+      "id": "apps.vpn",
+      "name": "VPN clients",
+      "appliesTo": "app",
+      "publishers": [ "Nord Security", "NordVPN", "Proton", "Private Internet Access", "Kape", "ExpressVPN", "Mullvad", "WireGuard", "OpenVPN", "Cloudflare", "Tailscale" ],
+      "recommendation": "keep",
+      "reason": "Keeps your VPN working."
+    },
+    {
+      "id": "apps.drivers",
+      "name": "Graphics and audio drivers",
+      "appliesTo": "app",
+      "publishers": [ "NVIDIA", "Advanced Micro Devices", "Realtek", "Dolby", "Waves Audio" ],
+      "recommendation": "keep",
+      "reason": "Part of your graphics or audio driver."
+    },
+    {
+      "id": "apps.anti-cheat",
+      "name": "Anti-cheat",
+      "appliesTo": "app",
+      "appNames": [ "Easy Anti-Cheat", "EasyAntiCheat", "BattlEye", "Riot Vanguard", "FACEIT" ],
+      "recommendation": "keep",
+      "reason": "Games need it to start."
+    }
+  ]
+}

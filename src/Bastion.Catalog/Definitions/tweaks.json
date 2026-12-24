@@ -1,0 +1,140 @@
+{
+  "$schema": "../Schema/catalog.schema.json",
+  "schemaVersion": 3,
+  "tweaks": [
+    {
+      "id": "performance.game-bar-recording",
+      "nameKey": "Tweak_GameBarRecording_Name",
+      "explanationKey": "Tweak_GameBarRecording_Explanation",
+      "group": "performance",
+      "risk": "safe",
+      "requiresRestart": false,
+      "operations": [
+        { "kind": "registryValue", "root": "currentUser", "target": "System\\GameConfigStore", "valueName": "GameDVR_Enabled", "valueType": "dword", "applied": "0", "default": "1", "previousMinimum": 0, "previousMaximum": 1 },
+        { "kind": "registryValue", "root": "currentUser", "target": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "valueName": "AppCaptureEnabled", "valueType": "dword", "applied": "0", "previousMinimum": 0, "previousMaximum": 1 }
+      ]
+    },
+    {
+      "id": "performance.reduced-hibernation-file",
+      "nameKey": "Tweak_ReducedHibernation_Name",
+      "explanationKey": "Tweak_ReducedHibernation_Explanation",
+      "group": "performance",
+      "risk": "safe",
+      "requiresRestart": false,
+      "measurement": "hibernationFile",
+      "operations": [
+        { "kind": "powerSetting", "target": "hibernationFileType", "applied": "reduced", "default": "full", "previousPattern": "reduced|full" }
+      ]
+    },
+    {
+      "id": "performance.fixed-page-file",
+      "nameKey": "Tweak_FixedPageFile_Name",
+      "explanationKey": "Tweak_FixedPageFile_Explanation",
+      "group": "performance",
+      "risk": "yourChoice",
+      "requiresRestart": true,
+      "measurement": "pageFile",
+      "operations": [
+        { "kind": "registryValue", "root": "localMachine", "target": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management", "valueName": "PagingFiles", "valueType": "multiString", "applied": "{systemDrive}\\pagefile.sys {pageFileMegabytes} {pageFileMegabytes}", "default": "?:\\pagefile.sys", "previousPattern": "[A-Za-z?]:\\\\pagefile\\.sys( \\d{1,7} \\d{1,7})?(\\n[A-Za-z]:\\\\pagefile\\.sys( \\d{1,7} \\d{1,7})?){0,25}" }
+      ]
+    },
+    {
+      "id": "privacy.advertising-id",
+      "nameKey": "Tweak_AdvertisingId_Name",
+      "explanationKey": "Tweak_AdvertisingId_Explanation",
+      "group": "privacy",
+      "risk": "safe",
+      "requiresRestart": false,
+      "operations": [
+        { "kind": "registryValue", "root": "currentUser", "target": "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "valueName": "Enabled", "valueType": "dword", "applied": "0", "default": "1", "previousMinimum": 0, "previousMaximum": 1 }
+      ]
+    },
+    {
+      "id": "annoyances.web-results-in-search",
+      "nameKey": "Tweak_WebSearch_Name",
+      "explanationKey": "Tweak_WebSearch_Explanation",
+      "group": "annoyances",
+      "risk": "safe",
+      "requiresRestart": true,
+      "operations": [
+        { "kind": "registryValue", "root": "currentUser", "target": "Software\\Policies\\Microsoft\\Windows\\Explorer", "valueName": "DisableSearchBoxSuggestions", "valueType": "dword", "applied": "1", "previousMinimum": 0, "previousMaximum": 1 },
+        { "kind": "registryValue", "root": "currentUser", "target": "Software\\Microsoft\\Windows\\CurrentVersion\\Search", "valueName": "BingSearchEnabled", "valueType": "dword", "applied": "0", "previousMinimum": 0, "previousMaximum": 1 }
+      ]
+    },
+    {
+      "id": "privacy.required-diagnostic-data",
+      "nameKey": "Tweak_DiagnosticData_Name",
+      "explanationKey": "Tweak_DiagnosticData_Explanation",
+      "group": "privacy",
+      "risk": "safe",
+      "requiresRestart": false,
+      "operations": [
+        { "kind": "registryValue", "root": "localMachine", "target": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection", "valueName": "AllowTelemetry", "valueType": "dword", "applied": "1", "default": "3", "previousMinimum": 0, "previousMaximum": 3 }
+      ]
+    },
+    {
+      "id": "privacy.activity-history",
+      "nameKey": "Tweak_ActivityHistory_Name",
+      "explanationKey": "Tweak_ActivityHistory_Explanation",
+      "group": "privacy",
+      "risk": "safe",
+      "requiresRestart": false,
+      "operations": [
+        { "kind": "registryValue", "root": "localMachine", "target": "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "valueName": "EnableActivityFeed", "valueType": "dword", "applied": "0", "previousMinimum": 0, "previousMaximum": 1 },
+        { "kind": "registryValue", "root": "localMachine", "target": "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "valueName": "PublishUserActivities", "valueType": "dword", "applied": "0", "previousMinimum": 0, "previousMaximum": 1 },
+        { "kind": "registryValue", "root": "localMachine", "target": "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "valueName": "UploadUserActivities", "valueType": "dword", "applied": "0", "previousMinimum": 0, "previousMaximum": 1 }
+      ]
+    },
+    {
+      "id": "annoyances.suggested-apps",
+      "nameKey": "Tweak_SuggestedApps_Name",
+      "explanationKey": "Tweak_SuggestedApps_Explanation",
+      "group": "annoyances",
+      "risk": "safe",
+      "requiresRestart": false,
+      "operations": [
+        { "kind": "registryValue", "root": "currentUser", "target": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "valueName": "SilentInstalledAppsEnabled", "valueType": "dword", "applied": "0", "default": "1", "previousMinimum": 0, "previousMaximum": 1 },
+        { "kind": "registryValue", "root": "currentUser", "target": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "valueName": "SystemPaneSuggestionsEnabled", "valueType": "dword", "applied": "0", "default": "1", "previousMinimum": 0, "previousMaximum": 1 },
+        { "kind": "registryValue", "root": "currentUser", "target": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "valueName": "SubscribedContent-338388Enabled", "valueType": "dword", "applied": "0", "default": "1", "previousMinimum": 0, "previousMaximum": 1 },
+        { "kind": "registryValue", "root": "currentUser", "target": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "valueName": "SubscribedContent-353694Enabled", "valueType": "dword", "applied": "0", "default": "1", "previousMinimum": 0, "previousMaximum": 1 },
+        { "kind": "registryValue", "root": "currentUser", "target": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "valueName": "SubscribedContent-353696Enabled", "valueType": "dword", "applied": "0", "default": "1", "previousMinimum": 0, "previousMaximum": 1 }
+      ]
+    },
+    {
+      "id": "annoyances.tips-notifications",
+      "nameKey": "Tweak_TipsNotifications_Name",
+      "explanationKey": "Tweak_TipsNotifications_Explanation",
+      "group": "annoyances",
+      "risk": "safe",
+      "requiresRestart": false,
+      "operations": [
+        { "kind": "registryValue", "root": "currentUser", "target": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "valueName": "SubscribedContent-338389Enabled", "valueType": "dword", "applied": "0", "default": "1", "previousMinimum": 0, "previousMaximum": 1 },
+        { "kind": "registryValue", "root": "currentUser", "target": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "valueName": "SoftLandingEnabled", "valueType": "dword", "applied": "0", "default": "1", "previousMinimum": 0, "previousMaximum": 1 },
+        { "kind": "registryValue", "root": "currentUser", "target": "Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement", "valueName": "ScoobeSystemSettingEnabled", "valueType": "dword", "applied": "0", "previousMinimum": 0, "previousMaximum": 1 }
+      ]
+    },
+    {
+      "id": "annoyances.widgets",
+      "nameKey": "Tweak_Widgets_Name",
+      "explanationKey": "Tweak_Widgets_Explanation",
+      "group": "annoyances",
+      "risk": "safe",
+      "requiresRestart": true,
+      "appliesTo": { "minimumBuild": 22000 },
+      "operations": [
+        { "kind": "registryValue", "root": "localMachine", "target": "SOFTWARE\\Policies\\Microsoft\\Dsh", "valueName": "AllowNewsAndInterests", "valueType": "dword", "applied": "0", "previousMinimum": 0, "previousMaximum": 1 }
+      ]
+    },
+    {
+      "id": "file-explorer.file-name-extensions",
+      "nameKey": "Tweak_FileExtensions_Name",
+      "explanationKey": "Tweak_FileExtensions_Explanation",
+      "group": "fileExplorer",
+      "risk": "safe",
+      "requiresRestart": false,
+      "operations": [
+        { "kind": "registryValue", "root": "currentUser", "target": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "valueName": "HideFileExt", "valueType": "dword", "applied": "0", "default": "1", "previousMinimum": 0, "previousMaximum": 1 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Bastion.App.Views.ShellWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Bastion.Presentation.ViewModels">
+  <Window.SystemBackdrop>
+    <MicaBackdrop />
+  </Window.SystemBackdrop>
+
+  <Grid x:Name="RootGrid">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- Figma: kit Title Bar (Tall), "Bastion Tweaker". -->
+    <TitleBar x:Name="ShellTitleBar" Height="48" Title="{x:Bind ViewModel.Title, Mode=OneWay}" IsBackButtonVisible="False" IsPaneToggleButtonVisible="False">
+      <TitleBar.IconSource>
+        <ImageIconSource ImageSource="ms-appx:///Assets/Bastion.png" />
+      </TitleBar.IconSource>
+    </TitleBar>
+
+    <!-- Figma: Navigation pane (kit Side Nav List Items): "System" with Home, Clean, Startup, Services, Apps, Tweaks, Locked files and History, then "Personal" with Vault and Subscriptions; Settings at the bottom. The automation ids are used by the screenshot capture and the end-to-end tests. -->
+    <NavigationView
+        x:Name="ShellNavigationView"
+        x:Uid="ShellNavigationView"
+        Grid.Row="1"
+        PaneDisplayMode="Left"
+        OpenPaneLength="280"
+        IsBackButtonVisible="Collapsed"
+        IsPaneToggleButtonVisible="False"
+        IsSettingsVisible="True"
+        SelectionChanged="OnNavigationSelectionChanged">
+      <NavigationView.MenuItems>
+        <NavigationViewItemHeader x:Uid="NavGroupSystem" />
+        <NavigationViewItem x:Uid="NavHome" Tag="Home" AutomationProperties.AutomationId="NavHome">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE80F;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem x:Uid="NavClean" Tag="Clean" AutomationProperties.AutomationId="NavClean">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xEA99;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem x:Uid="NavStartup" Tag="Startup" AutomationProperties.AutomationId="NavStartup">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE945;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem x:Uid="NavServices" Tag="Services" AutomationProperties.AutomationId="NavServices">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE9F5;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem x:Uid="NavApps" Tag="Apps" AutomationProperties.AutomationId="NavApps">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE71D;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem x:Uid="NavTweaks" Tag="Tweaks" AutomationProperties.AutomationId="NavTweaks">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE9E9;" />
+          </NavigationViewItem.Icon>
+          <!-- The number of applied tweaks Windows has put back, while there are any. -->
+          <NavigationViewItem.InfoBadge>
+            <InfoBadge Value="{x:Bind ViewModel.ResetTweakCount, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasResetTweaks, Mode=OneWay}" />
+          </NavigationViewItem.InfoBadge>
+        </NavigationViewItem>
+        <NavigationViewItem x:Uid="NavGaming" Tag="Gaming" AutomationProperties.AutomationId="NavGaming">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE7FC;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem x:Uid="NavHealth" Tag="Health" AutomationProperties.AutomationId="NavHealth">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE9D9;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem x:Uid="NavUnlock" Tag="Unlock" AutomationProperties.AutomationId="NavUnlock">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE785;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem x:Uid="NavHistory" Tag="History" AutomationProperties.AutomationId="NavHistory">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE81C;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItemHeader x:Uid="NavGroupPersonal" />
+        <NavigationViewItem x:Uid="NavVault" Tag="Vault" AutomationProperties.AutomationId="NavVault">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE72E;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem x:Uid="NavSubscriptions" Tag="Subscriptions" AutomationProperties.AutomationId="NavSubscriptions">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE8C7;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+      </NavigationView.MenuItems>
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <!-- Figma: Home - Bastion closed unexpectedly / Saved data reset / Part of Bastion did not start.
+             Kit Info Bar (Warning, multi line) above the page title, 36 from the sides. -->
+        <ItemsControl x:Name="NoticeList" ItemsSource="{x:Bind Notices.Notices}" Margin="36,12,36,0" Visibility="Collapsed" AutomationProperties.AutomationId="StartupNotices">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="12" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:StartupNoticeViewModel">
+              <InfoBar Severity="Warning" IsOpen="True" Title="{x:Bind Title}" Message="{x:Bind Message, Mode=OneWay}" Closed="OnNoticeClosed" AutomationProperties.AutomationId="StartupNotice">
+                <InfoBar.ActionButton>
+                  <Button x:Uid="NoticeCopyDetails" Command="{x:Bind CopyDetailsCommand}" Visibility="{x:Bind HasDetails}" AutomationProperties.AutomationId="NoticeCopyDetails" />
+                </InfoBar.ActionButton>
+              </InfoBar>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Frame x:Name="ContentFrame" Grid.Row="1" />
+      </Grid>
+    </NavigationView>
+  </Grid>
+</Window>

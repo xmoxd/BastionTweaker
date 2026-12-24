@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(BastionTargetFramework)</TargetFramework>
+    <RootNamespace>Bastion.Presentation</RootNamespace>
+    <Description>View models and the services they use, with no WinUI dependency, so they can be tested without a window.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bastion.Core\Bastion.Core.csproj" />
+    <ProjectReference Include="..\Bastion.Vault\Bastion.Vault.csproj" />
+  </ItemGroup>
+
+</Project>

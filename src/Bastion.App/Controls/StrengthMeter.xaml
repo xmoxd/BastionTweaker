@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: the strength meter under a new master password (Vault / Create master password): four 4 pixel segments and the word on the right. Each level is a visual state, so the colours follow the theme. -->
+<UserControl
+    x:Class="Bastion.App.Controls.StrengthMeter"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid ColumnSpacing="4">
+    <VisualStateManager.VisualStateGroups>
+      <VisualStateGroup x:Name="LevelStates">
+        <VisualState x:Name="Level0" />
+        <VisualState x:Name="Level1">
+          <VisualState.Setters>
+            <Setter Target="Segment1.Fill" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+            <Setter Target="Word.Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+          </VisualState.Setters>
+        </VisualState>
+        <VisualState x:Name="Level2">
+          <VisualState.Setters>
+            <Setter Target="Segment1.Fill" Value="{ThemeResource SystemFillColorCautionBrush}" />
+            <Setter Target="Segment2.Fill" Value="{ThemeResource SystemFillColorCautionBrush}" />
+            <Setter Target="Word.Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+          </VisualState.Setters>
+        </VisualState>
+        <VisualState x:Name="Level3">
+          <VisualState.Setters>
+            <Setter Target="Segment1.Fill" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+            <Setter Target="Segment2.Fill" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+            <Setter Target="Segment3.Fill" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+            <Setter Target="Word.Foreground" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+          </VisualState.Setters>
+        </VisualState>
+        <VisualState x:Name="Level4">
+          <VisualState.Setters>
+            <Setter Target="Segment1.Fill" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+            <Setter Target="Segment2.Fill" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+            <Setter Target="Segment3.Fill" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+            <Setter Target="Segment4.Fill" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+            <Setter Target="Word.Foreground" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+          </VisualState.Setters>
+        </VisualState>
+      </VisualStateGroup>
+    </VisualStateManager.VisualStateGroups>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="Auto" MinWidth="44" />
+    </Grid.ColumnDefinitions>
+    <Rectangle x:Name="Segment1" Height="4" RadiusX="2" RadiusY="2" VerticalAlignment="Center" Fill="{ThemeResource ControlStrongFillColorDisabledBrush}" />
+    <Rectangle x:Name="Segment2" Grid.Column="1" Height="4" RadiusX="2" RadiusY="2" VerticalAlignment="Center" Fill="{ThemeResource ControlStrongFillColorDisabledBrush}" />
+    <Rectangle x:Name="Segment3" Grid.Column="2" Height="4" RadiusX="2" RadiusY="2" VerticalAlignment="Center" Fill="{ThemeResource ControlStrongFillColorDisabledBrush}" />
+    <Rectangle x:Name="Segment4" Grid.Column="3" Height="4" RadiusX="2" RadiusY="2" VerticalAlignment="Center" Fill="{ThemeResource ControlStrongFillColorDisabledBrush}" />
+    <TextBlock x:Name="Word" Grid.Column="4" Margin="8,0,0,0" HorizontalAlignment="Right" Text="{x:Bind Text, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+  </Grid>
+</UserControl>

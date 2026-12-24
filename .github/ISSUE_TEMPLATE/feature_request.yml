@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest something Bastion Tweaker could do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to do
+      description: The task or problem, in your own words, before any solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work
+      description: Where it would live in the app and what it would change on Windows.
+  - type: textarea
+    id: undo
+    attributes:
+      label: How it is undone
+      description: Bastion only makes changes it can explain and undo. How would a user get back to where they started?

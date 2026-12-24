@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Screens / Home. -->
+<Page
+    x:Class="Bastion.App.Views.HomePage"
+    NavigationCacheMode="Required"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Bastion.App.Controls"
+    xmlns:vm="using:Bastion.Presentation.ViewModels">
+  <Page.Resources>
+    <Style x:Key="HomeReminderCardStyle" TargetType="StackPanel">
+      <Setter Property="Padding" Value="12" />
+      <Setter Property="Spacing" Value="8" />
+      <Setter Property="CornerRadius" Value="{ThemeResource OverlayCornerRadius}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+    </Style>
+    <!-- The date is drawn three times and only the line for the row's tone is shown, so the colours stay theme resources. -->
+    <DataTemplate x:Key="HomeReminderRowTemplate" x:DataType="vm:HomeReminderRowViewModel">
+      <Grid ColumnSpacing="8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+        <TextBlock Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind When}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind IsPlain}" />
+        <TextBlock Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind When}" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind IsCaution}" />
+        <TextBlock Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind When}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind IsCritical}" />
+      </Grid>
+    </DataTemplate>
+  </Page.Resources>
+  <ScrollViewer>
+    <StackPanel Padding="36,32,36,32" Spacing="24">
+      <TextBlock x:Uid="HomeTitle" Style="{StaticResource TitleTextBlockStyle}" />
+
+      <TextBlock x:Uid="HomeDrivesHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+      <ItemsRepeater ItemsSource="{x:Bind ViewModel.Drives}">
+        <ItemsRepeater.Layout>
+          <UniformGridLayout MinItemWidth="380" MinColumnSpacing="16" MinRowSpacing="16" ItemsStretch="Fill" MaximumRowsOrColumns="2" />
+        </ItemsRepeater.Layout>
+        <ItemsRepeater.ItemTemplate>
+          <DataTemplate x:DataType="vm:DriveCardViewModel">
+            <controls:DriveCard Item="{x:Bind}" />
+          </DataTemplate>
+        </ItemsRepeater.ItemTemplate>
+      </ItemsRepeater>
+
+      <TextBlock x:Uid="HomeThisPcHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+      <Grid ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <controls:StatCard Item="{x:Bind ViewModel.Processes}" />
+        <controls:StatCard Grid.Column="1" Item="{x:Bind ViewModel.LastClean}" />
+      </Grid>
+
+      <Button x:Uid="HomeScanNow" AutomationProperties.AutomationId="HomeScanNow" MinWidth="120" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.ScanNowCommand}" />
+
+      <Grid ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+      <!-- Figma: Suggestions card. Lines with a count of zero are hidden. -->
+      <StackPanel
+          VerticalAlignment="Top"
+          Padding="16"
+          Spacing="12"
+          CornerRadius="{ThemeResource OverlayCornerRadius}"
+          BorderThickness="1"
+          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          Visibility="{x:Bind ViewModel.HasSuggestionsCard, Mode=OneWay}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <FontIcon Glyph="&#xEA80;" FontSize="16" />
+          <TextBlock x:Uid="HomeSuggestionsHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+        </StackPanel>
+        <TextBlock x:Uid="HomeSuggestionsNone" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind ViewModel.HasNoSuggestions, Mode=OneWay}" />
+        <Grid ColumnSpacing="12" Visibility="{x:Bind ViewModel.HasServicesSuggestion, Mode=OneWay}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <FontIcon Glyph="&#xE9F5;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.ServicesSuggestion, Mode=OneWay}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <HyperlinkButton x:Uid="HomeReviewServices" AutomationProperties.AutomationId="HomeReviewServices" Grid.Column="2" Command="{x:Bind ViewModel.ReviewServicesCommand}" />
+        </Grid>
+        <Grid ColumnSpacing="12" Visibility="{x:Bind ViewModel.HasAppsSuggestion, Mode=OneWay}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <FontIcon Glyph="&#xE71D;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.AppsSuggestion, Mode=OneWay}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <HyperlinkButton x:Uid="HomeReviewApps" AutomationProperties.AutomationId="HomeReviewApps" Grid.Column="2" Command="{x:Bind ViewModel.ReviewAppsCommand}" />
+        </Grid>
+        <Grid ColumnSpacing="12" Visibility="{x:Bind ViewModel.HasStartupSuggestion, Mode=OneWay}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <FontIcon Glyph="&#xE945;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.StartupSuggestion, Mode=OneWay}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <HyperlinkButton x:Uid="HomeReviewStartup" AutomationProperties.AutomationId="HomeReviewStartup" Grid.Column="2" Command="{x:Bind ViewModel.ReviewStartupCommand}" />
+        </Grid>
+      </StackPanel>
+
+        <!-- Figma: Home Due soon and Expiring soon. Each card is hidden when it is empty. -->
+        <StackPanel Grid.Column="1" Width="240" Spacing="8" VerticalAlignment="Top" Visibility="{x:Bind Personal.HasAnyCard, Mode=OneWay}">
+          <StackPanel Style="{StaticResource HomeReminderCardStyle}" Visibility="{x:Bind Personal.HasDueSoon, Mode=OneWay}">
+            <Grid>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xE8C7;" FontSize="14" />
+                <TextBlock x:Uid="HomeDueSoonHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              </StackPanel>
+              <HyperlinkButton x:Uid="HomeOpenSubscriptions" AutomationProperties.AutomationId="HomeOpenSubscriptions" HorizontalAlignment="Right" Padding="4,0,4,0" FontSize="12" Command="{x:Bind Personal.OpenSubscriptionsCommand}" />
+            </Grid>
+            <ItemsRepeater ItemsSource="{x:Bind Personal.DueSoon}" ItemTemplate="{StaticResource HomeReminderRowTemplate}">
+              <ItemsRepeater.Layout>
+                <StackLayout Spacing="4" />
+              </ItemsRepeater.Layout>
+            </ItemsRepeater>
+          </StackPanel>
+          <StackPanel Style="{StaticResource HomeReminderCardStyle}" Visibility="{x:Bind Personal.HasExpiring, Mode=OneWay}">
+            <Grid>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xE72E;" FontSize="14" />
+                <TextBlock x:Uid="HomeExpiringSoonHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              </StackPanel>
+              <HyperlinkButton x:Uid="HomeOpenVault" AutomationProperties.AutomationId="HomeOpenVault" HorizontalAlignment="Right" Padding="4,0,4,0" FontSize="12" Command="{x:Bind Personal.OpenVaultCommand}" />
+            </Grid>
+            <ItemsRepeater ItemsSource="{x:Bind Personal.ExpiringSoon}" ItemTemplate="{StaticResource HomeReminderRowTemplate}">
+              <ItemsRepeater.Layout>
+                <StackLayout Spacing="4" />
+              </ItemsRepeater.Layout>
+            </ItemsRepeater>
+            <TextBlock Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Text="{x:Bind Personal.LockedExpiringText, Mode=OneWay}" Visibility="{x:Bind Personal.HasLockedExpiring, Mode=OneWay}" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

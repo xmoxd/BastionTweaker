@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(BastionTargetFramework)</TargetFramework>
+    <RootNamespace>Bastion.Release</RootNamespace>
+    <Description>Computes the next Bastion version from conventional commits and writes the release notes, the changelog and the version.</Description>
+  </PropertyGroup>
+
+</Project>

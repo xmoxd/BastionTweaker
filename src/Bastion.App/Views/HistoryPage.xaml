@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Screens / History. Search and the count, a warning InfoBar, then Today and Earlier. -->
+<Page
+    x:Class="Bastion.App.Views.HistoryPage"
+    NavigationCacheMode="Required"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Bastion.App.Controls"
+    xmlns:viewModels="using:Bastion.Presentation.ViewModels">
+  <ScrollViewer>
+    <StackPanel Padding="36,32,36,32" Spacing="20">
+      <TextBlock x:Uid="HistoryTitle" Style="{StaticResource TitleTextBlockStyle}" />
+      <Grid ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <AutoSuggestBox x:Uid="HistorySearch" AutomationProperties.AutomationId="HistorySearch" Width="320" QueryIcon="Find" Text="{x:Bind ViewModel.SearchText, Mode=TwoWay}" />
+        <ProgressRing Grid.Column="1" Width="20" Height="20" HorizontalAlignment="Left" IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+        <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.CountText, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+      </Grid>
+      <InfoBar
+          Severity="Warning"
+          IsClosable="True"
+          IsOpen="{x:Bind ViewModel.IsMessageOpen, Mode=TwoWay}"
+          Title="{x:Bind ViewModel.MessageTitle, Mode=OneWay}"
+          Message="{x:Bind ViewModel.MessageText, Mode=OneWay}"
+          Visibility="{x:Bind ViewModel.IsMessageOpen, Mode=OneWay}" />
+      <TextBlock Text="{x:Bind ViewModel.EmptyText, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" />
+
+      <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.HasToday, Mode=OneWay}">
+        <TextBlock x:Uid="HistoryToday" Padding="0,0,0,4" Style="{StaticResource BodyStrongTextBlockStyle}" />
+        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Today}">
+          <ItemsRepeater.Layout>
+            <StackLayout Spacing="4" />
+          </ItemsRepeater.Layout>
+          <ItemsRepeater.ItemTemplate>
+            <DataTemplate x:DataType="viewModels:HistoryRowViewModel">
+              <controls:HistoryRow Item="{x:Bind}" />
+            </DataTemplate>
+          </ItemsRepeater.ItemTemplate>
+        </ItemsRepeater>
+      </StackPanel>
+
+      <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.HasEarlier, Mode=OneWay}">
+        <TextBlock x:Uid="HistoryEarlier" Padding="0,0,0,4" Style="{StaticResource BodyStrongTextBlockStyle}" />
+        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Earlier}">
+          <ItemsRepeater.Layout>
+            <StackLayout Spacing="4" />
+          </ItemsRepeater.Layout>
+          <ItemsRepeater.ItemTemplate>
+            <DataTemplate x:DataType="viewModels:HistoryRowViewModel">
+              <controls:HistoryRow Item="{x:Bind}" />
+            </DataTemplate>
+          </ItemsRepeater.ItemTemplate>
+        </ItemsRepeater>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

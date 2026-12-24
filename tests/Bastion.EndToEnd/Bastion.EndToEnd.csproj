@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    End-to-end tests: drives the real app on a disposable Windows 11 virtual machine and
+    checks every result on the machine itself. It refuses to run anywhere else; see
+    docs/TESTING.md. The same exe also holds the small fixture programs the tests start
+    (startup markers, file holders, test services and a test uninstaller).
+  -->
+  <PropertyGroup>
+    <!-- A program run inside a test machine, never by dotnet test. -->
+    <IsTestProject>false</IsTestProject>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(BastionWindowsTargetFramework)</TargetFramework>
+    <TargetPlatformMinVersion>$(BastionMinimumWindowsVersion)</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>$(BastionMinimumWindowsVersion)</SupportedOSPlatformVersion>
+    <RootNamespace>Bastion.EndToEnd</RootNamespace>
+    <UseWindowsForms>true</UseWindowsForms>
+    <IsPackable>false</IsPackable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Steps call checks and window helpers on the objects they are given, static or not. -->
+    <NoWarn>$(NoWarn);CA1822</NoWarn>
+  </PropertyGroup>
+
+  <!-- Windows Forms is only for the caption and the test app window; no global usings. -->
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FlaUI.UIA3" />
+    <PackageReference Include="System.Management" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" />
+  </ItemGroup>
+
+  <!-- The vault's file format, read without any key, to compare items' sealed bytes. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Bastion.Vault\Bastion.Vault.csproj" />
+  </ItemGroup>
+
+  <!-- The catalog and the app's texts are the specification the steps check against. -->
+  <ItemGroup>
+    <Content Include="..\..\src\Bastion.Catalog\Definitions\tweaks.json" Link="Spec\tweaks.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\src\Bastion.App\Strings\en-US\Resources.resw" Link="Spec\Resources.resw" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The data each earlier version wrote, reconstructed with sample data, for the Upgrade area. -->
+  <ItemGroup>
+    <Content Include="..\Bastion.Tests\Upgrade\Fixtures\**\*" Link="Upgrade\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

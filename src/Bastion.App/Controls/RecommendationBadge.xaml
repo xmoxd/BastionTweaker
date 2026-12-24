@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Components / Recommendation. A 22 pixel pill (radius 4, padding 6,2, gap 4) with a 12 pixel glyph and a caption, then the reason as a caption below. -->
+<UserControl
+    x:Class="Bastion.App.Controls.RecommendationBadge"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Bastion.App.Controls">
+  <StackPanel Spacing="2" VerticalAlignment="Center">
+    <VisualStateManager.VisualStateGroups>
+      <VisualStateGroup x:Name="RecommendationStates">
+        <VisualState x:Name="YourChoice" />
+        <VisualState x:Name="Keep">
+          <VisualState.Setters>
+            <Setter Target="Pill.Background" Value="{ThemeResource SystemFillColorSuccessBackgroundBrush}" />
+            <Setter Target="Glyph.Glyph" Value="&#xE73E;" />
+            <Setter Target="Glyph.Foreground" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+          </VisualState.Setters>
+        </VisualState>
+        <VisualState x:Name="StartWhenNeeded">
+          <VisualState.Setters>
+            <Setter Target="Pill.Background" Value="{ThemeResource SystemFillColorCautionBackgroundBrush}" />
+            <Setter Target="Glyph.Glyph" Value="&#xE916;" />
+            <Setter Target="Glyph.Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+          </VisualState.Setters>
+        </VisualState>
+        <VisualState x:Name="SafeToTurnOff">
+          <VisualState.Setters>
+            <Setter Target="Pill.Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
+            <Setter Target="Glyph.Glyph" Value="&#xE7E8;" />
+            <Setter Target="Glyph.Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+          </VisualState.Setters>
+        </VisualState>
+        <VisualState x:Name="SuggestedToRemove">
+          <VisualState.Setters>
+            <Setter Target="Pill.Background" Value="{ThemeResource CardBackgroundFillColorSecondaryBrush}" />
+            <Setter Target="Glyph.Glyph" Value="&#xE74D;" />
+            <Setter Target="Glyph.Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+          </VisualState.Setters>
+        </VisualState>
+      </VisualStateGroup>
+    </VisualStateManager.VisualStateGroups>
+    <Border
+        x:Name="Pill"
+        Height="22"
+        Padding="6,2,6,2"
+        HorizontalAlignment="Left"
+        CornerRadius="4"
+        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1">
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <FontIcon x:Name="Glyph" Glyph="&#xE946;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+        <TextBlock Text="{x:Bind Label, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" />
+      </StackPanel>
+    </Border>
+    <TextBlock Text="{x:Bind Reason, Mode=OneWay}" Visibility="{x:Bind local:RecommendationBadge.VisibleWhenText(Reason), Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Reason, Mode=OneWay}" />
+  </StackPanel>
+</UserControl>

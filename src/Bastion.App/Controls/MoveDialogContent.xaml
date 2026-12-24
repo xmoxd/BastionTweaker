@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Clean - Move to another drive, Moving, Move finished, Move cancelled and Not enough space. -->
+<UserControl
+    x:Class="Bastion.App.Controls.MoveDialogContent"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:Bastion.Presentation.Models">
+  <StackPanel MinWidth="460" MaxWidth="520">
+    <!-- Choosing the drive -->
+    <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.IsChoosing, Mode=OneWay}">
+      <Grid ColumnSpacing="24" RowSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="80" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock x:Uid="MoveDialogMovingLabel" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.MovingText}" TextWrapping="Wrap" />
+        <TextBlock x:Uid="MoveDialogFromLabel" Grid.Row="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind ViewModel.FromText}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+      </Grid>
+      <StackPanel Spacing="8">
+        <TextBlock x:Uid="MoveDialogDestinationLabel" />
+        <ComboBox
+            x:Uid="MoveDialogDestination"
+            HorizontalAlignment="Stretch"
+            AutomationProperties.AutomationId="MoveDestination"
+            ItemsSource="{x:Bind ViewModel.DriveOptions}"
+            SelectedIndex="{x:Bind ViewModel.DestinationIndex, Mode=TwoWay}" />
+      </StackPanel>
+      <StackPanel Spacing="4">
+        <TextBlock x:Uid="MoveDialogGoesToLabel" />
+        <TextBlock Text="{x:Bind ViewModel.GoesToText, Mode=OneWay}" AutomationProperties.AutomationId="MoveGoesTo" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+      <Grid ColumnSpacing="8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <FontIcon Glyph="&#xE73E;" FontSize="14" VerticalAlignment="Top" Margin="0,3,0,0" Foreground="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind ViewModel.HasEnoughSpace, Mode=OneWay}" />
+        <FontIcon Glyph="&#xE7BA;" FontSize="14" VerticalAlignment="Top" Margin="0,3,0,0" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind ViewModel.HasNotEnoughSpace, Mode=OneWay}" />
+        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.SpaceText, Mode=OneWay}" AutomationProperties.AutomationId="MoveSpace" TextWrapping="Wrap" />
+      </Grid>
+      <TextBlock x:Uid="MoveDialogNote" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <!-- Moving -->
+    <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.IsMoving, Mode=OneWay}">
+      <TextBlock Text="{x:Bind ViewModel.StepText, Mode=OneWay}" AutomationProperties.AutomationId="MoveStep" TextWrapping="Wrap" />
+      <ProgressBar Maximum="100" Value="{x:Bind ViewModel.ProgressValue, Mode=OneWay}" IsIndeterminate="{x:Bind ViewModel.IsProgressIndeterminate, Mode=OneWay}" />
+      <Grid>
+        <TextBlock Text="{x:Bind ViewModel.ProgressText, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+        <TextBlock Text="{x:Bind ViewModel.TimeLeftText, Mode=OneWay}" HorizontalAlignment="Right" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+      </Grid>
+      <TextBlock Text="{x:Bind ViewModel.CancelNote}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <!-- The result -->
+    <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.IsFinished, Mode=OneWay}">
+      <ItemsControl ItemsSource="{x:Bind ViewModel.ResultLines}" AutomationProperties.AutomationId="MoveResultLines">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="12" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="models:MoveResultLine">
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE73E;" FontSize="14" VerticalAlignment="Top" Margin="0,3,0,0" Foreground="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind IsGood}" />
+              <FontIcon Glyph="&#xE7BA;" FontSize="14" VerticalAlignment="Top" Margin="0,3,0,0" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind IsProblem}" />
+              <TextBlock Grid.Column="1" Text="{x:Bind Text}" TextWrapping="Wrap" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Grid ColumnSpacing="24" Visibility="{x:Bind ViewModel.HasNowIn, Mode=OneWay}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="80" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Uid="MoveDialogNowInLabel" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.NowInText, Mode=OneWay}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+      </Grid>
+      <TextBlock Text="{x:Bind ViewModel.ResultNote, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

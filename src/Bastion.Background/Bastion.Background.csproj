@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- A Windows program, not a console one: Windows never creates a console window for
+         it, so nothing appears during automatic scans and notifications. -->
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(BastionWindowsTargetFramework)</TargetFramework>
+    <TargetPlatformMinVersion>$(BastionMinimumWindowsVersion)</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>$(BastionMinimumWindowsVersion)</SupportedOSPlatformVersion>
+    <RootNamespace>Bastion.Background</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Bastion.App\Assets\Bastion.ico</ApplicationIcon>
+    <Description>Runs Bastion's scheduled work without a window: the sign-in and weekly scans, and the notifications shown with the user's own rights.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bastion.Catalog\Bastion.Catalog.csproj" />
+    <ProjectReference Include="..\Bastion.Core\Bastion.Core.csproj" />
+    <ProjectReference Include="..\Bastion.Windows\Bastion.Windows.csproj" />
+  </ItemGroup>
+
+</Project>

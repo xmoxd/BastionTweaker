@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bastion:graphics:1",
+  "title": "Bastion graphics recommendations",
+  "description": "Recommendations only: each rule names the condition it applies under, the reason, its sources and a confidence label. Bastion changes no graphics setting.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [ "schemaVersion", "rules" ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [ "id", "condition", "requiresNvidia", "title", "now", "suggested", "reason", "confidence", "action", "sources" ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^(graphics|nvidia|windows)\\.[a-z0-9-]+$" },
+          "condition": { "enum": [ "displayBelowHighestRefresh", "variableRefreshWithoutVerticalSync", "noFrameLimitWithVariableRefresh", "lowLatencyOff", "maximumPerformanceForAllPrograms", "hardwareSchedulingOff", "driverOlderThan", "windowedOptimizationsOff", "variableRefreshOff", "gameModeOff" ] },
+          "requiresNvidia": { "type": "boolean" },
+          "days": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "now": { "type": "string", "minLength": 1 },
+          "suggested": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string", "minLength": 1 },
+          "reasonWithFrameGeneration": { "type": "string", "minLength": 1 },
+          "builtInNote": { "type": "string", "minLength": 1 },
+          "confidence": { "$ref": "#/$defs/confidence" },
+          "confidenceWithFrameGeneration": { "$ref": "#/$defs/confidence" },
+          "action": { "enum": [ "nvidiaApp", "windowsSettings" ] },
+          "settingsUri": { "type": "string", "pattern": "^ms-settings:[a-z-]+$" },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [ "publisher", "title", "url" ],
+              "properties": {
+                "publisher": { "enum": [ "Microsoft", "Nvidia" ] },
+                "title": { "type": "string", "minLength": 1 },
+                "url": { "type": "string", "pattern": "^(https://(support\\.microsoft\\.com|devblogs\\.microsoft\\.com|www\\.nvidia\\.com|developer\\.nvidia\\.com)/|ms-settings:)" }
+              }
+            }
+          }
+        },
+        "if": { "properties": { "action": { "const": "windowsSettings" } } },
+        "then": { "required": [ "settingsUri" ] }
+      }
+    }
+  },
+  "$defs": {
+    "confidence": { "enum": [ "high", "medium", "low" ] }
+  }
+}

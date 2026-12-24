@@ -1,0 +1,84 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(BastionWindowsTargetFramework)</TargetFramework>
+    <TargetPlatformMinVersion>$(BastionMinimumWindowsVersion)</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>$(BastionMinimumWindowsVersion)</SupportedOSPlatformVersion>
+    <RootNamespace>Bastion.App</RootNamespace>
+    <AssemblyName>Bastion</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Bastion.ico</ApplicationIcon>
+    <DefaultLanguage>en-US</DefaultLanguage>
+    <Description>Bastion desktop app.</Description>
+  </PropertyGroup>
+
+  <PropertyGroup Label="WinUI">
+    <UseWinUI>true</UseWinUI>
+    <WinUISDKReferences>false</WinUISDKReferences>
+    <!-- Unpackaged: a tweaker needs the real registry and file system, which MSIX virtualizes. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <!-- Carry the Windows App SDK runtime in the output so nothing has to be installed first. -->
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Publish">
+    <PublishReadyToRun Condition="'$(Configuration)' == 'Release'">true</PublishReadyToRun>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Manifest Include="$(ApplicationManifest)" />
+  </ItemGroup>
+
+  <!--
+    The unpackaged MRT Core build generates Bastion.pri (compiled XAML and .resw strings) but
+    does not publish it, and the app fails to start without it. The MSIX tooling has the same
+    step for packaged apps (AddProjectPriToResolvedFileToPublish); this mirrors it.
+  -->
+  <Target Name="BastionPublishProjectPri" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="$(ProjectPriFullPath)" Condition="Exists('$(ProjectPriFullPath)')">
+        <RelativePath>$(ProjectPriFileName)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+    <Error Condition="!Exists('$(ProjectPriFullPath)')" Text="Expected the resource index '$(ProjectPriFullPath)' to exist before publishing." />
+  </Target>
+
+  <!--
+    The SHA-256 list of every published file but Bastion.dll itself, which installing
+    checks each copied file against. tools/publish.ps1 writes it after a first publish and
+    passes it here for the second, which only rebuilds Bastion.dll. Developer builds have
+    none, and then Bastion offers no install.
+  -->
+  <ItemGroup Condition="'$(BastionIntegrityManifest)' != ''">
+    <EmbeddedResource Include="$(BastionIntegrityManifest)" LogicalName="Bastion.Integrity.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.Segmented" />
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bastion.Catalog\Bastion.Catalog.csproj" />
+    <ProjectReference Include="..\Bastion.Core\Bastion.Core.csproj" />
+    <ProjectReference Include="..\Bastion.Vault\Bastion.Vault.csproj" />
+    <ProjectReference Include="..\Bastion.Presentation\Bastion.Presentation.csproj" />
+    <ProjectReference Include="..\Bastion.Windows\Bastion.Windows.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The window and title bar icons, from the Figma App icon. -->
+    <Content Include="Assets\Bastion.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Bastion.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

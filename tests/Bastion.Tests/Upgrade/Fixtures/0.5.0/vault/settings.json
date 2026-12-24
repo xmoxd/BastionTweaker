@@ -1,0 +1,10 @@
+{
+  "autoLockMinutes": 10,
+  "lockWithWindows": false,
+  "helloEnabled": false,
+  "clipboardSeconds": 20,
+  "ignoredFindings": [
+    "reused:contoso"
+  ],
+  "expiryDates": []
+}

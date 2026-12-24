@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bastion:catalog:3",
+  "title": "Bastion catalog document",
+  "description": "One file of tweak, item and recommendation definitions. Bastion merges every document in the Definitions folder into one catalog, and identifiers must be unique across all of them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [ "schemaVersion" ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "description": "Version of this schema the document was written against.",
+      "const": 3
+    },
+    "tweaks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/tweak" }
+    },
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/item" }
+    },
+    "recommendations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/recommendation" }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "description": "Stable dotted lowercase identifier, such as gaming.game-mode. Never change one after release.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(\\.[a-z0-9]+(-[a-z0-9]+)*)+$",
+      "maxLength": 100
+    },
+    "category": {
+      "description": "Lowercase category identifier, such as gaming or storage.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 40
+    },
+    "name": {
+      "description": "Short English name shown in lists.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "description": {
+      "description": "One or two English sentences.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "tweak": {
+      "description": "One tweak as data. Detecting, applying and undoing work only from its operations.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "id", "nameKey", "explanationKey", "group", "risk", "requiresRestart", "operations" ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "nameKey": { "$ref": "#/$defs/stringKey" },
+        "explanationKey": { "$ref": "#/$defs/stringKey" },
+        "group": { "enum": [ "performance", "privacy", "annoyances", "fileExplorer" ] },
+        "risk": {
+          "description": "safe tweaks are applied by Recommended for this PC; yourChoice tweaks only by hand.",
+          "enum": [ "safe", "yourChoice" ]
+        },
+        "requiresRestart": {
+          "description": "True when the change takes effect only after a restart or signing out.",
+          "type": "boolean"
+        },
+        "appliesTo": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "minimumBuild": { "type": "integer", "minimum": 10240 },
+            "maximumBuild": { "type": "integer", "minimum": 10240 },
+            "editions": {
+              "description": "EditionID values such as Core, Professional or Enterprise. Empty or missing means every edition.",
+              "type": "array",
+              "items": { "type": "string", "pattern": "^[A-Za-z]+$" }
+            }
+          }
+        },
+        "measurement": {
+          "description": "A measurement shown with the tweak.",
+          "enum": [ "pageFile", "hibernationFile" ]
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/operation" }
+        }
+      }
+    },
+    "stringKey": {
+      "description": "A key in the app's string resources.",
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9]*(_[A-Z][A-Za-z0-9]*)+$",
+      "maxLength": 100
+    },
+    "operation": {
+      "description": "One change. Values are text; a DWORD is written in decimal. An applied value may name a measurement in braces, such as {pageFileMegabytes}.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "kind", "target", "applied" ],
+      "properties": {
+        "kind": { "enum": [ "registryValue", "powerSetting", "scheduledTask", "optionalFeature" ] },
+        "root": { "enum": [ "currentUser", "localMachine" ] },
+        "target": {
+          "description": "The registry key path, the power setting's name, the full task path or the feature name.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 260
+        },
+        "valueName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "valueType": { "enum": [ "dword", "text", "multiString" ] },
+        "applied": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "default": {
+          "description": "What undo writes without a usable recorded value. Missing for a registry value means removing it.",
+          "type": "string",
+          "maxLength": 260
+        },
+        "previousMinimum": { "type": "integer", "minimum": 0 },
+        "previousMaximum": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "previousPattern": {
+          "description": "A regular expression a recorded text value must match in full to be written back.",
+          "type": "string",
+          "maxLength": 400
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "registryValue" } } },
+          "then": { "required": [ "root", "valueName", "valueType" ] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "powerSetting" } } },
+          "then": { "properties": { "target": { "const": "hibernationFileType" }, "applied": { "enum": [ "reduced", "full" ] }, "default": { "enum": [ "reduced", "full" ] } }, "required": [ "default" ] }
+        },
+        {
+          "if": { "properties": { "kind": { "enum": [ "scheduledTask", "optionalFeature" ] } } },
+          "then": { "properties": { "applied": { "enum": [ "enabled", "disabled" ] }, "default": { "enum": [ "enabled", "disabled" ] } }, "required": [ "default" ] }
+        }
+      ]
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "id", "name", "description", "kind", "target" ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "name": { "$ref": "#/$defs/name" },
+        "description": { "$ref": "#/$defs/description" },
+        "kind": {
+          "description": "The kind of system object the target refers to.",
+          "enum": [ "folder", "file", "service", "startupEntry", "scheduledTask" ]
+        },
+        "target": {
+          "description": "A path (environment variables allowed), a service name or a full scheduled task path, depending on kind.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 260
+        }
+      }
+    },
+    "nameList": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+    },
+    "recommendation": {
+      "description": "What Bastion suggests for a service or an app. Services match by service name (a trailing * matches any ending), then publisher; apps match by a name their own name contains, then publisher.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "id", "name", "appliesTo", "recommendation", "reason" ],
+      "anyOf": [
+        { "required": [ "serviceNames" ] },
+        { "required": [ "appNames" ] },
+        { "required": [ "publishers" ] }
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "name": { "$ref": "#/$defs/name" },
+        "appliesTo": { "enum": [ "service", "app" ] },
+        "serviceNames": { "$ref": "#/$defs/nameList" },
+        "appNames": { "$ref": "#/$defs/nameList" },
+        "publishers": { "$ref": "#/$defs/nameList" },
+        "group": {
+          "description": "Heading of the group of services that belong together.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "recommendation": { "enum": [ "yourChoice", "keep", "startWhenNeeded", "safeToTurnOff", "suggestedToRemove" ] },
+        "reason": {
+          "description": "One short English sentence shown under the badge.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "hardware": {
+          "description": "The hardware it is made for. It is present when a device of the kind has a name containing one of the names.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [ "kind", "names", "description" ],
+          "properties": {
+            "kind": { "enum": [ "disk", "board", "device" ] },
+            "names": { "$ref": "#/$defs/nameList" },
+            "description": {
+              "description": "How the hardware is called in \"No {0} in this PC.\"",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            }
+          }
+        }
+      }
+    }
+  }
+}

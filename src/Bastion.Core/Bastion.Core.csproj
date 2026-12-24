@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(BastionTargetFramework)</TargetFramework>
+    <RootNamespace>Bastion.Core</RootNamespace>
+    <Description>Bastion domain model and interfaces. Contains no Windows dependencies.</Description>
+  </PropertyGroup>
+
+</Project>

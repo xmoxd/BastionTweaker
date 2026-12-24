@@ -1,0 +1,105 @@
+name: Release
+
+# Run by hand from the Actions tab (Release → Run workflow) on main. The version comes
+# from the conventional commits since the last vX.Y.Z tag: feat raises the minor number,
+# fix and perf the patch number, a breaking change the major number.
+on:
+  workflow_dispatch:
+
+# Only what the release needs: push the version commit and tag, and create the release.
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  release:
+    name: Test, package and release
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Test
+        run: dotnet test Bastion.sln -c Release -p:Platform=x64
+
+      - name: Version, changelog and notes
+        id: version
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          dotnet run --project tools/Bastion.Release/Bastion.Release.csproj -c Release -p:Platform=x64 -- prepare --repo . --notes dist/release-notes.md
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # tools/publish.ps1 publishes the app and agent, then embeds the SHA-256 list of every
+      # file in the app, which the app checks the installed agent against before it sets up
+      # automatic scans.
+      - name: Publish app and agent
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          ./tools/publish.ps1 -Platform x64 -Rid win-x64 -Output "publish/BastionTweaker-$version-win-x64"
+
+      # Code signing goes here, after publishing and before building the setup program, once
+      # a certificate is available. Signing changes the files, so it has to
+      # happen inside tools/publish.ps1, before the file list is written. Store the
+      # certificate as a repository secret and sign Bastion.exe, Bastion.Agent.exe and
+      # Bastion.Background.exe, for example (the setup program itself is signed by Inno
+      # Setup: see SignTool in installer/BastionTweaker.iss):
+      #
+      # - name: Sign
+      #   shell: pwsh
+      #   env:
+      #     SIGNING_CERTIFICATE: ${{ secrets.SIGNING_CERTIFICATE }}
+      #     SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+      #   run: |
+      #     $pfx = Join-Path $env:RUNNER_TEMP 'signing.pfx'
+      #     [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_CERTIFICATE))
+      #     $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
+      #     Get-ChildItem publish -Recurse -Include Bastion.exe, Bastion.Agent.exe, Bastion.Background.exe | ForEach-Object {
+      #       & $signtool.FullName sign /f $pfx /p $env:SIGNING_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $_.FullName
+      #       if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      #     }
+      #     Remove-Item $pfx
+
+      # The setup program, the release's only download. Inno Setup is downloaded from its
+      # release, checked against its pinned SHA-256 and signature, and installed into the
+      # runner's temporary folder only.
+      - name: Setup program
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $inno = Join-Path $env:RUNNER_TEMP 'InnoSetup'
+          ./tools/build-setup.ps1 -Version $version -Arch x64 -SourceDir "publish/BastionTweaker-$version-win-x64" -OutputDir dist -InnoFolder $inno
+
+      - name: Commit version and tag
+        shell: pwsh
+        run: |
+          $tag = 'v${{ steps.version.outputs.version }}'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Directory.Build.props CHANGELOG.md
+          git commit -m "chore(release): $tag"
+          git tag -a $tag -m "Bastion Tweaker $tag"
+          git push origin HEAD:main
+          git push origin $tag
+
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = 'v${{ steps.version.outputs.version }}'
+          gh release create $tag "dist/BastionTweaker-${{ steps.version.outputs.version }}-setup-x64.exe" --repo '${{ github.repository }}' --title "Bastion Tweaker $tag" --notes-file dist/release-notes.md --verify-tag

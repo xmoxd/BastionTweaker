@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Gaming - Game session (whole page), Session active, Session summary. -->
+<Page
+    x:Class="Bastion.App.Views.GamingPage"
+    NavigationCacheMode="Required"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Bastion.App.Controls"
+    xmlns:models="using:Bastion.Presentation.Models"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+    xmlns:viewModels="using:Bastion.Presentation.ViewModels">
+  <Page.Resources>
+    <Style x:Key="GamingCardStyle" TargetType="Border">
+      <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{ThemeResource OverlayCornerRadius}" />
+    </Style>
+    <Style x:Key="GamingDividerStyle" TargetType="Rectangle">
+      <Setter Property="Height" Value="1" />
+      <Setter Property="Fill" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+    </Style>
+  </Page.Resources>
+
+  <ScrollViewer>
+    <StackPanel Padding="36,32,36,32" Spacing="16">
+      <Grid ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Uid="GamingTitle" Style="{StaticResource TitleTextBlockStyle}" />
+        <toolkit:Segmented Grid.Column="1" VerticalAlignment="Center" AutomationProperties.AutomationId="GamingViews" SelectedIndex="{x:Bind ViewModel.ViewIndex, Mode=TwoWay}">
+          <toolkit:SegmentedItem AutomationProperties.AutomationId="GamingViewSession">
+            <toolkit:SegmentedItem.Icon>
+              <FontIcon Glyph="&#xE7FC;" />
+            </toolkit:SegmentedItem.Icon>
+            <TextBlock x:Uid="GamingViewSession" />
+          </toolkit:SegmentedItem>
+          <toolkit:SegmentedItem AutomationProperties.AutomationId="GamingViewGraphics">
+            <toolkit:SegmentedItem.Icon>
+              <FontIcon Glyph="&#xE7F4;" />
+            </toolkit:SegmentedItem.Icon>
+            <TextBlock x:Uid="GamingViewGraphics" />
+          </toolkit:SegmentedItem>
+        </toolkit:Segmented>
+      </Grid>
+
+      <StackPanel Spacing="16" Visibility="{x:Bind ViewModel.IsSessionView, Mode=OneWay}">
+        <InfoBar Severity="Error" IsClosable="False" AutomationProperties.AutomationId="GamingMessage" IsOpen="{x:Bind ViewModel.HasMessage, Mode=OneWay}" Message="{x:Bind ViewModel.MessageText, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasMessage, Mode=OneWay}" />
+
+        <!-- Session active: replaces the mode card while a game is in front. -->
+        <Border Style="{StaticResource GamingCardStyle}" Padding="16" AutomationProperties.AutomationId="GamingActive" Visibility="{x:Bind ViewModel.IsSessionActive, Mode=OneWay}">
+          <StackPanel Spacing="16">
+            <Grid ColumnSpacing="16">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE7FC;" FontSize="20" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <StackPanel Grid.Column="1">
+                <TextBlock Text="{x:Bind ViewModel.ActiveTitle, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.AutomationId="GamingActiveTitle" />
+                <TextBlock Text="{x:Bind ViewModel.ActiveDetail, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="2" x:Uid="GamingEndSession" AutomationProperties.AutomationId="GamingEndSession" VerticalAlignment="Top" Command="{x:Bind ViewModel.EndSessionCommand}" />
+            </Grid>
+            <Rectangle Style="{StaticResource GamingDividerStyle}" />
+            <Grid ColumnSpacing="16">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <StackPanel>
+                <TextBlock x:Uid="GamingHeldBackLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{x:Bind ViewModel.ActiveHeldBackText, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.AutomationId="GamingActiveHeldBack" />
+              </StackPanel>
+              <StackPanel Grid.Column="1">
+                <TextBlock x:Uid="GamingEfficiencyLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{x:Bind ViewModel.ActiveEfficiencyText, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.AutomationId="GamingActiveEfficiency" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock x:Uid="GamingScansLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{x:Bind ViewModel.ActiveScansText, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              </StackPanel>
+              <StackPanel Grid.Column="3">
+                <TextBlock x:Uid="GamingServicesLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{x:Bind ViewModel.ActiveServicesText, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              </StackPanel>
+            </Grid>
+            <Rectangle Style="{StaticResource GamingDividerStyle}" />
+            <TextBlock x:Uid="GamingBusyNowHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+            <ItemsRepeater ItemsSource="{x:Bind ViewModel.BusyNow}" AutomationProperties.AutomationId="GamingBusyNow">
+              <ItemsRepeater.Layout>
+                <StackLayout Spacing="8" />
+              </ItemsRepeater.Layout>
+              <ItemsRepeater.ItemTemplate>
+                <DataTemplate x:DataType="models:SessionProgramLine">
+                  <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="200" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE9F5;" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="{x:Bind Name}" Style="{StaticResource BodyTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="2" Text="{x:Bind ChangesText}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+          </StackPanel>
+        </Border>
+
+        <!-- The mode card. -->
+        <Border Style="{StaticResource GamingCardStyle}" Padding="16" Visibility="{x:Bind ViewModel.IsSessionIdle, Mode=OneWay}">
+          <StackPanel Spacing="16">
+            <Grid ColumnSpacing="16">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE7FC;" FontSize="20" VerticalAlignment="Top" Margin="0,2,0,0" />
+              <StackPanel Grid.Column="1">
+                <TextBlock x:Uid="GamingSessionHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <TextBlock x:Uid="GamingSessionBody" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+              <toolkit:Segmented Grid.Column="2" VerticalAlignment="Top" AutomationProperties.AutomationId="GamingMode" SelectedIndex="{x:Bind ViewModel.ModeIndex, Mode=TwoWay}">
+                <toolkit:SegmentedItem x:Uid="GamingModeOff" MinWidth="64" AutomationProperties.AutomationId="GamingModeOff" />
+                <toolkit:SegmentedItem x:Uid="GamingModeOn" MinWidth="64" AutomationProperties.AutomationId="GamingModeOn" />
+                <toolkit:SegmentedItem x:Uid="GamingModeAutomatic" MinWidth="110" AutomationProperties.AutomationId="GamingModeAutomatic" />
+              </toolkit:Segmented>
+            </Grid>
+            <Rectangle Style="{StaticResource GamingDividerStyle}" />
+            <TextBlock x:Uid="GamingModeNote" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+            <Grid ColumnSpacing="16">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBlock x:Uid="GamingRestoreLabel" Style="{StaticResource BodyTextBlockStyle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <ComboBox Grid.Column="1" x:Uid="GamingRestoreCombo" MinWidth="140" AutomationProperties.AutomationId="GamingRestore" ItemsSource="{x:Bind ViewModel.RestoreOptions}" SelectedIndex="{x:Bind ViewModel.RestoreIndex, Mode=TwoWay}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- The last session. -->
+        <Border Style="{StaticResource GamingCardStyle}" Padding="16" AutomationProperties.AutomationId="GamingSummary" Visibility="{x:Bind ViewModel.ShowSummary, Mode=OneWay}">
+          <StackPanel Spacing="16">
+            <Grid ColumnSpacing="16">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE930;" FontSize="20" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+              <StackPanel Grid.Column="1">
+                <TextBlock Text="{x:Bind ViewModel.SummaryTitle, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.AutomationId="GamingSummaryTitle" />
+                <TextBlock Text="{x:Bind ViewModel.SummaryDetail, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="2" x:Uid="GamingOpenHistory" AutomationProperties.AutomationId="GamingOpenHistory" VerticalAlignment="Top" Command="{x:Bind ViewModel.OpenHistoryCommand}" />
+            </Grid>
+            <Grid ColumnSpacing="16">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <StackPanel>
+                <TextBlock x:Uid="GamingSummaryHeldBackLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{x:Bind ViewModel.SummaryHeldBackText, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1">
+                <TextBlock x:Uid="GamingSummaryEfficiencyLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{x:Bind ViewModel.SummaryEfficiencyText, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock x:Uid="GamingSummaryServicesLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{x:Bind ViewModel.SummaryServicesText, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              </StackPanel>
+              <StackPanel Grid.Column="3">
+                <TextBlock x:Uid="GamingSummaryAppsLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{x:Bind ViewModel.SummaryAppsText, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </Grid>
+            <Rectangle Style="{StaticResource GamingDividerStyle}" />
+            <TextBlock x:Uid="GamingBusiestHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+            <StackPanel>
+              <Grid ColumnSpacing="16" Padding="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="3*" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="4*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Uid="GamingColumnProgram" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="1" x:Uid="GamingColumnProcessor" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="2" x:Uid="GamingColumnDisk" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="3" x:Uid="GamingColumnSuggestion" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+              </Grid>
+              <ItemsRepeater ItemsSource="{x:Bind ViewModel.SummaryLines}" AutomationProperties.AutomationId="GamingSummaryLines">
+                <ItemsRepeater.ItemTemplate>
+                  <DataTemplate x:DataType="models:SessionSummaryLine">
+                    <Grid ColumnSpacing="16" Padding="0,10" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="4*" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyTextBlockStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Text="{x:Bind ProcessorText}" Style="{StaticResource BodyTextBlockStyle}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Text="{x:Bind DiskText}" Style="{StaticResource BodyTextBlockStyle}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="3" Text="{x:Bind Suggestion}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+              </ItemsRepeater>
+            </StackPanel>
+            <TextBlock x:Uid="GamingSummaryNote" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <!-- Games Bastion recognises. -->
+        <Grid Margin="0,8,0,0" ColumnSpacing="16">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <StackPanel>
+            <TextBlock x:Uid="GamingGamesHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
+            <TextBlock x:Uid="GamingGamesBody" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Grid.Column="1" x:Uid="GamingAddGame" AutomationProperties.AutomationId="GamingAddGame" MinWidth="120" VerticalAlignment="Center" Command="{x:Bind ViewModel.AddGameCommand}" />
+        </Grid>
+        <Border Style="{StaticResource GamingCardStyle}">
+          <ItemsRepeater ItemsSource="{x:Bind ViewModel.Games}" AutomationProperties.AutomationId="GamingGames">
+            <ItemsRepeater.ItemTemplate>
+              <DataTemplate x:DataType="viewModels:GameRowViewModel">
+                <Grid Padding="16,12" ColumnSpacing="16" MinHeight="60" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" AutomationProperties.AutomationId="GamingGame" AutomationProperties.Name="{x:Bind Name}">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <FontIcon Glyph="&#xE7FC;" FontSize="16" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyTextBlockStyle}" />
+                    <TextBlock Text="{x:Bind Detail}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" x:Uid="GamingFoundAutomatically" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Visibility="{x:Bind IsFoundAutomatically}" />
+                  <Button Grid.Column="2" x:Uid="GamingRemove" MinWidth="120" AutomationProperties.AutomationId="GamingRemoveGame" Command="{x:Bind RemoveCommand}" Visibility="{x:Bind IsAddedByUser}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsRepeater.ItemTemplate>
+          </ItemsRepeater>
+        </Border>
+
+        <!-- What a session does. -->
+        <StackPanel Margin="0,8,0,0">
+          <TextBlock x:Uid="GamingActionsHeading" Style="{StaticResource SubtitleTextBlockStyle}" />
+          <TextBlock x:Uid="GamingActionsBody" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Spacing="6">
+          <Border Style="{StaticResource GamingCardStyle}" Padding="16,12">
+            <Grid ColumnSpacing="16">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE9F5;" FontSize="20" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="GamingHoldBackTitle" Style="{StaticResource BodyTextBlockStyle}" />
+                <TextBlock Text="{x:Bind ViewModel.HoldBackDetail, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="2" x:Uid="GamingChoosePrograms" AutomationProperties.AutomationId="GamingChoosePrograms" VerticalAlignment="Center" Command="{x:Bind ViewModel.ChooseProgramsCommand}" />
+              <ToggleSwitch Grid.Column="3" MinWidth="0" AutomationProperties.AutomationId="GamingHoldBack" IsOn="{x:Bind ViewModel.HoldBackPrograms, Mode=TwoWay}" />
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource GamingCardStyle}" Padding="16,12">
+            <Grid ColumnSpacing="16">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE950;" FontSize="20" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="GamingEfficiencyTitle" Style="{StaticResource BodyTextBlockStyle}" />
+                <TextBlock Text="{x:Bind ViewModel.EfficiencyDetail}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="2" MinWidth="0" AutomationProperties.AutomationId="GamingEfficiencyCores" IsOn="{x:Bind ViewModel.UseEfficiencyCores, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.HasEfficiencyCores}" />
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource GamingCardStyle}" Padding="16,12">
+            <Grid ColumnSpacing="16">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE769;" FontSize="20" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="GamingPauseScansTitle" Style="{StaticResource BodyTextBlockStyle}" />
+                <TextBlock x:Uid="GamingPauseScansBody" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="2" MinWidth="0" AutomationProperties.AutomationId="GamingPauseScans" IsOn="{x:Bind ViewModel.PauseScans, Mode=TwoWay}" />
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource GamingCardStyle}" Padding="16,12">
+            <Grid ColumnSpacing="16">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE71A;" FontSize="20" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="GamingServicesTitle" Style="{StaticResource BodyTextBlockStyle}" />
+                <TextBlock x:Uid="GamingServicesBody" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="2" MinWidth="0" AutomationProperties.AutomationId="GamingStopServices" IsOn="{x:Bind ViewModel.StopManualServices, Mode=TwoWay}" />
+            </Grid>
+          </Border>
+          <Border Style="{StaticResource GamingCardStyle}" Padding="16,12">
+            <StackPanel Spacing="12">
+              <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE711;" FontSize="20" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock x:Uid="GamingCloseAppsTitle" Style="{StaticResource BodyTextBlockStyle}" />
+                  <TextBlock x:Uid="GamingCloseAppsBody" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="2" x:Uid="GamingAddApp" MinWidth="120" AutomationProperties.AutomationId="GamingAddApp" Command="{x:Bind ViewModel.AddCloseAppCommand}" />
+              </Grid>
+              <ItemsRepeater Margin="36,0,0,0" ItemsSource="{x:Bind ViewModel.CloseApps}" AutomationProperties.AutomationId="GamingCloseApps" Visibility="{x:Bind ViewModel.HasCloseApps, Mode=OneWay}">
+                <ItemsRepeater.Layout>
+                  <StackLayout Spacing="8" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                  <DataTemplate x:DataType="viewModels:ProgramRowViewModel">
+                    <Grid ColumnSpacing="16">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyTextBlockStyle}" />
+                        <TextBlock Text="{x:Bind Entry}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                      </StackPanel>
+                      <Button Grid.Column="1" x:Uid="GamingRemove" MinWidth="120" Command="{x:Bind RemoveCommand}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+              </ItemsRepeater>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+
+      <controls:GraphicsView x:Name="Graphics" Visibility="{x:Bind ViewModel.IsGraphicsView, Mode=OneWay}" />
+    </StackPanel>
+  </ScrollViewer>
+</Page>

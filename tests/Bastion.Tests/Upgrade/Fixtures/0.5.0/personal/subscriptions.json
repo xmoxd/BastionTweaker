@@ -1,0 +1,51 @@
+{
+  "Version": 1,
+  "HomeCurrency": "EUR",
+  "Rates": {
+    "USD": 0.92
+  },
+  "Subscriptions": [
+    {
+      "Id": "3f2b8c1e-5a4d-4e6f-9b7a-2c1d0e9f8a7b",
+      "Name": "Fabrikam Music",
+      "Amount": 9.99,
+      "Currency": "EUR",
+      "Cycle": {
+        "Unit": "Month",
+        "Every": 1
+      },
+      "NextDue": "2027-01-21",
+      "AnchorDay": 21,
+      "StartDate": "2026-03-21",
+      "Status": "Active",
+      "TrialEndsOn": null,
+      "CancelledOn": null,
+      "PausedOn": null,
+      "Category": "Music",
+      "PaymentMethod": "Visa ending 4242",
+      "RenewsAutomatically": true,
+      "Reminders": [
+        3
+      ],
+      "ManageUrl": "https://fabrikam.example/account",
+      "Notes": "",
+      "VaultItemId": null,
+      "Payments": [
+        {
+          "DueOn": "2026-12-21",
+          "RecordedOn": "2026-12-21",
+          "Amount": 9.99,
+          "Currency": "EUR",
+          "Kind": "Paid"
+        }
+      ],
+      "PriceChanges": [
+        {
+          "ChangedOn": "2026-09-21",
+          "From": 8.99,
+          "To": 9.99
+        }
+      ]
+    }
+  ]
+}

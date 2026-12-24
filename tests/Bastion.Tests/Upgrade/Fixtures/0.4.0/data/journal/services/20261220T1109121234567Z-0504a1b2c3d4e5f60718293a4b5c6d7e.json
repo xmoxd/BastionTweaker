@@ -1,0 +1,12 @@
+{
+  "id": "0504a1b2c3d4e5f60718293a4b5c6d7e",
+  "serviceName": "FabrikamSync",
+  "displayName": "Fabrikam Sync Service",
+  "kind": "startType",
+  "wasStartType": "automatic",
+  "startType": "manual",
+  "wasRunning": true,
+  "isRunning": true,
+  "changedAt": "2026-12-20T11:09:12.1234567+00:00",
+  "revertsChangeId": null
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "tweakId": "file-explorer.file-name-extensions",
+    "appliedAt": "2026-12-19T13:11:12.1234567+00:00",
+    "previous": [
+      {
+        "index": 0,
+        "missing": false,
+        "type": "dword",
+        "text": "1"
+      }
+    ]
+  }
+]

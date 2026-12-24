@@ -1,0 +1,37 @@
+[
+  {
+    "id": "0611a1b2c3d4e5f60718293a4b5c6d7e",
+    "takenAt": "2026-12-22T18:17:12.1234567+00:00",
+    "trigger": "firstRun",
+    "startupSeconds": 31.4,
+    "bootRecordedAt": "2026-12-22T18:00:12.1234567+00:00",
+    "processCount": 182,
+    "idleMemoryBytes": 3221225472,
+    "totalMemoryBytes": 17179869184,
+    "startupAppsOn": 7,
+    "systemDrive": "C:",
+    "freeSpaceBytes": 107374182400,
+    "totalSpaceBytes": 511101108224
+  },
+  {
+    "id": "0612a1b2c3d4e5f60718293a4b5c6d7e",
+    "takenAt": "2026-12-22T18:18:12.1234567+00:00",
+    "trigger": "clean",
+    "cause": {
+      "trigger": "clean",
+      "count": 2,
+      "subject": null,
+      "turnedOn": null,
+      "startType": null,
+      "bytesFreed": 19922944
+    },
+    "startupSeconds": null,
+    "processCount": 180,
+    "idleMemoryBytes": null,
+    "totalMemoryBytes": 17179869184,
+    "startupAppsOn": 7,
+    "systemDrive": "C:",
+    "freeSpaceBytes": 107394105344,
+    "totalSpaceBytes": 511101108224
+  }
+]

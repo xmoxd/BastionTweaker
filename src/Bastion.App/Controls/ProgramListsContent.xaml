@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Gaming - Choose programs. -->
+<UserControl
+    x:Class="Bastion.App.Controls.ProgramListsContent"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:viewModels="using:Bastion.Presentation.ViewModels">
+  <UserControl.Resources>
+    <DataTemplate x:Key="ProgramRowTemplate" x:DataType="viewModels:ProgramRowViewModel">
+      <Grid Padding="12,8" ColumnSpacing="16" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" AutomationProperties.AutomationId="ProgramListRow" AutomationProperties.Name="{x:Bind Name}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyTextBlockStyle}" />
+          <TextBlock Text="{x:Bind Entry}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <Button Grid.Column="1" x:Uid="GamingRemove" MinWidth="96" AutomationProperties.AutomationId="ProgramListRemove" Command="{x:Bind RemoveCommand}" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <StackPanel MinWidth="460" MaxWidth="520" Spacing="16">
+    <TextBlock x:Uid="GamingListsBody" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" />
+
+    <StackPanel Spacing="8">
+      <Grid ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Uid="GamingListsAlways" Style="{StaticResource BodyTextBlockStyle}" VerticalAlignment="Center" />
+        <Button Grid.Column="1" x:Uid="GamingListsAddAlways" AutomationProperties.AutomationId="ProgramListAddAlways" Command="{x:Bind ViewModel.AddAlwaysCommand}" />
+      </Grid>
+      <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1,1,1,0" CornerRadius="{ThemeResource ControlCornerRadius}" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+        <StackPanel>
+          <ItemsRepeater ItemsSource="{x:Bind ViewModel.Always}" ItemTemplate="{StaticResource ProgramRowTemplate}" AutomationProperties.AutomationId="ProgramListAlways" />
+          <TextBlock x:Uid="GamingListsEmpty" Padding="12,10" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind ViewModel.IsAlwaysEmpty, Mode=OneWay}" />
+          <Rectangle Height="1" Fill="{ThemeResource CardStrokeColorDefaultBrush}" Visibility="{x:Bind ViewModel.IsAlwaysEmpty, Mode=OneWay}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <StackPanel Spacing="8">
+      <Grid ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Uid="GamingListsNever" Style="{StaticResource BodyTextBlockStyle}" VerticalAlignment="Center" />
+        <Button Grid.Column="1" x:Uid="GamingListsAddNever" AutomationProperties.AutomationId="ProgramListAddNever" Command="{x:Bind ViewModel.AddNeverCommand}" />
+      </Grid>
+      <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1,1,1,0" CornerRadius="{ThemeResource ControlCornerRadius}" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+        <StackPanel>
+          <ItemsRepeater ItemsSource="{x:Bind ViewModel.Never}" ItemTemplate="{StaticResource ProgramRowTemplate}" AutomationProperties.AutomationId="ProgramListNever" />
+          <TextBlock x:Uid="GamingListsEmpty" Padding="12,10" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind ViewModel.IsNeverEmpty, Mode=OneWay}" />
+          <Rectangle Height="1" Fill="{ThemeResource CardStrokeColorDefaultBrush}" Visibility="{x:Bind ViewModel.IsNeverEmpty, Mode=OneWay}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <TextBlock x:Uid="GamingListsFooter" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" />
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,159 @@
+{
+  "$schema": "../Schema/graphics.schema.json",
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "graphics.refresh-rate",
+      "condition": "displayBelowHighestRefresh",
+      "requiresNvidia": false,
+      "title": "Use the display's highest refresh rate",
+      "now": "{display} at {refresh} Hz",
+      "suggested": "{highest} Hz",
+      "reason": "The display supports {highest} Hz. A higher refresh rate reduces motion blur and screen tearing.",
+      "builtInNote": "On battery, Windows may lower it again to save power.",
+      "confidence": "high",
+      "action": "windowsSettings",
+      "settingsUri": "ms-settings:display-advanced",
+      "sources": [
+        { "publisher": "Microsoft", "title": "Change the refresh rate on your monitor in Windows", "url": "https://support.microsoft.com/en-us/windows/change-the-refresh-rate-on-your-monitor-in-windows-c8ea729e-0678-015c-c415-f806f04aae5a" }
+      ]
+    },
+    {
+      "id": "nvidia.gsync-vsync",
+      "condition": "variableRefreshWithoutVerticalSync",
+      "requiresNvidia": true,
+      "title": "Pair G-SYNC with vertical sync",
+      "now": "G-SYNC on, vertical sync {vsync}",
+      "suggested": "Vertical sync on in the Nvidia app, with Reflex or low latency mode",
+      "reason": "Nvidia recommends this for G-SYNC players who don't want tearing. The driver setting works for full-screen games; in a window, use the game's own vertical sync.",
+      "confidence": "medium",
+      "action": "nvidiaApp",
+      "sources": [
+        { "publisher": "Nvidia", "title": "How To Reduce Lag - A Guide To Better System Latency", "url": "https://www.nvidia.com/en-us/geforce/guides/gfecnt/202010/system-latency-optimization-guide/" }
+      ]
+    },
+    {
+      "id": "nvidia.frame-limit",
+      "condition": "noFrameLimitWithVariableRefresh",
+      "requiresNvidia": true,
+      "title": "Keep the frame rate just under the refresh rate",
+      "now": "{limit}",
+      "suggested": "A limit just under {highest} FPS, applied by Reflex or low latency mode",
+      "reason": "With G-SYNC and vertical sync on, Reflex and low latency mode cap the frame rate below the refresh rate by themselves. Nvidia gives no fixed number for a manual limit.",
+      "confidence": "low",
+      "action": "nvidiaApp",
+      "sources": [
+        { "publisher": "Nvidia", "title": "How To Reduce Lag", "url": "https://www.nvidia.com/en-us/geforce/guides/gfecnt/202010/system-latency-optimization-guide/" },
+        { "publisher": "Nvidia", "title": "Manage 3D Settings (reference)", "url": "https://www.nvidia.com/content/Control-Panel-Help/vLatest/en-us/mergedProjects/nv3d/Manage_3D_Settings_(reference).htm" }
+      ]
+    },
+    {
+      "id": "nvidia.low-latency",
+      "condition": "lowLatencyOff",
+      "requiresNvidia": true,
+      "title": "Turn on low latency mode",
+      "now": "{lowLatency}",
+      "suggested": "On, or Ultra for games without Reflex",
+      "reason": "It limits how many frames wait in line. It helps most when the graphics card is the limit and the game runs between 60 and 100 FPS. Games with Reflex use Reflex instead.",
+      "confidence": "medium",
+      "action": "nvidiaApp",
+      "sources": [
+        { "publisher": "Nvidia", "title": "Manage 3D Settings (reference)", "url": "https://www.nvidia.com/content/Control-Panel-Help/vLatest/en-us/mergedProjects/nv3d/Manage_3D_Settings_(reference).htm" },
+        { "publisher": "Nvidia", "title": "How To Reduce Lag", "url": "https://www.nvidia.com/en-us/geforce/guides/gfecnt/202010/system-latency-optimization-guide/" },
+        { "publisher": "Nvidia", "title": "Gamescom Game Ready Driver: Ultra-Low Latency Mode", "url": "https://www.nvidia.com/en-us/geforce/news/gamescom-2019-game-ready-driver/" }
+      ]
+    },
+    {
+      "id": "nvidia.power-management",
+      "condition": "maximumPerformanceForAllPrograms",
+      "requiresNvidia": true,
+      "title": "Leave power management to the driver",
+      "now": "{power}, for all programs",
+      "suggested": "The driver's own choice globally; maximum performance only for a game that needs it",
+      "reason": "Prefer maximum performance turns off the card's power saving for every program, not only games.",
+      "confidence": "low",
+      "action": "nvidiaApp",
+      "sources": [
+        { "publisher": "Nvidia", "title": "Manage 3D Settings (reference)", "url": "https://www.nvidia.com/content/Control-Panel-Help/vLatest/en-us/mergedProjects/nv3d/Manage_3D_Settings_(reference).htm" }
+      ]
+    },
+    {
+      "id": "windows.hardware-scheduling",
+      "condition": "hardwareSchedulingOff",
+      "requiresNvidia": false,
+      "title": "Turn on hardware-accelerated GPU scheduling",
+      "now": "Off",
+      "suggested": "On",
+      "reason": "The graphics card then schedules its own work, which can lower latency. Windows shows the setting only when the card and driver support it.",
+      "reasonWithFrameGeneration": "DLSS Frame Generation on this card needs it. Windows shows the setting only when the card and driver support it.",
+      "confidence": "medium",
+      "confidenceWithFrameGeneration": "high",
+      "action": "windowsSettings",
+      "settingsUri": "ms-settings:display-advancedgraphics-default",
+      "sources": [
+        { "publisher": "Microsoft", "title": "Hardware Accelerated GPU Scheduling", "url": "https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/" },
+        { "publisher": "Nvidia", "title": "Streamline SDK", "url": "https://developer.nvidia.com/rtx/streamline/get-started" }
+      ]
+    },
+    {
+      "id": "nvidia.driver-age",
+      "condition": "driverOlderThan",
+      "requiresNvidia": true,
+      "days": 180,
+      "title": "Check for a newer driver",
+      "now": "Released {age} ago",
+      "suggested": "Check in the Nvidia app",
+      "reason": "Bastion doesn't go online, so it judges only by the driver's date. Nvidia releases Game Ready drivers often.",
+      "confidence": "low",
+      "action": "nvidiaApp",
+      "sources": [
+        { "publisher": "Nvidia", "title": "NVIDIA App Officially Released", "url": "https://www.nvidia.com/en-us/geforce/news/nvidia-app-download-and-features/" }
+      ]
+    },
+    {
+      "id": "windows.windowed-optimizations",
+      "condition": "windowedOptimizationsOff",
+      "requiresNvidia": false,
+      "title": "Turn on optimizations for windowed games",
+      "now": "Off",
+      "suggested": "On",
+      "reason": "It improves DirectX 10 and 11 games that run in a window or borderless window.",
+      "confidence": "medium",
+      "action": "windowsSettings",
+      "settingsUri": "ms-settings:display-advancedgraphics-default",
+      "sources": [
+        { "publisher": "Microsoft", "title": "Optimizations for windowed games in Windows 11", "url": "https://support.microsoft.com/en-us/windows/hardware/display-graphics/optimizations-for-windowed-games-in-windows-11" }
+      ]
+    },
+    {
+      "id": "windows.variable-refresh",
+      "condition": "variableRefreshOff",
+      "requiresNvidia": false,
+      "title": "Turn on variable refresh rate",
+      "now": "Off",
+      "suggested": "On",
+      "reason": "It lets DirectX 11 full-screen games that don't support variable refresh use it on this display.",
+      "confidence": "medium",
+      "action": "windowsSettings",
+      "settingsUri": "ms-settings:display-advancedgraphics-default",
+      "sources": [
+        { "publisher": "Microsoft", "title": "Navigating the redesigned Graphics Settings page", "url": "https://devblogs.microsoft.com/directx/navigating-the-redesigned-graphics-settings-page/" }
+      ]
+    },
+    {
+      "id": "windows.game-mode",
+      "condition": "gameModeOff",
+      "requiresNvidia": false,
+      "title": "Keep Game Mode on",
+      "now": "Off",
+      "suggested": "On",
+      "reason": "Game Mode is on by default in Windows. It gives the game in front priority and holds back Windows Update installs and notifications.",
+      "confidence": "low",
+      "action": "windowsSettings",
+      "settingsUri": "ms-settings:gaming-gamemode",
+      "sources": [
+        { "publisher": "Microsoft", "title": "Settings > Gaming > Game Mode", "url": "ms-settings:gaming-gamemode" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Health (whole page) and Health - first snapshot. -->
+<Page
+    x:Class="Bastion.App.Views.HealthPage"
+    NavigationCacheMode="Required"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Bastion.App.Controls"
+    xmlns:models="using:Bastion.Presentation.Models">
+  <Page.Resources>
+    <Style x:Key="HealthCardStyle" TargetType="Border">
+      <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{ThemeResource OverlayCornerRadius}" />
+    </Style>
+    <Style x:Key="HealthDividerStyle" TargetType="Rectangle">
+      <Setter Property="Height" Value="1" />
+      <Setter Property="Fill" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+    </Style>
+    <Style x:Key="HealthSecondaryCaptionStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+      <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="HealthTertiaryCaptionStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+      <Setter Property="Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <DataTemplate x:Key="HealthTileTemplate" x:DataType="models:HealthTile">
+      <Border Style="{StaticResource HealthCardStyle}" Padding="16" AutomationProperties.AutomationId="HealthTile">
+        <StackPanel Spacing="6">
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock Grid.Column="1" Text="{x:Bind Title}" Style="{StaticResource HealthSecondaryCaptionStyle}" VerticalAlignment="Center" />
+          </Grid>
+          <TextBlock Text="{x:Bind ValueText}" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.AutomationId="HealthTileValue" />
+          <TextBlock Text="{x:Bind NoteText}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource SystemFillColorSuccessBrush}" TextWrapping="Wrap" Visibility="{x:Bind IsBetter}" AutomationProperties.AutomationId="HealthTileNote" />
+          <TextBlock Text="{x:Bind NoteText}" Style="{StaticResource HealthSecondaryCaptionStyle}" Visibility="{x:Bind IsNeutral}" AutomationProperties.AutomationId="HealthTileNote" />
+          <Grid Height="40">
+            <controls:Sparkline Values="{x:Bind Trend}" Stroke="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{x:Bind HasTrend}" />
+            <TextBlock x:Uid="HealthTrendLater" Style="{StaticResource HealthTertiaryCaptionStyle}" VerticalAlignment="Center" Visibility="{x:Bind HasNoTrend}" />
+          </Grid>
+          <TextBlock Text="{x:Bind Footer}" Style="{StaticResource HealthTertiaryCaptionStyle}" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </Page.Resources>
+
+  <ScrollViewer>
+    <StackPanel Padding="36,32,36,32" Spacing="16">
+      <TextBlock x:Uid="HealthTitle" Style="{StaticResource TitleTextBlockStyle}" />
+
+      <InfoBar x:Uid="HealthLoadFailed" Severity="Warning" IsClosable="False" IsOpen="{x:Bind ViewModel.LoadFailed, Mode=OneWay}" Visibility="{x:Bind ViewModel.LoadFailed, Mode=OneWay}" AutomationProperties.AutomationId="HealthLoadFailed" />
+
+      <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Width="32" Height="32" HorizontalAlignment="Center" Margin="0,48,0,0" AutomationProperties.AutomationId="HealthLoading" />
+
+      <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.IsShown, Mode=OneWay}">
+        <TextBlock Text="{x:Bind ViewModel.IntroText, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,4" AutomationProperties.AutomationId="HealthIntro" />
+
+        <!-- The five measures, three to a row. -->
+        <Grid ColumnSpacing="12" RowSpacing="12">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <ContentControl Content="{x:Bind ViewModel.StartupTile, Mode=OneWay}" ContentTemplate="{StaticResource HealthTileTemplate}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsTabStop="False" AutomationProperties.AutomationId="HealthStartup" />
+          <ContentControl Grid.Column="1" Content="{x:Bind ViewModel.ProcessesTile, Mode=OneWay}" ContentTemplate="{StaticResource HealthTileTemplate}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsTabStop="False" AutomationProperties.AutomationId="HealthProcesses" />
+          <ContentControl Grid.Column="2" Content="{x:Bind ViewModel.MemoryTile, Mode=OneWay}" ContentTemplate="{StaticResource HealthTileTemplate}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsTabStop="False" AutomationProperties.AutomationId="HealthMemory" />
+          <ContentControl Grid.Row="1" Content="{x:Bind ViewModel.AppsTile, Mode=OneWay}" ContentTemplate="{StaticResource HealthTileTemplate}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsTabStop="False" AutomationProperties.AutomationId="HealthApps" />
+          <ContentControl Grid.Row="1" Grid.Column="1" Content="{x:Bind ViewModel.SpaceTile, Mode=OneWay}" ContentTemplate="{StaticResource HealthTileTemplate}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsTabStop="False" AutomationProperties.AutomationId="HealthSpace" />
+        </Grid>
+
+        <!-- The first snapshot next to the latest. -->
+        <Border Style="{StaticResource HealthCardStyle}" Padding="16" AutomationProperties.AutomationId="HealthBeforeAfter">
+          <StackPanel Spacing="10">
+            <TextBlock x:Uid="HealthBeforeAfterTitle" Style="{StaticResource BodyStrongTextBlockStyle}" />
+            <TextBlock x:Uid="HealthComparisonEmpty" Style="{StaticResource HealthSecondaryCaptionStyle}" Visibility="{x:Bind ViewModel.HasNoComparison, Mode=OneWay}" AutomationProperties.AutomationId="HealthComparisonEmpty" />
+            <TextBlock Text="{x:Bind ViewModel.ComparisonIntro, Mode=OneWay}" Style="{StaticResource HealthSecondaryCaptionStyle}" Visibility="{x:Bind ViewModel.HasComparison, Mode=OneWay}" AutomationProperties.AutomationId="HealthComparisonIntro" />
+            <Grid ColumnSpacing="16" Visibility="{x:Bind ViewModel.HasComparison, Mode=OneWay}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="150" />
+                <ColumnDefinition Width="220" />
+              </Grid.ColumnDefinitions>
+              <TextBlock x:Uid="HealthMeasureHeader" Style="{StaticResource HealthSecondaryCaptionStyle}" />
+              <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.FirstHeader, Mode=OneWay}" Style="{StaticResource HealthSecondaryCaptionStyle}" />
+              <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.LatestHeader, Mode=OneWay}" Style="{StaticResource HealthSecondaryCaptionStyle}" />
+              <TextBlock Grid.Column="3" x:Uid="HealthChangeHeader" Style="{StaticResource HealthSecondaryCaptionStyle}" />
+            </Grid>
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Comparisons}" IsTabStop="False" Visibility="{x:Bind ViewModel.HasComparison, Mode=OneWay}" AutomationProperties.AutomationId="HealthComparisons">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="10" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:HealthComparisonRow">
+                  <StackPanel Spacing="10">
+                    <Rectangle Style="{StaticResource HealthDividerStyle}" />
+                    <Grid ColumnSpacing="16">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="220" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{x:Bind Title}" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="1" Text="{x:Bind FirstText}" Style="{StaticResource BodyTextBlockStyle}" />
+                      <TextBlock Grid.Column="2" Text="{x:Bind LatestText}" Style="{StaticResource BodyTextBlockStyle}" />
+                      <TextBlock Grid.Column="3" Text="{x:Bind ChangeText}" Style="{StaticResource BodyTextBlockStyle}" Foreground="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind IsBetter}" AutomationProperties.AutomationId="HealthComparisonChange" />
+                      <TextBlock Grid.Column="3" Text="{x:Bind ChangeText}" Style="{StaticResource BodyTextBlockStyle}" Visibility="{x:Bind IsNeutral}" AutomationProperties.AutomationId="HealthComparisonChange" />
+                    </Grid>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- The newest snapshots and the change each one followed. -->
+        <Border Style="{StaticResource HealthCardStyle}" AutomationProperties.AutomationId="HealthSnapshots">
+          <StackPanel>
+            <StackPanel Padding="16,12,16,8" Spacing="2">
+              <TextBlock x:Uid="HealthSnapshotsTitle" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              <TextBlock x:Uid="HealthSnapshotsNote" Style="{StaticResource HealthSecondaryCaptionStyle}" />
+            </StackPanel>
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Snapshots}" IsTabStop="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:HealthSnapshotRow">
+                  <StackPanel>
+                    <Rectangle Style="{StaticResource HealthDividerStyle}" />
+                    <Grid Padding="16,10" ColumnSpacing="16" AutomationProperties.AutomationId="HealthSnapshotRow">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <FontIcon Glyph="&#xE823;" FontSize="16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{x:Bind WhenText}" Style="{StaticResource BodyTextBlockStyle}" AutomationProperties.AutomationId="HealthSnapshotWhen" />
+                      <TextBlock Grid.Column="2" Text="{x:Bind DetailText}" Style="{StaticResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.AutomationId="HealthSnapshotDetail" />
+                    </Grid>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Components / Holder row. Card Surface: the program's icon (24), name and where it runs from, "Process 7731" (100), kind (130), then Close app and End process, or Stop service for a service. -->
+<UserControl
+    x:Class="Bastion.App.Controls.HolderRow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border
+      Padding="16,11,16,11"
+      MinHeight="60"
+      Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+      BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+      BorderThickness="1"
+      CornerRadius="{ThemeResource OverlayCornerRadius}">
+    <Grid ColumnSpacing="16">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="24" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="100" />
+        <ColumnDefinition Width="130" />
+        <!-- Fixed, so the process and kind columns line up whichever buttons a row has. -->
+        <ColumnDefinition Width="200" />
+      </Grid.ColumnDefinitions>
+      <Border
+          Width="24"
+          Height="24"
+          VerticalAlignment="Center"
+          CornerRadius="4"
+          Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1">
+        <Grid>
+          <FontIcon x:Name="FallbackIcon" Glyph="&#xECAA;" FontSize="14" />
+          <Image x:Name="AppIcon" Width="20" Height="20" Stretch="Uniform" Visibility="Collapsed" />
+        </Grid>
+      </Border>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+        <TextBlock Text="{x:Bind Item.Name, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+        <TextBlock Text="{x:Bind Item.Detail, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Item.Detail, Mode=OneWay}" />
+      </StackPanel>
+      <TextBlock Grid.Column="2" Text="{x:Bind Item.ProcessText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+      <TextBlock Grid.Column="3" Text="{x:Bind Item.KindText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+      <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <Button x:Uid="UnlockCloseAppButton" AutomationProperties.AutomationId="HolderCloseApp" AutomationProperties.HelpText="{x:Bind Item.Name, Mode=OneWay}" MinWidth="80" Visibility="{x:Bind Item.CanCloseApp, Mode=OneWay}" Command="{x:Bind Item.CloseAppCommand, Mode=OneWay}" CommandParameter="{x:Bind Item, Mode=OneWay}" />
+        <Button x:Uid="UnlockEndProcessButton" AutomationProperties.AutomationId="HolderEndProcess" AutomationProperties.HelpText="{x:Bind Item.Name, Mode=OneWay}" MinWidth="96" Visibility="{x:Bind Item.CanEndProcess, Mode=OneWay}" Command="{x:Bind Item.EndProcessCommand, Mode=OneWay}" CommandParameter="{x:Bind Item, Mode=OneWay}" />
+        <Button x:Uid="UnlockStopServiceButton" AutomationProperties.AutomationId="HolderStopService" AutomationProperties.HelpText="{x:Bind Item.Name, Mode=OneWay}" MinWidth="96" Visibility="{x:Bind Item.IsService, Mode=OneWay}" Command="{x:Bind Item.StopServiceCommand, Mode=OneWay}" CommandParameter="{x:Bind Item, Mode=OneWay}" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

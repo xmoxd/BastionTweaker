@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in Bastion Tweaker does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. Please leave out personal details such as user names and file paths you would rather not share.
+  - type: input
+    id: version
+    attributes:
+      label: Bastion version
+      description: Shown in Settings, under About.
+      placeholder: 0.5.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Run winver to see it.
+      placeholder: Windows 11 24H2, build 26100
+    validations:
+      required: true
+  - type: dropdown
+    id: page
+    attributes:
+      label: Page
+      options: [Home, Clean, Startup, Services, Apps, Tweaks, Locked files, History, Settings, Command-line agent, Install or uninstall]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Clean
+        2. Select Scan
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Anything else
+      description: Error text, the entry in History, or whether it happens every time.

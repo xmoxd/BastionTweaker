@@ -1,0 +1,46 @@
+{
+  "$schema": "../Schema/gaming.schema.json",
+  "schemaVersion": 1,
+  "neverTouch": [
+    "System", "Registry", "Memory Compression", "Secure System", "smss.exe", "csrss.exe", "wininit.exe", "winlogon.exe",
+    "services.exe", "lsass.exe", "LsaIso.exe", "svchost.exe", "dwm.exe", "fontdrvhost.exe", "audiodg.exe", "explorer.exe",
+    "sihost.exe", "ctfmon.exe", "ShellExperienceHost.exe", "StartMenuExperienceHost.exe", "SearchHost.exe", "TextInputHost.exe",
+    "RuntimeBroker.exe", "taskhostw.exe", "dllhost.exe", "LogonUI.exe", "consent.exe", "WUDFHost.exe", "spoolsv.exe",
+    "GameBar.exe", "GameBarFTServer.exe", "GameBarPresenceWriter.exe",
+    "NVDisplay.Container.exe", "nvcontainer.exe", "nvsphelper64.exe", "NVIDIA app.exe", "NVIDIA Overlay.exe",
+    "atieclxx.exe", "atiesrxx.exe", "RadeonSoftware.exe", "AMDRSServ.exe", "amdow.exe", "igfxEM.exe", "IntelCpHDCPSvc.exe", "IntelCpHeciSvc.exe",
+    "RtkAudUService64.exe", "WavesSvc64.exe"
+  ],
+  "antiCheat": [
+    "EasyAntiCheat.exe", "EasyAntiCheat_EOS.exe", "EasyAntiCheat_Setup.exe", "BEService.exe", "BEService_x64.exe",
+    "vgc.exe", "vgtray.exe", "FACEIT.exe", "FACEITService.exe", "EAAntiCheat.GameService.exe", "EAAntiCheat.GameServiceLauncher.exe",
+    "PnkBstrA.exe", "PnkBstrB.exe", "GameMon.des", "GameMon64.des", "mhyprot2.exe", "ACE-Tray.exe", "SGuard64.exe", "SGuardSvc64.exe"
+  ],
+  "antivirus": [
+    "MsMpEng.exe", "NisSrv.exe", "MpDefenderCoreService.exe", "MsSense.exe", "SecurityHealthService.exe", "SecurityHealthSystray.exe", "smartscreen.exe"
+  ],
+  "launchers": [
+    "steam.exe", "steamwebhelper.exe", "steamservice.exe", "EpicGamesLauncher.exe", "EpicWebHelper.exe", "GalaxyClient.exe",
+    "GalaxyClient Helper.exe", "GOG Galaxy Notifications Renderer.exe", "EADesktop.exe", "EABackgroundService.exe", "EALocalHostSvc.exe",
+    "UbisoftConnect.exe", "upc.exe", "UplayWebCore.exe", "Battle.net.exe", "XboxPcApp.exe", "GamingServices.exe", "GamingServicesNet.exe",
+    "RiotClientServices.exe"
+  ],
+  "stoppableServices": [
+    "BITS", "DoSvc", "InstallService", "edgeupdate", "edgeupdatem", "MozillaMaintenance"
+  ],
+  "suggestions": [
+    { "program": "OneDrive.exe", "text": "Pause syncing from its icon in the taskbar while you play." },
+    { "program": "Dropbox.exe", "text": "Pause syncing from its icon in the taskbar while you play." },
+    { "program": "GoogleDriveFS.exe", "text": "Pause syncing from its icon in the taskbar while you play." },
+    { "program": "ms-teams.exe", "text": "Quit it from its icon in the taskbar while you play if you don't need it." },
+    { "program": "msedge.exe", "text": "Close the tabs you don't need while you play; each open tab keeps running." },
+    { "program": "chrome.exe", "text": "Close the tabs you don't need while you play; each open tab keeps running." },
+    { "program": "firefox.exe", "text": "Close the tabs you don't need while you play; each open tab keeps running." },
+    { "program": "MSBuild.exe", "text": "A build was running. It takes longer while you play but finishes as usual." },
+    { "program": "dotnet.exe", "text": "A build or tool was running. It takes longer while you play but finishes as usual." },
+    { "program": "cl.exe", "text": "A build was running. It takes longer while you play but finishes as usual." },
+    { "program": "node.exe", "text": "A build or script was running. It takes longer while you play but finishes as usual." },
+    { "program": "cargo.exe", "text": "A build was running. It takes longer while you play but finishes as usual." },
+    { "program": "rustc.exe", "text": "A build was running. It takes longer while you play but finishes as usual." }
+  ]
+}
