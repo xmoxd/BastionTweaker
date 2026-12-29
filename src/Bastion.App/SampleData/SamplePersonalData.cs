@@ -98,6 +98,10 @@ public static class SamplePersonalData
             github.Notes = SecretText.FromString("Two-factor codes are in the authenticator app on my phone.");
             using MemoryStream codes = new MemoryStream(Encoding.UTF8.GetBytes(new string('x', 900)), false);
             github.Attachments.Add(await store.AddAttachmentAsync(codes, "github-recovery-codes.txt", cancellationToken));
+            // Figma: Vault - Password item, backup codes. Two of the ten are used.
+            VaultBackupCodes.Replace(github, ["4f9k-2m7q", "h3xp-81vd", "q7rt-55ke", "m2zb-9wqa", "c8nd-4tfy", "x6ua-3hjp", "p1ve-7rcm", "w5ks-0gdn", "b9yq-6lzt", "t4ho-2xme"], now.AddDays(-46));
+            github.Fields.First(field => field.Kind == VaultFieldKind.BackupCode).UsedAt = now.AddDays(-30);
+            github.Fields.Where(field => field.Kind == VaultFieldKind.BackupCode).Skip(1).First().UsedAt = now.AddDays(-9);
             github.UpdatedAt = now.AddDays(-46);
             github.Folder = WorkFolder;
             store.Save(github);

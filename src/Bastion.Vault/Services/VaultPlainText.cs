@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Bastion.Vault.Enums;
 using Bastion.Vault.Model;
 
 namespace Bastion.Vault.Services;
@@ -10,6 +11,13 @@ namespace Bastion.Vault.Services;
 /// </summary>
 public static class VaultPlainText
 {
+    #region Constants
+    /// <summary>
+    /// Asked of <c>label</c> for the word after a used backup code.
+    /// </summary>
+    public const string UsedLabel = "used";
+    #endregion
+
     #region Static Methods
     public static string Format(VaultItem item, Func<string, string> label)
     {
@@ -18,7 +26,20 @@ public static class VaultPlainText
         text.AppendLine(new string('=', Math.Max(item.Title.Length, 3)));
 
         foreach (VaultField field in item.Fields)
-            text.Append(label(field.Name)).Append(": ").AppendLine(field.Value.Reveal());
+        {
+            if (field.Kind != VaultFieldKind.BackupCode)
+            {
+                text.Append(label(field.Name)).Append(": ").AppendLine(field.Value.Reveal());
+                continue;
+            }
+
+            text.Append(label(VaultFieldNames.BackupCodePrefix)).Append(": ").Append(field.Value.Reveal());
+
+            if (field.UsedAt.HasValue)
+                text.Append(" (").Append(label(UsedLabel)).Append(' ').Append(field.UsedAt.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)).Append(')');
+
+            text.AppendLine();
+        }
 
         if (item.Tags.Count > 0)
             text.Append(label("tags")).Append(": ").AppendLine(string.Join(", ", item.Tags));

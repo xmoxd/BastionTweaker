@@ -68,4 +68,10 @@ public interface IVaultStorage
     public IPendingFile CreateOutsideFile(string path);
 
     public Stream OpenOutsideFile(string path);
+
+    /// <summary>
+    /// Deletes a file outside the vault folder that the person chose, as the desktop user
+    /// and refusing links. Returns false when it was already gone.
+    /// </summary>
+    public bool DeleteOutsideFile(string path);
 }

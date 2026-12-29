@@ -20,5 +20,15 @@ public static class VaultFieldNames
     public const string ValidFrom = "validFrom";
     public const string Passphrase = "passphrase";
     public const string Note = "note";
+
+    /// <summary>
+    /// Backup codes are fields of their own kind named backupCode1, backupCode2 and so on.
+    /// </summary>
+    public const string BackupCodePrefix = "backupCode";
+
+    /// <summary>
+    /// The name a replaced set of backup codes is kept under in the item's history.
+    /// </summary>
+    public const string BackupCodes = "backupCodes";
     #endregion
 }

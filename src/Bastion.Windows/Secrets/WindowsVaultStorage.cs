@@ -262,6 +262,16 @@ public sealed class WindowsVaultStorage : IVaultStorage
             return new FileStream(handle, FileAccess.Read, StreamBufferSize);
         });
     }
+
+    public bool DeleteOutsideFile(string path)
+    {
+        return rights.Run(() =>
+        {
+            string full = Path.GetFullPath(path);
+            string root = SafeUserFiles.ResolveFolder(Path.GetDirectoryName(full)!);
+            return SafeUserFiles.Delete(full, root);
+        });
+    }
     #endregion
 
     #region Private Methods

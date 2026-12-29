@@ -13,6 +13,11 @@ public sealed class VaultField : IDisposable
     public VaultFieldKind Kind { get; set; }
 
     public SecretText Value { get; set; }
+
+    /// <summary>
+    /// For a backup code, when the person marked it used; null while it is unused.
+    /// </summary>
+    public DateTimeOffset? UsedAt { get; set; }
     #endregion
 
     public VaultField(string name, VaultFieldKind kind, SecretText value)

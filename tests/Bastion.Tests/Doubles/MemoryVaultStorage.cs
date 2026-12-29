@@ -127,6 +127,11 @@ public sealed class MemoryVaultStorage : IVaultStorage
     {
         return new MemoryStream(OutsideFiles[path], false);
     }
+
+    public bool DeleteOutsideFile(string path)
+    {
+        return OutsideFiles.Remove(path);
+    }
     #endregion
 
     /// <summary>

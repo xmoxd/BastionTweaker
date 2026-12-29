@@ -255,6 +255,20 @@ public sealed partial class VaultPage : Page
         deferral.Complete();
     }
 
+    private async void OnBackupCodesClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.Editor == null)
+            return;
+
+        ViewModel.Editor.PrepareBackupCodes();
+        await ShowDialogAsync(BackupCodesDialog);
+    }
+
+    private void OnBackupCodesPrimary(ContentDialog sender, ContentDialogButtonClickEventArgs args)
+    {
+        args.Cancel = ViewModel.Editor == null || !ViewModel.Editor.SaveBackupCodes();
+    }
+
     private async void OnExportPlainClick(object sender, RoutedEventArgs e)
     {
         ViewModel.PreparePlainExport();

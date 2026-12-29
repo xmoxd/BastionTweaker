@@ -576,6 +576,7 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
         platform.LockNeeded -= OnLockNeeded;
         Lock(VaultLockReason.Exit);
         Exposed.Dispose();
+        codeSaves.Dispose();
     }
 
     /// <summary>
@@ -1308,7 +1309,7 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
         {
             VaultItem item = store.Open(row.Id);
             DateTimeOffset now = timeProvider.GetUtcNow();
-            Detail = new VaultItemDetailViewModel(item, row.Entry, TypeText(row.Entry), row.BadgeText, formatter, now, Copy, SaveAttachmentAsync);
+            Detail = new VaultItemDetailViewModel(item, row.Entry, TypeText(row.Entry), row.BadgeText, formatter, now, Copy, SaveAttachmentAsync, CopyCode, MarkCodeUsedAsync);
             Panel = VaultPanel.Detail;
         }
         catch (VaultFormatException exception)
@@ -1435,7 +1436,9 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
                 return store.Save(item);
             });
             Record(editor.IsNew ? PersonalAction.Created : PersonalAction.Changed, entry.Title);
+            string? codesFile = editor.CodesFileToDelete;
             CloseEditor(false);
+            await DeleteCodesFileAsync(codesFile);
             Refresh();
             await Task.Run(UpdateExpiries);
             SelectEntry(entry.Id);
@@ -1846,6 +1849,8 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
             VaultFieldNames.ValidFrom => StringKeys.VaultFieldValidFrom,
             VaultFieldNames.Passphrase => StringKeys.VaultFieldPassphrase,
             VaultFieldNames.Note => StringKeys.VaultFieldNote,
+            VaultFieldNames.BackupCodePrefix => StringKeys.VaultFieldBackupCode,
+            VaultPlainText.UsedLabel => StringKeys.VaultBackupCodeUsedWord,
             _ => null
         };
         return key == null ? fieldName : formatter.GetString(key);

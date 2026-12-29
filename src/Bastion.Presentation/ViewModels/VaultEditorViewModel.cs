@@ -314,6 +314,7 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
             CreatedDate = timeProvider.GetLocalNow().Date;
         }
 
+        LoadBackupCodes(existing);
         RegeneratePassword();
         RegenerateToken();
         UpdateStrength();
@@ -435,8 +436,10 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
 
         HashSet<string> known = KnownNames();
 
-        foreach (VaultField gone in item.Fields.Where(field => !known.Contains(field.Name) && !customNames.Contains(field.Name)).ToList())
+        foreach (VaultField gone in item.Fields.Where(field => !known.Contains(field.Name) && !customNames.Contains(field.Name) && field.Kind != VaultFieldKind.BackupCode).ToList())
             SetText(item, gone.Name, string.Empty, gone.Kind, now);
+
+        ApplyBackupCodes(item, now);
 
         item.Fields.RemoveAll(field => field.Value.IsEmpty);
         item.Attachments.Clear();
@@ -526,7 +529,7 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
 
         HashSet<string> known = KnownNames();
 
-        foreach (VaultField field in item.Fields.Where(field => !known.Contains(field.Name)))
+        foreach (VaultField field in item.Fields.Where(field => !known.Contains(field.Name) && field.Kind != VaultFieldKind.BackupCode))
             CustomFields.Add(new VaultCustomFieldViewModel(RemoveCustomField) { Name = field.Name, Value = field.Value.Reveal(), IsSecret = field.Kind == VaultFieldKind.Secret });
 
         foreach (VaultAttachment attachment in item.Attachments)

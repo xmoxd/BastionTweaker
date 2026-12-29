@@ -108,9 +108,22 @@ public sealed class VaultItemDetailViewModel : IDisposable
             return Earlier.Count > 0;
         }
     }
+
+    /// <summary>
+    /// The site's two-factor backup codes, or null when the item has none.
+    /// </summary>
+    public VaultBackupCodesViewModel? BackupCodes { get; }
+
+    public bool HasBackupCodes
+    {
+        get
+        {
+            return BackupCodes != null;
+        }
+    }
     #endregion
 
-    public VaultItemDetailViewModel(VaultItem item, VaultIndexEntry entry, string typeText, string badgeText, DisplayFormatter formatter, DateTimeOffset now, Action<VaultFieldViewModel> copy, Func<VaultAttachment, Task> saveAttachment)
+    public VaultItemDetailViewModel(VaultItem item, VaultIndexEntry entry, string typeText, string badgeText, DisplayFormatter formatter, DateTimeOffset now, Action<VaultFieldViewModel> copy, Func<VaultAttachment, Task> saveAttachment, Action<VaultField> copyCode, Func<VaultField, bool, Task> markCodeUsed)
     {
         Item = item;
         Entry = entry;
@@ -139,6 +152,10 @@ public sealed class VaultItemDetailViewModel : IDisposable
         IsFavourite = item.Favourite;
         AddFields(item, now);
         FactRows = VaultFactRowViewModel.Pair(Facts);
+        List<VaultField> codes = VaultBackupCodes.Codes(item);
+
+        if (codes.Count > 0)
+            BackupCodes = new VaultBackupCodesViewModel(codes, item.Title, formatter, copyCode, markCodeUsed);
         NotesText = item.Type == VaultItemType.SecureNote ? string.Empty : Encoding.UTF8.GetString(item.Notes.Bytes);
         string saveText = formatter.GetString(item.Type == VaultItemType.Certificate ? StringKeys.VaultExport : StringKeys.VaultSaveCopy);
 
@@ -153,7 +170,10 @@ public sealed class VaultItemDetailViewModel : IDisposable
         });
 
         foreach (VaultHistoryEntry earlier in item.History.Where(earlier => IsSecretName(item, earlier.FieldName)))
-            Earlier.Add(new VaultEarlierValueViewModel(earlier.Value, formatter.Format(StringKeys.VaultReplacedOn, formatter.FormatLongDate(earlier.ChangedAt))));
+        {
+            string whenKey = string.Equals(earlier.FieldName, VaultFieldNames.BackupCodes, StringComparison.Ordinal) ? StringKeys.VaultCodesReplacedOn : StringKeys.VaultReplacedOn;
+            Earlier.Add(new VaultEarlierValueViewModel(earlier.Value, formatter.Format(whenKey, formatter.FormatLongDate(earlier.ChangedAt))));
+        }
     }
 
     #region Public Methods
@@ -164,6 +184,8 @@ public sealed class VaultItemDetailViewModel : IDisposable
 
         foreach (VaultEarlierValueViewModel earlier in Earlier)
             earlier.EndReveal();
+
+        BackupCodes?.EndReveal();
     }
 
     public void Dispose()
@@ -215,7 +237,7 @@ public sealed class VaultItemDetailViewModel : IDisposable
 
         HashSet<string> known = new HashSet<string>(StringComparer.Ordinal) { VaultFieldNames.Username, VaultFieldNames.Password, VaultFieldNames.Website, VaultFieldNames.Token, VaultFieldNames.Service, VaultFieldNames.Scopes, VaultFieldNames.Created, VaultFieldNames.Expires, VaultFieldNames.Subject, VaultFieldNames.Issuer, VaultFieldNames.Thumbprint, VaultFieldNames.ValidFrom, VaultFieldNames.Passphrase, VaultFieldNames.Note };
 
-        foreach (VaultField custom in item.Fields.Where(field => !known.Contains(field.Name) && !field.Value.IsEmpty))
+        foreach (VaultField custom in item.Fields.Where(field => !known.Contains(field.Name) && field.Kind != VaultFieldKind.BackupCode && !field.Value.IsEmpty))
         {
             bool secret = custom.Kind == VaultFieldKind.Secret;
             Facts.Add(new VaultFieldViewModel(custom.Name, custom.Value, secret, custom.Kind == VaultFieldKind.Multiline, true, secret, [], copy));
@@ -291,7 +313,7 @@ public sealed class VaultItemDetailViewModel : IDisposable
 
     private static bool IsSecretName(VaultItem item, string name)
     {
-        if (secretNames.Contains(name))
+        if (secretNames.Contains(name) || string.Equals(name, VaultFieldNames.BackupCodes, StringComparison.Ordinal))
             return true;
 
         VaultField? field = item.Field(name);

@@ -1,5 +1,6 @@
 using Bastion.Presentation.Enums;
 using Microsoft.UI.Xaml;
+using Windows.UI.Text;
 
 namespace Bastion.App.Controls;
 
@@ -17,6 +18,7 @@ public static class Show
     private const double VaultListWidth = 340;
     private const double SplitGap = 16;
     private const double IndentStep = 20;
+    private const double UsedOpacity = 0.55;
     #endregion
 
     #region Static Methods
@@ -27,6 +29,19 @@ public static class Show
     public static Thickness Indent(int level)
     {
         return new Thickness(IndentStep * level, 0, 0, 0);
+    }
+
+    /// <summary>
+    /// A used backup code is struck through. Figma: Backup code row.
+    /// </summary>
+    public static TextDecorations Struck(bool value)
+    {
+        return value ? TextDecorations.Strikethrough : TextDecorations.None;
+    }
+
+    public static double Dimmed(bool value)
+    {
+        return value ? UsedOpacity : 1;
     }
 
     public static Visibility Unless(bool value)

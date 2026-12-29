@@ -183,6 +183,18 @@ public sealed class VaultFilesOnDiskTests : IDisposable
     }
 
     [Fact]
+    public void ABackupCodesFileIsDeletedOnlyWhereItIs()
+    {
+        string chosen = folder.WriteText(@"Documents\github-recovery-codes.txt", "4f9k-2m7q");
+        string beside = folder.WriteText(@"Documents\notes.txt", "kept");
+
+        Assert.True(storage.DeleteOutsideFile(chosen));
+        Assert.False(File.Exists(chosen));
+        Assert.False(storage.DeleteOutsideFile(chosen));
+        Assert.Equal("kept", File.ReadAllText(beside));
+    }
+
+    [Fact]
     public void SafeFilesRefuseLinksAndPathsOutsideTheirFolder()
     {
         string root = SafeUserFiles.EnsureFolder(folder.CreateFolder("root"));

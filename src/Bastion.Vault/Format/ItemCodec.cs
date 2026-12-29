@@ -12,13 +12,16 @@ namespace Bastion.Vault.Format;
 /// length is checked against <see cref="VaultLimits"/> while reading.
 ///
 /// Version 2 adds the item's folder at the end. Version 1, which has none, is still read:
-/// its items are in no folder.
+/// its items are in no folder. Version 3 adds, after the folder, when each backup code was
+/// marked used. An item is written as version 2 while it has no backup codes, so earlier
+/// versions of Bastion can still open it.
 /// </summary>
 public static class ItemCodec
 {
     #region Constants
     private const byte FirstVersion = 1;
-    private const byte Version = 2;
+    private const byte FolderVersion = 2;
+    private const byte Version = 3;
     private const int MaximumNameBytes = 4 * VaultLimits.MaximumTitleLength;
     private const int MaximumFolderBytes = 4 * VaultFolders.MaximumDepth * (VaultFolders.MaximumNameLength + 1);
     #endregion
@@ -30,7 +33,8 @@ public static class ItemCodec
     /// </summary>
     public static void Write(VaultItem item, ByteWriter writer)
     {
-        writer.WriteByte(Version);
+        bool hasCodes = item.Fields.Any(field => field.Kind == VaultFieldKind.BackupCode || field.UsedAt != null);
+        writer.WriteByte(hasCodes ? Version : FolderVersion);
         writer.WriteByte((byte)item.Type);
         WriteText(writer, item.Title);
         writer.WriteUInt16((ushort)item.Tags.Count);
@@ -72,6 +76,18 @@ public static class ItemCodec
         }
 
         WriteText(writer, item.Folder);
+
+        if (!hasCodes)
+            return;
+
+        List<int> used = [.. Enumerable.Range(0, item.Fields.Count).Where(index => item.Fields[index].UsedAt != null)];
+        writer.WriteUInt16((ushort)used.Count);
+
+        foreach (int index in used)
+        {
+            writer.WriteUInt16((ushort)index);
+            writer.WriteInt64(item.Fields[index].UsedAt!.Value.ToUnixTimeMilliseconds());
+        }
     }
 
     public static VaultItem Read(Guid id, ReadOnlySpan<byte> plaintext)
@@ -80,7 +96,7 @@ public static class ItemCodec
 
         byte version = reader.ReadByte();
 
-        if (version is not (FirstVersion or Version))
+        if (version is not (FirstVersion or FolderVersion or Version))
             throw new VaultFormatException(VaultFormatError.UnknownVersion);
 
         VaultItem item = new VaultItem { Id = id };
@@ -133,12 +149,27 @@ public static class ItemCodec
                 item.History.Add(new VaultHistoryEntry(changedAt, fieldName, new SecretText(reader.ReadBlock(VaultLimits.MaximumTextLength))));
             }
 
-            if (version == Version)
+            if (version >= FolderVersion)
             {
                 item.Folder = Encoding.UTF8.GetString(reader.ReadBlock(MaximumFolderBytes));
 
                 if (!VaultFolders.IsValidPath(item.Folder))
                     throw new VaultFormatException(VaultFormatError.Damaged);
+            }
+
+            if (version == Version)
+            {
+                int usedCount = ReadCount(ref reader, item.Fields.Count);
+
+                for (int index = 0; index < usedCount; index++)
+                {
+                    int fieldIndex = reader.ReadUInt16();
+
+                    if (fieldIndex >= item.Fields.Count)
+                        throw new VaultFormatException(VaultFormatError.Damaged);
+
+                    item.Fields[fieldIndex].UsedAt = DateTimeOffset.FromUnixTimeMilliseconds(reader.ReadInt64());
+                }
             }
 
             reader.ExpectEnd();

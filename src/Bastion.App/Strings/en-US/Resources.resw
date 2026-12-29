@@ -3066,6 +3066,102 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <value>Could not move it</value>
     <comment>Notice title</comment>
   </data>
+  <data name="Vault_FieldBackupCode" xml:space="preserve">
+    <value>Backup code</value>
+    <comment>Label of one backup code in a plain export.</comment>
+  </data>
+  <data name="Vault_BackupCodeUsedWord" xml:space="preserve">
+    <value>used</value>
+    <comment>In a plain export, before the date a backup code was used.</comment>
+  </data>
+  <data name="Vault_CodesReplacedOn" xml:space="preserve">
+    <value>Backup codes replaced {0}</value>
+    <comment>When an earlier set of backup codes was replaced. {0} is a date.</comment>
+  </data>
+  <data name="Vault_BackupCodeUsed" xml:space="preserve">
+    <value>Used</value>
+    <comment>Beside a backup code that was ticked as used.</comment>
+  </data>
+  <data name="Vault_BackupCodesLeft" xml:space="preserve">
+    <value>{0} of {1} left</value>
+    <comment>Backup codes not yet used. {0} and {1} are numbers.</comment>
+  </data>
+  <data name="Vault_BackupCodesLow" xml:space="preserve">
+    <value>Only {0} left. Get new codes from {1}, then use Edit &gt; Replace codes.</value>
+    <comment>Warning. {0} is a number, {1} the item's title, such as GitHub.</comment>
+  </data>
+  <data name="Vault_BackupCodesNoneLeft" xml:space="preserve">
+    <value>Every code is used. Get new codes from {0}, then use Edit &gt; Replace codes.</value>
+    <comment>Warning. {0} is the item's title, such as GitHub.</comment>
+  </data>
+  <data name="Vault_CodesFileNotDeletedTitle" xml:space="preserve">
+    <value>The text file is still there</value>
+    <comment>Notice title</comment>
+  </data>
+  <data name="Vault_CodesFileNotDeleted" xml:space="preserve">
+    <value>The codes are saved in the vault, but {0} could not be deleted: {1} Delete it yourself.</value>
+    <comment>{0} is a file name, {1} the reason.</comment>
+  </data>
+  <data name="Vault_CodesDialogTitle" xml:space="preserve">
+    <value>Backup codes for {0}</value>
+    <comment>Dialog title. {0} is the item's title, such as GitHub.</comment>
+  </data>
+  <data name="Vault_CodesDialogTitlePlain" xml:space="preserve">
+    <value>Backup codes</value>
+    <comment>Dialog title when the item has no title yet.</comment>
+  </data>
+  <data name="Vault_CodesIntro" xml:space="preserve">
+    <value>Paste the codes {0} gave you, or open the text file you saved them in. Each line becomes one code, and so does each group set apart by two or more spaces.</value>
+    <comment>{0} is the item's title, such as GitHub.</comment>
+  </data>
+  <data name="Vault_CodesIntroPlain" xml:space="preserve">
+    <value>Paste the codes the site gave you, or open the text file you saved them in. Each line becomes one code, and so does each group set apart by two or more spaces.</value>
+    <comment>Dialog text</comment>
+  </data>
+  <data name="Vault_CodesNoneFound" xml:space="preserve">
+    <value>No codes were found. Paste them one per line, or open the text file you saved them in.</value>
+    <comment>Error</comment>
+  </data>
+  <data name="Vault_CodesFileTooLarge" xml:space="preserve">
+    <value>This file is too large to be a list of backup codes.</value>
+    <comment>Error</comment>
+  </data>
+  <data name="Vault_CodesFound_One" xml:space="preserve">
+    <value>1 code found</value>
+    <comment>Count</comment>
+  </data>
+  <data name="Vault_CodesFound" xml:space="preserve">
+    <value>{0} codes found</value>
+    <comment>Count. {0} is a number.</comment>
+  </data>
+  <data name="Vault_CodesFoundInFile" xml:space="preserve">
+    <value>{0} in {1}</value>
+    <comment>{0} is a count such as 10 codes found, {1} a file name.</comment>
+  </data>
+  <data name="Vault_AddBackupCodes" xml:space="preserve">
+    <value>Add backup codes</value>
+    <comment>Button</comment>
+  </data>
+  <data name="Vault_ReplaceBackupCodes" xml:space="preserve">
+    <value>Replace codes</value>
+    <comment>Button: puts a new set of backup codes in place of the old one.</comment>
+  </data>
+  <data name="Vault_CodesReady_One" xml:space="preserve">
+    <value>1 backup code will be saved with the item.</value>
+    <comment>Hint in the form</comment>
+  </data>
+  <data name="Vault_CodesReady" xml:space="preserve">
+    <value>{0} backup codes will be saved with the item. The old set is kept under Earlier passwords.</value>
+    <comment>Hint in the form. {0} is a number.</comment>
+  </data>
+  <data name="Vault_CodesSaved_One" xml:space="preserve">
+    <value>1 backup code is saved.</value>
+    <comment>Hint in the form</comment>
+  </data>
+  <data name="Vault_CodesSaved" xml:space="preserve">
+    <value>{0} backup codes are saved.</value>
+    <comment>Hint in the form. {0} is a number.</comment>
+  </data>
   <data name="Vault_BadgeExpired" xml:space="preserve">
     <value>Expired</value>
     <comment>Expiry badge</comment>
@@ -4365,6 +4461,50 @@ This key opens your vault if you forget your master password. Keep it somewhere 
   <data name="VaultFavouritesOnly.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Favourites only</value>
     <comment>Tooltip of the favourites filter.</comment>
+  </data>
+  <data name="VaultBackupCodesTitle.Text" xml:space="preserve">
+    <value>Backup codes</value>
+    <comment>Heading in the item view.</comment>
+  </data>
+  <data name="VaultCopyNextCodeText.Text" xml:space="preserve">
+    <value>Copy next code</value>
+    <comment>Button: copies the first backup code not ticked as used.</comment>
+  </data>
+  <data name="VaultCopyCodeButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Copy code</value>
+    <comment>Accessible name of a backup code's Copy button.</comment>
+  </data>
+  <data name="VaultCopyCodeButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Copy</value>
+    <comment>Tooltip of a backup code's Copy button.</comment>
+  </data>
+  <data name="VaultBackupCodesHint.Text" xml:space="preserve">
+    <value>Hold Show to see the codes. Tick a code once you have used it; Copy next code skips used ones.</value>
+    <comment>Hint below the backup codes.</comment>
+  </data>
+  <data name="VaultCodesDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Save codes</value>
+    <comment>Button</comment>
+  </data>
+  <data name="VaultCodesDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Button</comment>
+  </data>
+  <data name="VaultCodesBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Backup codes</value>
+    <comment>Accessible name of the box the codes are pasted into.</comment>
+  </data>
+  <data name="VaultCodesOpenFileText.Text" xml:space="preserve">
+    <value>Open a text file…</value>
+    <comment>Button</comment>
+  </data>
+  <data name="VaultCodesDeleteFile.Content" xml:space="preserve">
+    <value>Delete the text file after saving the codes</value>
+    <comment>Check box</comment>
+  </data>
+  <data name="VaultCodesFileHint.Text" xml:space="preserve">
+    <value>The codes are encrypted like your passwords. The file is not, so deleting it is safer.</value>
+    <comment>Hint</comment>
   </data>
   <data name="VaultNewFolderButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>New folder</value>

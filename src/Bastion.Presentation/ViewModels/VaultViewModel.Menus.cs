@@ -289,7 +289,7 @@ public sealed partial class VaultViewModel
                 copy.Tags.AddRange(source.Tags);
 
                 foreach (VaultField field in source.Fields)
-                    copy.Fields.Add(new VaultField(field.Name, field.Kind, field.Value.Copy()));
+                    copy.Fields.Add(new VaultField(field.Name, field.Kind, field.Value.Copy()) { UsedAt = field.UsedAt });
 
                 foreach (VaultAttachment attachment in source.Attachments)
                 {
