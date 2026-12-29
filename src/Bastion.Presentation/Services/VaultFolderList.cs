@@ -21,6 +21,14 @@ public static class VaultFolderList
     }
 
     /// <summary>
+    /// A folder's path as a menu shows it: "Work › Clients".
+    /// </summary>
+    public static string MenuLabel(string path)
+    {
+        return path.Replace(VaultFolders.Separator.ToString(), " \u203A ", StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// The rows to show, folders and items mixed. <paramref name="rowOf"/> gives the row for
     /// a folder, so a folder keeps its row between refreshes, and <paramref name="isOpen"/>
     /// says whether a folder is open.

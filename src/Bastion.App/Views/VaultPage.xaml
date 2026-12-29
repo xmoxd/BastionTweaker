@@ -394,7 +394,7 @@
             </Button>
           </Grid>
           <TextBlock Grid.Row="2" Text="{x:Bind ViewModel.CountText, Mode=OneWay}" Style="{StaticResource VaultLabelStyle}" AutomationProperties.AutomationId="VaultCount" />
-          <ListView Grid.Row="3" Margin="-4,0,-4,0" AutomationProperties.AutomationId="VaultItems" SelectionMode="Single" ItemsSource="{x:Bind ViewModel.Rows}" ItemTemplateSelector="{StaticResource VaultRowTemplateSelector}" SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=OneWay}" SelectionChanged="OnItemSelectionChanged" />
+          <ListView Grid.Row="3" Margin="-4,0,-4,0" AutomationProperties.AutomationId="VaultItems" SelectionMode="Single" ItemsSource="{x:Bind ViewModel.Rows}" ItemTemplateSelector="{StaticResource VaultRowTemplateSelector}" SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=OneWay}" SelectionChanged="OnItemSelectionChanged" ContextRequested="OnListContextRequested" KeyDown="OnListKeyDown" />
           <TextBlock x:Uid="VaultNoMatches" Grid.Row="3" Margin="0,8,0,0" Style="{StaticResource VaultHintStyle}" Visibility="{x:Bind ViewModel.HasNoMatches, Mode=OneWay}" />
         </Grid>
 

@@ -2930,6 +2930,142 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <value>Delete folder</value>
     <comment>Button</comment>
   </data>
+  <data name="Vault_MenuNewItemHere" xml:space="preserve">
+    <value>New item here</value>
+    <comment>Menu: a submenu of item types to add inside a folder.</comment>
+  </data>
+  <data name="Vault_MenuNewFolderInside" xml:space="preserve">
+    <value>New folder inside</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuRename" xml:space="preserve">
+    <value>Rename</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuMoveTo" xml:space="preserve">
+    <value>Move to…</value>
+    <comment>Menu: a submenu of places a folder can move to.</comment>
+  </data>
+  <data name="Vault_MenuExpandInside" xml:space="preserve">
+    <value>Expand everything inside</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuCollapseInside" xml:space="preserve">
+    <value>Collapse everything inside</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuDeleteFolder" xml:space="preserve">
+    <value>Delete folder…</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuCopyUsername" xml:space="preserve">
+    <value>Copy username</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuCopyPassword" xml:space="preserve">
+    <value>Copy password</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuCopyToken" xml:space="preserve">
+    <value>Copy token</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuOpenWebsite" xml:space="preserve">
+    <value>Open website</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuEdit" xml:space="preserve">
+    <value>Edit</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuDuplicate" xml:space="preserve">
+    <value>Duplicate</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuMoveToFolder" xml:space="preserve">
+    <value>Move to folder</value>
+    <comment>Menu: a submenu of folders an item can move to.</comment>
+  </data>
+  <data name="Vault_MenuAddFavourite" xml:space="preserve">
+    <value>Add to favourites</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuRemoveFavourite" xml:space="preserve">
+    <value>Remove from favourites</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuDelete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuCurrent" xml:space="preserve">
+    <value>Current</value>
+    <comment>Menu: shown beside the folder something is already in.</comment>
+  </data>
+  <data name="Vault_MenuNewFolderEllipsis" xml:space="preserve">
+    <value>New folder…</value>
+    <comment>Menu: makes a folder and moves the item into it.</comment>
+  </data>
+  <data name="Vault_MenuNewFolder" xml:space="preserve">
+    <value>New folder</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuNewItem" xml:space="preserve">
+    <value>New item</value>
+    <comment>Menu: a submenu of item types.</comment>
+  </data>
+  <data name="Vault_MenuExpandAll" xml:space="preserve">
+    <value>Expand all folders</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuCollapseAll" xml:space="preserve">
+    <value>Collapse all folders</value>
+    <comment>Menu</comment>
+  </data>
+  <data name="Vault_MenuSortBy" xml:space="preserve">
+    <value>Sort by</value>
+    <comment>Menu: a submenu of orders for the list.</comment>
+  </data>
+  <data name="Vault_SortName" xml:space="preserve">
+    <value>Name</value>
+    <comment>Menu: sort order.</comment>
+  </data>
+  <data name="Vault_SortLastChanged" xml:space="preserve">
+    <value>Last changed</value>
+    <comment>Menu: sort order, newest first.</comment>
+  </data>
+  <data name="Vault_SortType" xml:space="preserve">
+    <value>Type</value>
+    <comment>Menu: sort order.</comment>
+  </data>
+  <data name="Vault_KeyNewFolder" xml:space="preserve">
+    <value>Ctrl+Shift+N</value>
+    <comment>Keyboard shortcut shown in a menu.</comment>
+  </data>
+  <data name="Vault_KeyRename" xml:space="preserve">
+    <value>F2</value>
+    <comment>Keyboard shortcut shown in a menu.</comment>
+  </data>
+  <data name="Vault_KeyDelete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Keyboard shortcut shown in a menu: the Delete key.</comment>
+  </data>
+  <data name="Vault_KeyCopySecret" xml:space="preserve">
+    <value>Ctrl+Shift+C</value>
+    <comment>Keyboard shortcut shown in a menu.</comment>
+  </data>
+  <data name="Vault_KeyEdit" xml:space="preserve">
+    <value>Ctrl+E</value>
+    <comment>Keyboard shortcut shown in a menu.</comment>
+  </data>
+  <data name="Vault_DuplicateTitle" xml:space="preserve">
+    <value>{0} (copy)</value>
+    <comment>The title of a duplicated item. {0} is the original title.</comment>
+  </data>
+  <data name="Vault_CouldNotMoveTitle" xml:space="preserve">
+    <value>Could not move it</value>
+    <comment>Notice title</comment>
+  </data>
   <data name="Vault_BadgeExpired" xml:space="preserve">
     <value>Expired</value>
     <comment>Expiry badge</comment>

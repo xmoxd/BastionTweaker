@@ -46,6 +46,7 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
     private readonly IVaultPlatform platform;
     private readonly IFolderPicker files;
     private readonly IDialogService dialogs;
+    private readonly IShellLauncher launcher;
     private readonly IPersonalJournal journal;
     private readonly ReminderPublisher reminders;
     private readonly TimeProvider timeProvider;
@@ -231,7 +232,7 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
 
     #region Properties
     /// <summary>
-    /// The items that pass the filters, by title, with no folders between them.
+    /// The items that pass the filters, in the chosen order, with no folders between them.
     /// </summary>
     public ObservableCollection<VaultItemRowViewModel> Items { get; } = [];
 
@@ -477,7 +478,7 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
     }
     #endregion
 
-    public VaultViewModel(VaultStore store, VaultLock vaultLock, ClipboardClearer clipboard, IVaultPlatform platform, IFolderPicker files, IDialogService dialogs, IPersonalJournal journal, IScanFileSource scanSource, ReminderPublisher reminders, ILocalizedStrings strings, TimeProvider timeProvider)
+    public VaultViewModel(VaultStore store, VaultLock vaultLock, ClipboardClearer clipboard, IVaultPlatform platform, IFolderPicker files, IDialogService dialogs, IShellLauncher launcher, IPersonalJournal journal, IScanFileSource scanSource, ReminderPublisher reminders, ILocalizedStrings strings, TimeProvider timeProvider)
     {
         this.store = store;
         this.vaultLock = vaultLock;
@@ -485,6 +486,7 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
         this.platform = platform;
         this.files = files;
         this.dialogs = dialogs;
+        this.launcher = launcher;
         this.journal = journal;
         this.reminders = reminders;
         this.timeProvider = timeProvider;
@@ -664,6 +666,7 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
     public void PrepareNewFolder(string parent)
     {
         renamingFolder = null;
+        moveIntoNewFolder.Clear();
         IsRenamingFolder = false;
         FolderDialogTitle = formatter.GetString(StringKeys.VaultNewFolderTitle);
         FolderDialogButton = formatter.GetString(StringKeys.VaultFolderCreate);
@@ -679,6 +682,7 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
     public void PrepareRenameFolder(string path)
     {
         renamingFolder = path;
+        moveIntoNewFolder.Clear();
         IsRenamingFolder = true;
         FolderDialogTitle = formatter.GetString(StringKeys.VaultRenameFolderTitle);
         FolderDialogButton = formatter.GetString(StringKeys.VaultFolderRename);
@@ -726,7 +730,16 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
         {
             if (renaming == null)
             {
-                string created = await Task.Run(() => store.CreateFolder(parent, name));
+                List<Guid> moving = TakeItemsForNewFolder();
+                string created = await Task.Run(() =>
+                {
+                    string path = store.CreateFolder(parent, name);
+
+                    if (moving.Count > 0)
+                        store.MoveItems(moving, path);
+
+                    return path;
+                });
                 OpenFoldersHolding(created);
                 Record(PersonalAction.Created, name);
             }
@@ -1067,6 +1080,7 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
         FolderParentChoices.Clear();
         FolderName = string.Empty;
         renamingFolder = null;
+        moveIntoNewFolder.Clear();
         RecoveryKeyText = string.Empty;
         QuickAddText = string.Empty;
         IsResettingPassword = false;
@@ -1129,7 +1143,7 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
         Guid? selected = SelectedRow?.Id;
         Items.Clear();
 
-        foreach (VaultItemRowViewModel row in allRows.Where(row => found.Contains(row.Id) && (!ExpiringOnly || ExpiryRules.IsSoon(row.Entry.ExpiresAt, now))).OrderBy(row => row.Title, StringComparer.CurrentCultureIgnoreCase))
+        foreach (VaultItemRowViewModel row in SortedItems(allRows.Where(row => found.Contains(row.Id) && (!ExpiringOnly || ExpiryRules.IsSoon(row.Entry.ExpiresAt, now)))))
             Items.Add(row);
 
         bool filtering = IsFiltering();
@@ -1333,8 +1347,12 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
 
     private void Copy(VaultFieldViewModel field)
     {
-        string title = Detail?.Title ?? string.Empty;
-        clipboard.Copy(field.Value.Reveal(), TimeSpan.FromSeconds(settings.ClipboardSeconds));
+        CopySecret(field.Value.Reveal(), Detail?.Title ?? string.Empty);
+    }
+
+    private void CopySecret(string value, string title)
+    {
+        clipboard.Copy(value, TimeSpan.FromSeconds(settings.ClipboardSeconds));
         Record(PersonalAction.Copied, title);
         CopiedText = formatter.Format(StringKeys.VaultCopied, settings.ClipboardSeconds);
         IsCopiedOpen = true;

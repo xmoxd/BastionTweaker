@@ -53,7 +53,7 @@ public sealed class VaultPageTests : IDisposable
         FixedAppDataFolder appData = new FixedAppDataFolder(folder.CreateFolder("ProgramData"));
         AutoScanManager autoScan = new AutoScanManager(new SettingsStore(appData, TestResets.SetAside()), new FakeAutoScanScheduler(), new FakeUnlockMachine(), new PendingDeleteStore(appData, TestResets.SetAside()));
         ReminderPublisher reminders = new ReminderPublisher(new ProtectedSubscriptionStore(rights, TestResets.SetAside(), folder.PathOf(@"Local\Bastion\Subscriptions")), storage, autoScan, new ResourceFileStrings(), time);
-        page = new VaultViewModel(store, new VaultLock(store, new FakeHelloSigner()), new ClipboardClearer(clipboardAccess, time), platform, picker, new ScriptedDialogService(), journal, new FakeScanSource(), reminders, new ResourceFileStrings(), time);
+        page = new VaultViewModel(store, new VaultLock(store, new FakeHelloSigner()), new ClipboardClearer(clipboardAccess, time), platform, picker, new ScriptedDialogService(), new RecordingShellLauncher(), journal, new FakeScanSource(), reminders, new ResourceFileStrings(), time);
     }
 
     #region Public Methods

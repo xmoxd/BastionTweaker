@@ -51,7 +51,7 @@ public sealed class PersonalSummaryTests : IDisposable
         ReminderPublisher reminders = new ReminderPublisher(subscriptionStore, vaultStorage, autoScan, new ResourceFileStrings(), time);
         vaultStore = new VaultStore(vaultStorage, time, () => KdfParameters.Minimum);
         subscriptions = new SubscriptionsViewModel(subscriptionStore, reminders, journal, new RecordingShellLauncher(), new ScriptedFolderPicker(), new ScriptedDialogService(), vaultStore, new ResourceFileStrings(), time);
-        vault = new VaultViewModel(vaultStore, new VaultLock(vaultStore, new FakeHelloSigner()), new ClipboardClearer(new FakeClipboard(), time), new FakeVaultPlatform(), new ScriptedFolderPicker(), new ScriptedDialogService(), journal, new FakeScanSource(), reminders, new ResourceFileStrings(), time);
+        vault = new VaultViewModel(vaultStore, new VaultLock(vaultStore, new FakeHelloSigner()), new ClipboardClearer(new FakeClipboard(), time), new FakeVaultPlatform(), new ScriptedFolderPicker(), new ScriptedDialogService(), new RecordingShellLauncher(), journal, new FakeScanSource(), reminders, new ResourceFileStrings(), time);
         summary = new PersonalSummaryViewModel(subscriptions, vault, navigation, new ResourceFileStrings(), time);
     }
 

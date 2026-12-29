@@ -1,13 +1,19 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Bastion.Presentation.Enums;
+using Bastion.Presentation.Models;
 using Bastion.Presentation.ViewModels;
 using Bastion.Vault.Enums;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
+using Windows.Foundation;
 using Windows.System;
+using Windows.UI.Core;
 
 namespace Bastion.App.Views;
 
@@ -37,6 +43,7 @@ public sealed partial class VaultPage : Page
         ViewModel = App.GetService<VaultViewModel>();
         InitializeComponent();
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+        ViewModel.FolderDialogRequested += OnFolderDialogRequested;
     }
 
     #region Private Methods
@@ -63,6 +70,19 @@ public sealed partial class VaultPage : Page
         {
             openDialog = null;
         }
+    }
+
+    /// <summary>
+    /// Turns a menu from the view model into a MenuFlyout. Figma: Context menu item.
+    /// </summary>
+    private MenuFlyout BuildMenu(IReadOnlyList<VaultMenuEntry> entries)
+    {
+        MenuFlyout menu = new MenuFlyout { MenuFlyoutPresenterStyle = (Style)Resources["VaultMenuPresenterStyle"], ShouldConstrainToRootBounds = true };
+
+        foreach (MenuFlyoutItemBase item in BuildItems(entries))
+            menu.Items.Add(item);
+
+        return menu;
     }
 
     private bool IsExportChoice()
@@ -163,6 +183,69 @@ public sealed partial class VaultPage : Page
     {
         ViewModel.PrepareNewFolder(string.Empty);
         await ShowDialogAsync(FolderDialog);
+    }
+
+    private async void OnFolderDialogRequested(object? sender, EventArgs e)
+    {
+        await ShowDialogAsync(FolderDialog);
+    }
+
+    /// <summary>
+    /// Right-clicking, or Shift+F10, shows the folder menu, the item menu, or the list menu
+    /// for the empty space. Figma: Folder, Item and List right-click menu.
+    /// </summary>
+    private void OnListContextRequested(UIElement sender, ContextRequestedEventArgs e)
+    {
+        ListView list = (ListView)sender;
+        object? row = RowAt(list, e.OriginalSource as DependencyObject);
+        IReadOnlyList<VaultMenuEntry> entries = row switch
+        {
+            VaultFolderRowViewModel folder => ViewModel.FolderMenu(folder),
+            VaultItemRowViewModel item => ViewModel.ItemMenu(item),
+            _ => ViewModel.ListMenu()
+        };
+        MenuFlyout menu = BuildMenu(entries);
+        e.Handled = true;
+
+        if (e.TryGetPosition(list, out Point point))
+        {
+            menu.ShowAt(list, new FlyoutShowOptions { Position = point });
+        }
+        else
+        {
+            menu.ShowAt(e.OriginalSource as FrameworkElement ?? list);
+        }
+    }
+
+    /// <summary>
+    /// The shortcuts the menus show run their command for the row that has the focus.
+    /// </summary>
+    private async void OnListKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        bool control = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control).HasFlag(CoreVirtualKeyStates.Down);
+        bool shift = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift).HasFlag(CoreVirtualKeyStates.Down);
+        VaultMenuShortcut shortcut = (e.Key, control, shift) switch
+        {
+            (VirtualKey.N, true, true) => VaultMenuShortcut.NewFolder,
+            (VirtualKey.F2, false, false) => VaultMenuShortcut.Rename,
+            (VirtualKey.Delete, false, false) => VaultMenuShortcut.Delete,
+            (VirtualKey.C, true, true) => VaultMenuShortcut.CopySecret,
+            (VirtualKey.E, true, false) => VaultMenuShortcut.Edit,
+            _ => VaultMenuShortcut.None
+        };
+
+        if (shortcut == VaultMenuShortcut.None)
+            return;
+
+        ListView list = (ListView)sender;
+        object? row = RowAt(list, FocusManager.GetFocusedElement(XamlRoot) as DependencyObject) ?? list.SelectedItem;
+        VaultMenuEntry? command = ViewModel.ShortcutCommand(row, shortcut);
+
+        if (command == null)
+            return;
+
+        e.Handled = true;
+        await RunAsync(command);
     }
 
     private async void OnFolderPrimary(ContentDialog sender, ContentDialogButtonClickEventArgs args)
@@ -296,6 +379,71 @@ public sealed partial class VaultPage : Page
         ContentDialogButtonClickDeferral deferral = args.GetDeferral();
         args.Cancel = !await ViewModel.Settings.ImportAsync();
         deferral.Complete();
+    }
+    #endregion
+
+    #region Static Methods
+    private static List<MenuFlyoutItemBase> BuildItems(IReadOnlyList<VaultMenuEntry> entries)
+    {
+        List<MenuFlyoutItemBase> items = [];
+        bool isChoice = entries.Any(entry => entry.IsChecked);
+
+        foreach (VaultMenuEntry entry in entries)
+        {
+            if (entry.IsSeparator)
+            {
+                items.Add(new MenuFlyoutSeparator());
+                continue;
+            }
+
+            if (entry.IsSubmenu)
+            {
+                MenuFlyoutSubItem sub = new MenuFlyoutSubItem { Text = entry.Text, IsEnabled = entry.IsEnabled, Icon = Glyph(entry) };
+
+                foreach (MenuFlyoutItemBase child in BuildItems(entry.Children))
+                    sub.Items.Add(child);
+
+                items.Add(sub);
+                continue;
+            }
+
+            MenuFlyoutItem item = isChoice ? new RadioMenuFlyoutItem { IsChecked = entry.IsChecked, GroupName = "VaultSort" } : new MenuFlyoutItem();
+            item.Text = entry.Text;
+            item.IsEnabled = entry.IsEnabled;
+            item.Icon = Glyph(entry);
+            item.KeyboardAcceleratorTextOverride = entry.KeyText;
+            item.Click += async (sender, e) => await RunAsync(entry);
+            items.Add(item);
+        }
+
+        return items;
+    }
+
+    /// <summary>
+    /// The folder or item a list element shows, or null for the empty space below them.
+    /// </summary>
+    private static object? RowAt(ListView list, DependencyObject? element)
+    {
+        while (element != null && element != list)
+        {
+            if (element is ListViewItem container)
+                return list.ItemFromContainer(container);
+
+            element = VisualTreeHelper.GetParent(element);
+        }
+
+        return null;
+    }
+
+    private static FontIcon? Glyph(VaultMenuEntry entry)
+    {
+        return entry.Glyph.Trim().Length == 0 ? null : new FontIcon { Glyph = entry.Glyph };
+    }
+
+    private static async Task RunAsync(VaultMenuEntry entry)
+    {
+        if (entry.Run != null)
+            await entry.Run();
     }
     #endregion
 }
