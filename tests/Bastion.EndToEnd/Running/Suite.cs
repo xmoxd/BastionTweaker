@@ -28,6 +28,7 @@ public static class Suite
         steps.AddRange(RunSteps.Create());
         steps.AddRange(SampleDataSteps.Create());
         steps.AddRange(HomeSteps.Create());
+        steps.AddRange(BackgroundSteps.Create());
         steps.AddRange(CleanSteps.Create());
         steps.AddRange(LargeFileSteps.Create());
         steps.AddRange(StressSteps.Create());

@@ -34,6 +34,11 @@ task. It covers every page:
 
 - **Sample data:** every page opens with `--sample-data`, and its buttons leave the
   machine unchanged.
+- **Background:** closing the window hides Bastion to the notification area and it keeps
+  running; starting it again brings the same window back and the second copy ends;
+  Notification history says Bastion is still running; the close request ends it. In
+  sample data mode the two sample cards show, open their details and close, and Check
+  for updates finds the fictional newer version without asking GitHub.
 - **Home** and **Clean:** seeded build output, old and new temporary files, a file held
   open, a junction and a protected file end up in the right groups, and Clean now deletes
   only the safe ones, with and without git.
