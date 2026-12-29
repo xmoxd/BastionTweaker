@@ -25,6 +25,18 @@ public sealed class VaultBackupCodesTests : IDisposable
         Assert.Equal(["4f9k-2m7q", "h3xp-81vd", "q7rt-55ke", "h2zb-9wqa", "c8nd-4tfy", "x6ua-3hjp"], VaultBackupCodes.Parse(pasted));
     }
 
+    /// <summary>
+    /// The WinUI text box ends each line with a lone carriage return, both for pasted codes
+    /// and for a file's text shown in it.
+    /// </summary>
+    [Fact]
+    public void CodesSplitByCarriageReturnsAloneAreRead()
+    {
+        string pasted = "4f9k-2m7q\rh3xp-81vd\rq7rt-55ke\r";
+
+        Assert.Equal(["4f9k-2m7q", "h3xp-81vd", "q7rt-55ke"], VaultBackupCodes.Parse(pasted));
+    }
+
     [Fact]
     public void ASavedFileKeepsCodesWithASpaceAndSkipsItsWords()
     {

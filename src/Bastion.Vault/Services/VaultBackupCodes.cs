@@ -33,7 +33,7 @@ public static partial class VaultBackupCodes
         List<string> codes = [];
         HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (string line in text.Split('\n'))
+        foreach (string line in text.Split(['\r', '\n']))
         {
             foreach (string group in GroupSeparator().Split(line.Trim()))
             {
