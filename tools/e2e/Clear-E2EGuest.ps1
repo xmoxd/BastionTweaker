@@ -75,5 +75,5 @@ else {
 }
 
 Remove-Item $markerFolder -Recurse -Force -ErrorAction SilentlyContinue
-Remove-Item 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\Bastion.exe' -Force -ErrorAction SilentlyContinue
+Remove-Item 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\BastionTweaker.exe' -Force -ErrorAction SilentlyContinue
 Write-Output 'Automatic sign-in, the runner task and the marker are removed.'

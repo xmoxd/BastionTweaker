@@ -18,7 +18,7 @@ public static class InstallIdentity
 
     /// <summary>
     /// The link the notification's Open button uses. Windows starts
-    /// "Bastion.exe --link &lt;link&gt;", and only a page name from a fixed list is read from it.
+    /// "BastionTweaker.exe --link &lt;link&gt;", and only a page name from a fixed list is read from it.
     /// </summary>
     public const string Protocol = "bastion-tweaker";
 

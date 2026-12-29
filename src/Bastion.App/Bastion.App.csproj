@@ -6,7 +6,7 @@
     <TargetPlatformMinVersion>$(BastionMinimumWindowsVersion)</TargetPlatformMinVersion>
     <SupportedOSPlatformVersion>$(BastionMinimumWindowsVersion)</SupportedOSPlatformVersion>
     <RootNamespace>Bastion.App</RootNamespace>
-    <AssemblyName>Bastion</AssemblyName>
+    <AssemblyName>BastionTweaker</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\Bastion.ico</ApplicationIcon>
     <DefaultLanguage>en-US</DefaultLanguage>
@@ -34,7 +34,7 @@
   </ItemGroup>
 
   <!--
-    The unpackaged MRT Core build generates Bastion.pri (compiled XAML and .resw strings) but
+    The unpackaged MRT Core build generates BastionTweaker.pri (compiled XAML and .resw strings) but
     does not publish it, and the app fails to start without it. The MSIX tooling has the same
     step for packaged apps (AddProjectPriToResolvedFileToPublish); this mirrors it.
   -->
@@ -49,9 +49,9 @@
   </Target>
 
   <!--
-    The SHA-256 list of every published file but Bastion.dll itself, which installing
+    The SHA-256 list of every published file but BastionTweaker.dll itself, which installing
     checks each copied file against. tools/publish.ps1 writes it after a first publish and
-    passes it here for the second, which only rebuilds Bastion.dll. Developer builds have
+    passes it here for the second, which only rebuilds BastionTweaker.dll. Developer builds have
     none, and then Bastion offers no install.
   -->
   <ItemGroup Condition="'$(BastionIntegrityManifest)' != ''">

@@ -240,7 +240,7 @@ public static class SetupSteps
     private static void ExpectInstalled(StepContext context, string version, bool desktopIcon)
     {
         string folder = BastionInstall.Folder();
-        context.Check(File.Exists(BastionInstall.AppExe()) && File.Exists(BastionInstall.AgentExe()) && File.Exists(BastionInstall.BackgroundExe()) && File.Exists(BastionInstall.Uninstaller()), $"Bastion.exe, Bastion.Agent.exe, Bastion.Background.exe or the uninstaller is missing from {folder}.");
+        context.Check(File.Exists(BastionInstall.AppExe()) && File.Exists(BastionInstall.AgentExe()) && File.Exists(BastionInstall.BackgroundExe()) && File.Exists(BastionInstall.Uninstaller()), $"BastionTweaker.exe, Bastion.Agent.exe, Bastion.Background.exe or the uninstaller is missing from {folder}.");
         context.Check(!Directory.EnumerateFiles(folder, "*.pdb", SearchOption.AllDirectories).Any(), "Debugging symbols were installed.");
 
         context.Check(AccessList.IsOwnedByAdministrators(folder), $"{folder} is not owned by the Administrators group: {AccessList.Describe(folder)}");
@@ -262,9 +262,9 @@ public static class SetupSteps
         context.Equal(version, BastionInstall.InstalledVersion(), "the version in Installed apps");
         context.Equal(Publisher, RegistryProbe.Read(RegistryHive.LocalMachine, BastionInstall.UninstallKey, "Publisher") as string, "the publisher in Installed apps");
         string icon = RegistryProbe.Read(RegistryHive.LocalMachine, BastionInstall.UninstallKey, "DisplayIcon") as string ?? string.Empty;
-        context.Check(icon.Contains(BastionInstall.AppExe(), StringComparison.OrdinalIgnoreCase), $"Installed apps takes its icon from {icon}, not Bastion.exe.");
+        context.Check(icon.Contains(BastionInstall.AppExe(), StringComparison.OrdinalIgnoreCase), $"Installed apps takes its icon from {icon}, not BastionTweaker.exe.");
         using (Icon? shown = Icon.ExtractAssociatedIcon(BastionInstall.AppExe()))
-            context.Check(shown != null, "Bastion.exe has no icon for Installed apps to show.");
+            context.Check(shown != null, "BastionTweaker.exe has no icon for Installed apps to show.");
         context.Check(!RegistryProbe.KeyExists(RegistryHive.LocalMachine, BastionInstall.OlderUninstallKey), "The entry the 0.5 in-app installer wrote is still in Installed apps.");
         context.Pass($"Installed apps shows {ProductName} {version} by {Publisher} with Bastion's icon, once");
 
@@ -833,7 +833,7 @@ public static class SetupSteps
         ShellResult silent = RunSilently(context, files.OlderSetup, "older-silent");
         context.Equal(RefusedExitCode, silent.ExitCode, "the older setup's exit code when silent");
         context.Equal(before, BastionInstall.InstalledVersion(), "the installed version");
-        context.Equal(hash, SetupFiles.Sha256(BastionInstall.AppExe()), "Bastion.exe's SHA-256");
+        context.Equal(hash, SetupFiles.Sha256(BastionInstall.AppExe()), "BastionTweaker.exe's SHA-256");
         context.Pass($"the {files.Older} setup refused over {before} and changed nothing");
         return Task.CompletedTask;
     }

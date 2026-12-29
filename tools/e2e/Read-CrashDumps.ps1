@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Initialize-E2EGuest.ps1 asks Windows Error Reporting to keep a full dump whenever
-    Bastion.exe crashes. For each dump this runs the console debugger (cdb.exe, copied in
+    BastionTweaker.exe crashes. For each dump this runs the console debugger (cdb.exe, copied in
     from the host's Windows Kits by Invoke-E2E.ps1) with !analyze -v, which also shows an
     exception WinUI stored before ending the app (0xc000027b), and writes everything to
     results\dumps.txt, which comes back with the results. Symbols come from Microsoft's
@@ -27,7 +27,7 @@ $commands = '.symopt+ 0x40; !analyze -v; .echo ---- stored exception context; .e
 
 $dumps = @(Get-ChildItem -LiteralPath $dumpFolder -Filter '*.dmp' -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTimeUtc)
 $lines = [System.Collections.Generic.List[string]]::new()
-$lines.Add("$($dumps.Count) crash dumps of Bastion.exe")
+$lines.Add("$($dumps.Count) crash dumps of BastionTweaker.exe")
 foreach ($dump in $dumps) {
     $lines.Add('')
     $lines.Add(('==== {0}  {1:u}  {2:n0} MB' -f $dump.Name, $dump.LastWriteTimeUtc, ($dump.Length / 1MB)))

@@ -17,7 +17,7 @@ and how to use it, see the [README](../README.md); for what it changes on a mach
 
 | Project | Target | Purpose |
 |---|---|---|
-| `src/Bastion.App` | WinUI 3, Windows App SDK 2.x | Desktop app (`Bastion.exe`). Views, controls, dependency injection and sample data mode (`SampleData`). |
+| `src/Bastion.App` | WinUI 3, Windows App SDK 2.x | Desktop app (`BastionTweaker.exe`). Views, controls, dependency injection and sample data mode (`SampleData`). |
 | `src/Bastion.Presentation` | `net10.0` | View models (CommunityToolkit.Mvvm) and the formatting of every text the app shows. No WinUI dependency, so the tests drive the pages through it. |
 | `src/Bastion.Core` | `net10.0` | Domain model, interfaces and the managers for startup entries, services, apps, tweaks, Unlock, automatic scans and History. No Windows dependencies. |
 | `src/Bastion.Windows` | `net10.0-windows` | Windows implementations: registry, services, scheduled tasks, packages, cleaning, signatures, the trusted data folder, Restart Manager and handle listing, installing and notifications. Interop is generated with CsWin32 from `NativeMethods.txt`. |
@@ -67,9 +67,9 @@ use the publish script:
 ```
 
 It publishes the agent and the app into one folder, writes the SHA-256 of every file
-there (except `Bastion.dll` and `.pdb` files), publishes the app again with that list
+there (except `BastionTweaker.dll` and `.pdb` files), publishes the app again with that list
 embedded, and checks the result. **Install Bastion Tweaker** checks every copied file
-against the list; `Bastion.dll` is hashed by the running app itself. Anything that
+against the list; `BastionTweaker.dll` is hashed by the running app itself. Anything that
 changes the files, such as code signing, has to happen inside the script before the list
 is written. `artifacts/` is ignored by git.
 

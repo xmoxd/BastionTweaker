@@ -27,7 +27,7 @@ public static class BastionInstall
 
     public static string AppExe()
     {
-        return Path.Join(Folder(), "Bastion.exe");
+        return Path.Join(Folder(), "BastionTweaker.exe");
     }
 
     public static string AgentExe()

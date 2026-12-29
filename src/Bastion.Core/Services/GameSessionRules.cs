@@ -43,7 +43,7 @@ public static class GameSessionRules
     #endregion
 
     #region Static Fields
-    private static readonly string[] bastionPrograms = ["Bastion.exe", "Bastion.Background.exe", "Bastion.Agent.exe"];
+    private static readonly string[] bastionPrograms = ["BastionTweaker.exe", "Bastion.Background.exe", "Bastion.Agent.exe", "Bastion.exe"];
     #endregion
 
     #region Public Methods

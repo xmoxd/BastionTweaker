@@ -35,7 +35,7 @@ New-Item -ItemType Directory -Force $Output | Out-Null
 if ($AppZip) {
     Write-Step "Extracting the given package instead of building the app: $(Split-Path -Leaf $AppZip)"
     [System.IO.Compression.ZipFile]::ExtractToDirectory($AppZip, (Join-Path $Output 'app'))
-    if (-not (Test-Path (Join-Path $Output 'app\Bastion.exe'))) { throw 'The package has no Bastion.exe at its top level.' }
+    if (-not (Test-Path (Join-Path $Output 'app\BastionTweaker.exe'))) { throw 'The package has no BastionTweaker.exe at its top level.' }
 }
 else {
     Write-Step 'Publishing Bastion as a release package (x64)'

@@ -31,7 +31,7 @@
 #define AppName "Bastion Tweaker"
 #define AppPublisher "xmoxd"
 #define AppUrl "https://github.com/xmoxd/BastionTweaker"
-#define AppExe "Bastion.exe"
+#define AppExe "BastionTweaker.exe"
 #define AgentExe "Bastion.Agent.exe"
 
 #if Arch == "x64"
@@ -230,7 +230,7 @@ begin
   try
     Locator := CreateOleObject('WbemScripting.SWbemLocator');
     Service := Locator.ConnectServer('.', 'root\CIMV2');
-    Processes := Service.ExecQuery('SELECT ProcessId FROM Win32_Process WHERE Name = ''Bastion.exe'' OR Name = ''Bastion.Background.exe''');
+    Processes := Service.ExecQuery('SELECT ProcessId FROM Win32_Process WHERE Name = ''BastionTweaker.exe'' OR Name = ''Bastion.exe'' OR Name = ''Bastion.Background.exe''');
     Result := Processes.Count > 0;
   except
     Log('Could not list running programs: ' + GetExceptionMessage);

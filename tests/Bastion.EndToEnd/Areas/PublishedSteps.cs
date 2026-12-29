@@ -40,7 +40,7 @@ public static class PublishedSteps
     {
         return
         [
-            new E2EStep("published-version", Area, "The Bastion.exe under test is a release build with a version", CheckVersion),
+            new E2EStep("published-version", Area, "The BastionTweaker.exe under test is a release build with a version", CheckVersion),
             new E2EStep("published-pages", Area, "The downloaded app starts and opens every page", OpenEveryPage),
             new E2EStep("published-scan", Area, "A scan on Clean finishes and shows its results", ScanOnce) { Limit = TimeSpan.FromMinutes(10) },
         ];
@@ -50,8 +50,8 @@ public static class PublishedSteps
     {
         FileVersionInfo version = FileVersionInfo.GetVersionInfo(context.Paths.AppExe);
         string product = version.ProductVersion ?? string.Empty;
-        context.Check(product.Length > 0 && char.IsDigit(product[0]), $"Bastion.exe has no product version ({product}).");
-        context.Pass($"Bastion.exe {product}");
+        context.Check(product.Length > 0 && char.IsDigit(product[0]), $"BastionTweaker.exe has no product version ({product}).");
+        context.Pass($"BastionTweaker.exe {product}");
         return Task.CompletedTask;
     }
 

@@ -231,7 +231,7 @@ public static class SettingsSteps
         BastionApp installed = OpenSettings(context, BastionInstall.AppExe());
         installed.FindText(context.Text("Settings_InstalledTitle"), PageWait);
         context.Check(installed.HasText(context.Text("Settings_InstalledDetail", BastionInstall.Folder())), "The Settings card does not say where Bastion is installed.");
-        context.Check(File.Exists(BastionInstall.AppExe()) && File.Exists(BastionInstall.AgentExe()) && File.Exists(BastionInstall.BackgroundExe()), $"Bastion.exe, Bastion.Agent.exe or Bastion.Background.exe is missing from {BastionInstall.Folder()}.");
+        context.Check(File.Exists(BastionInstall.AppExe()) && File.Exists(BastionInstall.AgentExe()) && File.Exists(BastionInstall.BackgroundExe()), $"BastionTweaker.exe, Bastion.Agent.exe or Bastion.Background.exe is missing from {BastionInstall.Folder()}.");
         string? uninstall = RegistryProbe.Read(RegistryHive.LocalMachine, BastionInstall.UninstallKey, "UninstallString") as string;
         context.Check(uninstall != null && uninstall.Contains(BastionInstall.Uninstaller(), StringComparison.OrdinalIgnoreCase), $"The Installed apps entry has the wrong uninstaller: {uninstall ?? "(none)"}");
         context.Check(File.Exists(BastionInstall.Shortcut()), $"There is no Start menu shortcut at {BastionInstall.Shortcut()}.");

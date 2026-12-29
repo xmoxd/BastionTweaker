@@ -63,7 +63,7 @@ function Get-InnoCompiler([string]$Folder) {
 }
 
 $source = (Resolve-Path $SourceDir).Path
-if (-not (Test-Path -LiteralPath (Join-Path $source 'Bastion.exe'))) { throw "$source has no Bastion.exe. Run tools/publish.ps1 first." }
+if (-not (Test-Path -LiteralPath (Join-Path $source 'BastionTweaker.exe'))) { throw "$source has no BastionTweaker.exe. Run tools/publish.ps1 first." }
 New-Item -ItemType Directory -Force $OutputDir | Out-Null
 $output = (Resolve-Path $OutputDir).Path
 

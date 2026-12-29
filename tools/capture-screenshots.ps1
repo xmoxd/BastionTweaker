@@ -13,7 +13,7 @@
     links to the latest release's copies. Pictures are never committed.
 
 .EXAMPLE
-    ./tools/capture-screenshots.ps1 -App artifacts/BastionTweaker-win-x64/Bastion.exe -Output artifacts/screenshots
+    ./tools/capture-screenshots.ps1 -App artifacts/BastionTweaker-win-x64/BastionTweaker.exe -Output artifacts/screenshots
 #>
 [CmdletBinding()]
 param(

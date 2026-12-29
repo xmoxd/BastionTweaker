@@ -55,7 +55,7 @@ jobs:
       # Code signing goes here, after publishing and before building the setup program, once
       # a certificate is available. Signing changes the files, so it has to
       # happen inside tools/publish.ps1, before the file list is written. Store the
-      # certificate as a repository secret and sign Bastion.exe, Bastion.Agent.exe and
+      # certificate as a repository secret and sign BastionTweaker.exe, Bastion.Agent.exe and
       # Bastion.Background.exe, for example (the setup program itself is signed by Inno
       # Setup: see SignTool in installer/BastionTweaker.iss):
       #
@@ -68,7 +68,7 @@ jobs:
       #     $pfx = Join-Path $env:RUNNER_TEMP 'signing.pfx'
       #     [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_CERTIFICATE))
       #     $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
-      #     Get-ChildItem publish -Recurse -Include Bastion.exe, Bastion.Agent.exe, Bastion.Background.exe | ForEach-Object {
+      #     Get-ChildItem publish -Recurse -Include BastionTweaker.exe, Bastion.Agent.exe, Bastion.Background.exe | ForEach-Object {
       #       & $signtool.FullName sign /f $pfx /p $env:SIGNING_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $_.FullName
       #       if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       #     }

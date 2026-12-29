@@ -31,7 +31,7 @@ public sealed class UnlockPolicy
 
     private static readonly HashSet<string> bastionNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "Bastion.exe", "Bastion.Agent.exe"
+        "BastionTweaker.exe", "Bastion.Agent.exe", "Bastion.exe"
     };
     #endregion
 

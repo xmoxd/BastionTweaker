@@ -146,7 +146,7 @@ jobs:
 
       - name: Capture
         shell: pwsh
-        run: ./tools/capture-screenshots.ps1 -App publish/BastionTweaker-win-x64/Bastion.exe -Output screenshots
+        run: ./tools/capture-screenshots.ps1 -App publish/BastionTweaker-win-x64/BastionTweaker.exe -Output screenshots
 
       - name: Upload pictures
         uses: actions/upload-artifact@v7

@@ -135,7 +135,7 @@ if (Test-Path $passwordless) { Set-ItemProperty $passwordless -Name DevicePasswo
 # If Bastion crashes, Windows keeps a full dump of it, so the crash can be explained; the
 # host reads the dumps after the run (Read-CrashDumps.ps1) and brings back what they say.
 # Clear-E2EGuest.ps1 and the checkpoint restore take the setting away again.
-$dumps = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\Bastion.exe'
+$dumps = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\BastionTweaker.exe'
 New-Item -Force $dumps | Out-Null
 Set-ItemProperty $dumps -Name DumpFolder -Value (Join-Path $Root 'dumps') -Type ExpandString
 Set-ItemProperty $dumps -Name DumpType -Value 2 -Type DWord

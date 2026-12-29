@@ -226,7 +226,7 @@ Each run's results are in `.e2e\runs\<date-time>` (inside the machine,
 | `shots\` | A picture of the screen after each step |
 | `runner.log` | Every click, typed text and check |
 | `state-before.json`, `state-after.json` | The startup entries, services, scheduled tasks, tweak values and installed apps before and after |
-| `dumps\` | Only after a crash: Windows' full dump of Bastion.exe, to open in a debugger |
+| `dumps\` | Only after a crash: Windows' full dump of BastionTweaker.exe, to open in a debugger |
 
 After each run the script deletes the build (`.e2e\build` and `.e2e\package.zip`) and keeps
 the five newest result folders. The settings, the saved sign-in and the logs stay.

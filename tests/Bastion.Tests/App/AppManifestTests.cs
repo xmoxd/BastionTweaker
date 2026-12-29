@@ -7,7 +7,7 @@ namespace Bastion.Tests.App;
 /// Bastion changes services, tweaks and protected folders, so it must start with
 /// administrator rights. The end-to-end tests start it from a runner that is already
 /// elevated, which would hide a manifest that stopped asking; this test catches that.
-/// The end-to-end suite also reads the manifest built into the published Bastion.exe.
+/// The end-to-end suite also reads the manifest built into the published BastionTweaker.exe.
 /// </summary>
 public sealed class AppManifestTests
 {

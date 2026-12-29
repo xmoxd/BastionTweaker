@@ -21,7 +21,7 @@ public static class RunSteps
         return
         [
             new E2EStep("run-machine", Area, "The test machine is a virtual machine set up for the tests", CheckMachine),
-            new E2EStep("run-manifest", Area, "The Bastion.exe under test asks for administrator rights", CheckManifest),
+            new E2EStep("run-manifest", Area, "The BastionTweaker.exe under test asks for administrator rights", CheckManifest),
         ];
     }
 
@@ -38,9 +38,9 @@ public static class RunSteps
     private static Task CheckManifest(StepContext context)
     {
         string? manifest = ExeManifest.Read(context.Paths.AppExe);
-        context.Check(manifest != null, "Bastion.exe has no manifest built in.");
-        context.Check(manifest!.Contains("level=\"requireAdministrator\"", StringComparison.Ordinal), "Bastion.exe's manifest no longer asks for administrator rights (requireAdministrator).");
-        context.Pass("the manifest built into Bastion.exe asks for administrator rights");
+        context.Check(manifest != null, "BastionTweaker.exe has no manifest built in.");
+        context.Check(manifest!.Contains("level=\"requireAdministrator\"", StringComparison.Ordinal), "BastionTweaker.exe's manifest no longer asks for administrator rights (requireAdministrator).");
+        context.Pass("the manifest built into BastionTweaker.exe asks for administrator rights");
         return Task.CompletedTask;
     }
     #endregion

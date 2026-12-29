@@ -162,7 +162,8 @@ public sealed class UnlockWorkflowTests : IDisposable
     }
 
     [Theory]
-    [InlineData(4242, "Bastion", @"C:\Users\alex\Downloads\BastionTweaker-win-x64\Bastion.exe", UnlockRefusalReason.Bastion)]
+    [InlineData(4242, "Bastion", @"C:\Users\alex\Downloads\BastionTweaker-win-x64\BastionTweaker.exe", UnlockRefusalReason.Bastion)]
+    [InlineData(4243, "Bastion", @"C:\Users\alex\Downloads\BastionTweaker-0.6.1-win-x64\Bastion.exe", UnlockRefusalReason.Bastion)]
     [InlineData(5000, "Bastion Agent", @"C:\Program Files\Bastion Tweaker\Bastion.Agent.exe", UnlockRefusalReason.Bastion)]
     [InlineData(5001, "Antimalware Service Executable", @"C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.24090.11-0\MsMpEng.exe", UnlockRefusalReason.Antivirus)]
     [InlineData(5002, "Contoso Antivirus", @"C:\Program Files\Contoso Security\NisSrv.exe", UnlockRefusalReason.Antivirus)]

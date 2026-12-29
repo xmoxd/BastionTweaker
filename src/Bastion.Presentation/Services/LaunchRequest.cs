@@ -4,7 +4,7 @@ using Bastion.Presentation.Enums;
 namespace Bastion.Presentation.Services;
 
 /// <summary>
-/// What a bastion-tweaker: link asks for. Windows starts "Bastion.exe --link &lt;link&gt;" for
+/// What a bastion-tweaker: link asks for. Windows starts "BastionTweaker.exe --link &lt;link&gt;" for
 /// one, and a link can come from anywhere: a web page, a document, another program. So when
 /// --link is among the arguments, every other argument is ignored, and from the link only
 /// a page name from a fixed list is taken: bastion-tweaker:startup, with or without "//"

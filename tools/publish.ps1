@@ -7,10 +7,10 @@
     1. Publishes the agent and the app, self-contained, into the output folder, adds the
        Visual C++ runtime file libsodium needs, and copies the license, readme and
        changelog next to them.
-    2. Writes the SHA-256 of every file there but Bastion.dll and the .pdb files, in the
+    2. Writes the SHA-256 of every file there but BastionTweaker.dll and the .pdb files, in the
        "<sha256>  <relative path>" form sha256sum writes.
     3. Publishes the app again with that list embedded, into a folder of its own, and
-       copies only the new Bastion.dll over the first one. Nothing else changes, so the
+       copies only the new BastionTweaker.dll over the first one. Nothing else changes, so the
        list still describes every other file.
     4. Checks every listed file against the list, and fails if any differs.
 
@@ -50,7 +50,7 @@ function Get-RelativeFiles([string]$Folder) {
 # libsodium.dll, which the vault uses through NSec, imports VCRUNTIME140.dll. A Windows
 # without the Visual C++ redistributable has no such file, and the vault then cannot load
 # its cryptography. Microsoft lets an app carry that file in its own folder, so the newest
-# copy from the Visual Studio redistributable folder goes next to Bastion.exe.
+# copy from the Visual Studio redistributable folder goes next to BastionTweaker.exe.
 function Copy-VCRuntime([string]$Destination) {
     $architecture = if ($Platform -eq 'ARM64') { 'arm64' } else { 'x64' }
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -75,7 +75,7 @@ $intermediate = Join-Path $root "obj/publish/$Rid"
 New-Item -ItemType Directory -Force $intermediate | Out-Null
 $manifest = Join-Path $intermediate 'integrity.txt'
 $lines = Get-RelativeFiles $Output |
-    Where-Object { $_.Relative -ne 'Bastion.dll' -and $_.Relative -notlike '*.pdb' } |
+    Where-Object { $_.Relative -ne 'BastionTweaker.dll' -and $_.Relative -notlike '*.pdb' } |
     Sort-Object Relative |
     ForEach-Object { "$((Get-FileHash -LiteralPath $_.Full -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Relative.Replace('\', '/'))" }
 [IO.File]::WriteAllLines($manifest, [string[]]$lines, [Text.UTF8Encoding]::new($false))
@@ -83,8 +83,8 @@ $lines = Get-RelativeFiles $Output |
 $second = Join-Path $intermediate 'app'
 if (Test-Path $second) { Remove-Item -Recurse -Force $second }
 Invoke-Publish 'src/Bastion.App/Bastion.App.csproj' $second @("-p:BastionIntegrityManifest=$manifest")
-Copy-Item -LiteralPath (Join-Path $second 'Bastion.dll') -Destination (Join-Path $Output 'Bastion.dll') -Force
-if (Test-Path (Join-Path $second 'Bastion.pdb')) { Copy-Item -LiteralPath (Join-Path $second 'Bastion.pdb') -Destination (Join-Path $Output 'Bastion.pdb') -Force }
+Copy-Item -LiteralPath (Join-Path $second 'BastionTweaker.dll') -Destination (Join-Path $Output 'BastionTweaker.dll') -Force
+if (Test-Path (Join-Path $second 'BastionTweaker.pdb')) { Copy-Item -LiteralPath (Join-Path $second 'BastionTweaker.pdb') -Destination (Join-Path $Output 'BastionTweaker.pdb') -Force }
 
 $failures = foreach ($line in [IO.File]::ReadAllLines($manifest)) {
     $hash, $relative = $line -split '  ', 2

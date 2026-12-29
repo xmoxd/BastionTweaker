@@ -22,7 +22,7 @@ public sealed class RunPaths
     {
         get
         {
-            return Path.Join(App, "Bastion.exe");
+            return Path.Join(App, "BastionTweaker.exe");
         }
     }
 
