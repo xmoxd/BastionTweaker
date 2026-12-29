@@ -121,6 +121,25 @@ public sealed class VaultItemDetailViewModel : IDisposable
             return BackupCodes != null;
         }
     }
+
+    /// <summary>
+    /// Backup codes belong to an account, so only an open password offers to add them.
+    /// </summary>
+    public bool CanHaveBackupCodes
+    {
+        get
+        {
+            return Item.Type == VaultItemType.Password;
+        }
+    }
+
+    public string CodesButtonText
+    {
+        get
+        {
+            return formatter.GetString(HasBackupCodes ? StringKeys.VaultReplaceBackupCodes : StringKeys.VaultAddBackupCodes);
+        }
+    }
     #endregion
 
     public VaultItemDetailViewModel(VaultItem item, VaultIndexEntry entry, string typeText, string badgeText, DisplayFormatter formatter, DateTimeOffset now, Action<VaultFieldViewModel> copy, Func<VaultAttachment, Task> saveAttachment, Action<VaultField> copyCode, Func<VaultField, bool, Task> markCodeUsed)

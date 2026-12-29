@@ -609,6 +609,7 @@ public static class StringKeys
     public const string VaultCodesIntro = "Vault_CodesIntro";
     public const string VaultCodesIntroPlain = "Vault_CodesIntroPlain";
     public const string VaultCodesNoneFound = "Vault_CodesNoneFound";
+    public const string VaultCodesNeedsName = "Vault_CodesNeedsName";
     public const string VaultCodesFileTooLarge = "Vault_CodesFileTooLarge";
     public const string VaultCodesFoundOne = "Vault_CodesFound_One";
     public const string VaultCodesFound = "Vault_CodesFound";

@@ -45,6 +45,12 @@
           <FontIcon Glyph="&#xE8D7;" />
         </MenuFlyoutItem.Icon>
       </MenuFlyoutItem>
+      <!-- Figma: Vault - Backup codes on their own. -->
+      <MenuFlyoutItem x:Uid="VaultAddBackupCodesItem" AutomationProperties.AutomationId="VaultAddBackupCodesItem" Click="OnAddBackupCodesItemClick">
+        <MenuFlyoutItem.Icon>
+          <FontIcon Glyph="&#xE8FD;" />
+        </MenuFlyoutItem.Icon>
+      </MenuFlyoutItem>
       <MenuFlyoutItem x:Uid="VaultAddToken" Tag="AccessToken" AutomationProperties.AutomationId="VaultAddToken" Click="OnAddItemClick">
         <MenuFlyoutItem.Icon>
           <FontIcon Glyph="&#xE943;" />
@@ -494,6 +500,14 @@
                     <StackLayout Spacing="16" />
                   </ItemsRepeater.Layout>
                 </ItemsRepeater>
+
+                <!-- Figma: Vault - Backup codes on their own. -->
+                <Button HorizontalAlignment="Left" AutomationProperties.AutomationId="VaultDetailBackupCodes" Click="OnDetailBackupCodesClick" Visibility="{x:Bind ViewModel.Detail.CanHaveBackupCodes, Mode=OneWay, FallbackValue=Collapsed}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE8FD;" FontSize="14" />
+                    <TextBlock Text="{x:Bind ViewModel.Detail.CodesButtonText, Mode=OneWay, FallbackValue=''}" />
+                  </StackPanel>
+                </Button>
 
                 <!-- Figma: Vault - Password item, backup codes; Vault - Backup codes running low. -->
                 <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.Detail.HasBackupCodes, Mode=OneWay, FallbackValue=Collapsed}">
@@ -1135,6 +1149,7 @@
     <ContentDialog x:Name="BackupCodesDialog" x:Uid="VaultCodesDialog" Title="{x:Bind ViewModel.Editor.CodesDialogTitle, Mode=OneWay, FallbackValue=''}" DefaultButton="Primary" PrimaryButtonClick="OnBackupCodesPrimary">
       <StackPanel Width="440" Spacing="12">
         <TextBlock Text="{x:Bind ViewModel.Editor.CodesIntro, Mode=OneWay, FallbackValue=''}" TextWrapping="Wrap" />
+        <TextBox AutomationProperties.AutomationId="VaultCodesName" x:Uid="VaultCodesName" Text="{x:Bind ViewModel.Editor.Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}" Visibility="{x:Bind ViewModel.Editor.ShowsCodesName, Mode=OneWay, FallbackValue=Collapsed}" />
         <TextBox AutomationProperties.AutomationId="VaultCodesText" x:Uid="VaultCodesBox" Height="120" AcceptsReturn="True" IsSpellCheckEnabled="False" FontFamily="Consolas" ScrollViewer.VerticalScrollBarVisibility="Auto" Text="{x:Bind ViewModel.Editor.CodesText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}" />
         <StackPanel Orientation="Horizontal" Spacing="12">
           <Button AutomationProperties.AutomationId="VaultCodesOpenFile" Command="{x:Bind ViewModel.Editor.OpenCodesFileCommand, Mode=OneWay, FallbackValue={x:Null}}">

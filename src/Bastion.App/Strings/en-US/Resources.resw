@@ -3095,11 +3095,11 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <comment>Backup codes not yet used. {0} and {1} are numbers.</comment>
   </data>
   <data name="Vault_BackupCodesLow" xml:space="preserve">
-    <value>Only {0} left. Get new codes from {1}, then use Edit &gt; Replace codes.</value>
+    <value>Only {0} left. Get new codes from {1}, then use Replace codes.</value>
     <comment>Warning. {0} is a number, {1} the item's title, such as GitHub.</comment>
   </data>
   <data name="Vault_BackupCodesNoneLeft" xml:space="preserve">
-    <value>Every code is used. Get new codes from {0}, then use Edit &gt; Replace codes.</value>
+    <value>Every code is used. Get new codes from {0}, then use Replace codes.</value>
     <comment>Warning. {0} is the item's title, such as GitHub.</comment>
   </data>
   <data name="Vault_CodesFileNotDeletedTitle" xml:space="preserve">
@@ -3125,6 +3125,10 @@ This key opens your vault if you forget your master password. Keep it somewhere 
   <data name="Vault_CodesIntroPlain" xml:space="preserve">
     <value>Paste the codes the site gave you, or open the text file you saved them in. Each line becomes one code, and so does each group set apart by two or more spaces.</value>
     <comment>Dialog text</comment>
+  </data>
+  <data name="Vault_CodesNeedsName" xml:space="preserve">
+    <value>Enter the account or site these codes are for.</value>
+    <comment>Error in the backup codes dialog when it creates the item and no name was entered.</comment>
   </data>
   <data name="Vault_CodesNoneFound" xml:space="preserve">
     <value>No codes were found. Paste them one per line, or open the text file you saved them in.</value>
@@ -4422,6 +4426,10 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <value>Password</value>
     <comment>Add item menu entry.</comment>
   </data>
+  <data name="VaultAddBackupCodesItem.Text" xml:space="preserve">
+    <value>Backup codes</value>
+    <comment>Add item menu entry: saves a site's two-factor backup codes without the password form.</comment>
+  </data>
   <data name="VaultAddToken.Text" xml:space="preserve">
     <value>Access token</value>
     <comment>Add item menu entry.</comment>
@@ -4497,6 +4505,14 @@ This key opens your vault if you forget your master password. Keep it somewhere 
   <data name="VaultCodesDialog.CloseButtonText" xml:space="preserve">
     <value>Cancel</value>
     <comment>Button</comment>
+  </data>
+  <data name="VaultCodesName.Header" xml:space="preserve">
+    <value>Account or site</value>
+    <comment>Name box in the backup codes dialog, shown when the dialog creates the item.</comment>
+  </data>
+  <data name="VaultCodesName.PlaceholderText" xml:space="preserve">
+    <value>For example, Contoso</value>
+    <comment>Placeholder of the account name box.</comment>
   </data>
   <data name="VaultCodesBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Backup codes</value>

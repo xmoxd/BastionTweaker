@@ -53,6 +53,13 @@ public sealed partial class VaultEditorViewModel
 
     [ObservableProperty]
     public partial string CodesSummary { get; set; } = string.Empty;
+
+    /// <summary>
+    /// True when the codes dialog is used on its own, from "Backup codes" in Add item or the
+    /// button in the open item, and the item is saved as soon as the dialog closes.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsCodesOnly { get; set; }
     #endregion
 
     #region Properties
@@ -64,6 +71,29 @@ public sealed partial class VaultEditorViewModel
         get
         {
             return Type == VaultItemType.Password;
+        }
+    }
+
+    /// <summary>
+    /// The dialog asks for the account's name only when it creates the item.
+    /// </summary>
+    public bool ShowsCodesName
+    {
+        get
+        {
+            return IsCodesOnly && IsNew;
+        }
+    }
+
+    /// <summary>
+    /// True when the item will have backup codes once saved. An account kept only for its
+    /// codes needs no password.
+    /// </summary>
+    public bool HasBackupCodes
+    {
+        get
+        {
+            return (newCodes?.Count ?? savedCodeCount) > 0;
         }
     }
 
@@ -143,6 +173,12 @@ public sealed partial class VaultEditorViewModel
         if (codes.Count == 0)
         {
             CodesError = formatter.GetString(StringKeys.VaultCodesNoneFound);
+            return false;
+        }
+
+        if (ShowsCodesName && string.IsNullOrWhiteSpace(Title))
+        {
+            CodesError = formatter.GetString(StringKeys.VaultCodesNeedsName);
             return false;
         }
 
@@ -240,6 +276,11 @@ public sealed partial class VaultEditorViewModel
     partial void OnCodesTextChanged(string value)
     {
         UpdateCodesFound();
+    }
+
+    partial void OnIsCodesOnlyChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowsCodesName));
     }
 
     partial void OnCodesErrorChanged(string value)

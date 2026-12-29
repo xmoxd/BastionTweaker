@@ -553,7 +553,7 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
 
         string? missing = Type switch
         {
-            VaultItemType.Password when Password.Length == 0 => StringKeys.VaultEditorNeedsPassword,
+            VaultItemType.Password when Password.Length == 0 && !HasBackupCodes => StringKeys.VaultEditorNeedsPassword,
             VaultItemType.AccessToken when Token.Trim().Length == 0 => StringKeys.VaultEditorNeedsToken,
             VaultItemType.Certificate when Attachments.Count == 0 && certificateBytes == null => StringKeys.VaultEditorNeedsFile,
             VaultItemType.File when Attachments.Count == 0 => StringKeys.VaultEditorNeedsFile,

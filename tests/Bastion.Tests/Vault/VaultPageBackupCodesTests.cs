@@ -20,7 +20,8 @@ namespace Bastion.Tests.Vault;
 /// <summary>
 /// Backup codes on the Vault page: adding them in the password form from pasted text or a
 /// saved file, the Backup codes box in the item view, ticking a code as used, Copy next
-/// code, the warning when few are left, and replacing the set.
+/// code, the warning when few are left, and replacing the set. Codes can also be saved
+/// without the form: from "Backup codes" in Add item, or from the open password.
 /// </summary>
 public sealed class VaultPageBackupCodesTests : IDisposable
 {
@@ -107,11 +108,11 @@ public sealed class VaultPageBackupCodesTests : IDisposable
         codes.Codes[0].IsUsed = true;
         codes.Codes[1].IsUsed = true;
         Assert.True(codes.IsLow);
-        Assert.Equal("Only 2 left. Get new codes from GitHub, then use Edit > Replace codes.", codes.LowText);
+        Assert.Equal("Only 2 left. Get new codes from GitHub, then use Replace codes.", codes.LowText);
 
         codes.Codes[2].IsUsed = true;
         codes.Codes[3].IsUsed = true;
-        Assert.Equal("Every code is used. Get new codes from GitHub, then use Edit > Replace codes.", codes.LowText);
+        Assert.Equal("Every code is used. Get new codes from GitHub, then use Replace codes.", codes.LowText);
         await codes.Codes[3].LastSave;
     }
 
@@ -170,6 +171,65 @@ public sealed class VaultPageBackupCodesTests : IDisposable
 
         Assert.Equal("1 of 2 left", page.Detail!.BackupCodes!.LeftText);
         Assert.DoesNotContain(page.Detail.Facts, fact => fact.Label.StartsWith("backupCode", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ABackupCodesItemNeedsOnlyANameAndTheCodesAsync()
+    {
+        await CreateAsync();
+        Assert.True(page.StartNewBackupCodes());
+        Assert.True(page.Editor!.ShowsCodesName);
+        Assert.Equal("Backup codes", page.Editor.CodesDialogTitle);
+
+        page.Editor.CodesText = "4f9k-2m7q\rh3xp-81vd\r";
+        Assert.Equal("2 codes found", page.Editor.CodesFoundText);
+        Assert.False(page.Editor.SaveBackupCodes());
+        Assert.Equal("Enter the account or site these codes are for.", page.Editor.CodesError);
+
+        page.Editor.Title = "Contoso";
+        Assert.True(page.Editor.SaveBackupCodes());
+        await page.FinishBackupCodesAsync(true);
+
+        Assert.Null(page.Editor);
+        Assert.Equal(VaultPanel.Detail, page.Panel);
+        Assert.Equal("Contoso", page.Detail!.Title);
+        Assert.Equal("2 of 2 left", page.Detail.BackupCodes!.LeftText);
+    }
+
+    [Fact]
+    public async Task CodesAddedFromTheOpenPasswordAreSavedAtOnceAsync()
+    {
+        await CreateAsync();
+        StartPassword("GitHub");
+        await page.SaveEditorCommand.ExecuteAsync(null);
+        Assert.True(page.Detail!.CanHaveBackupCodes);
+        Assert.Equal("Add backup codes", page.Detail.CodesButtonText);
+
+        Assert.True(page.StartBackupCodes());
+        Assert.False(page.Editor!.ShowsCodesName);
+        Assert.Equal(VaultPanel.Detail, page.Panel);
+        page.Editor.CodesText = "4f9k-2m7q\nh3xp-81vd\nq7rt-55ke";
+        Assert.True(page.Editor.SaveBackupCodes());
+        await page.FinishBackupCodesAsync(true);
+
+        Assert.Null(page.Editor);
+        Assert.Equal("3 of 3 left", page.Detail!.BackupCodes!.LeftText);
+        Assert.Equal("Replace codes", page.Detail.CodesButtonText);
+    }
+
+    [Fact]
+    public async Task CancellingTheCodesDialogSavesNothingAsync()
+    {
+        await CreateAsync();
+        Assert.True(page.StartNewBackupCodes());
+        page.Editor!.Title = "Contoso";
+        page.Editor.CodesText = "4f9k-2m7q";
+
+        await page.FinishBackupCodesAsync(false);
+
+        Assert.Null(page.Editor);
+        Assert.Null(page.Detail);
+        Assert.Empty(store.Session!.Entries);
     }
 
     public void Dispose()

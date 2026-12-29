@@ -337,6 +337,22 @@ public sealed partial class VaultPage : Page
         await ShowDialogAsync(BackupCodesDialog);
     }
 
+    private async void OnAddBackupCodesItemClick(object sender, RoutedEventArgs e)
+    {
+        if (!ViewModel.StartNewBackupCodes())
+            return;
+
+        await ViewModel.FinishBackupCodesAsync(await ShowDialogAsync(BackupCodesDialog) == ContentDialogResult.Primary);
+    }
+
+    private async void OnDetailBackupCodesClick(object sender, RoutedEventArgs e)
+    {
+        if (!ViewModel.StartBackupCodes())
+            return;
+
+        await ViewModel.FinishBackupCodesAsync(await ShowDialogAsync(BackupCodesDialog) == ContentDialogResult.Primary);
+    }
+
     private void OnBackupCodesPrimary(ContentDialog sender, ContentDialogButtonClickEventArgs args)
     {
         args.Cancel = ViewModel.Editor == null || !ViewModel.Editor.SaveBackupCodes();
