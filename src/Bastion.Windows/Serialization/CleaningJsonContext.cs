@@ -12,7 +12,7 @@ namespace Bastion.Windows.Serialization;
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     WriteIndented = true,
-    Converters = [typeof(CamelCaseEnumConverter<StorageCategory>), typeof(CamelCaseEnumConverter<StorageSafety>), typeof(CamelCaseEnumConverter<StorageAction>), typeof(CamelCaseEnumConverter<CleanItemKind>), typeof(CamelCaseEnumConverter<CleanMode>), typeof(CamelCaseEnumConverter<CleanOutcome>), typeof(CamelCaseEnumConverter<CleanSkipReason>), typeof(CamelCaseEnumConverter<AppTheme>), typeof(CamelCaseEnumConverter<StartupLocation>), typeof(CamelCaseEnumConverter<ServiceChangeKind>), typeof(CamelCaseEnumConverter<ServiceStartType>), typeof(CamelCaseEnumConverter<AppKind>), typeof(CamelCaseEnumConverter<RegistryValueType>), typeof(CamelCaseEnumConverter<UnlockChangeKind>), typeof(CamelCaseEnumConverter<AutoScanTrigger>), typeof(CamelCaseEnumConverter<HealthTrigger>), typeof(CamelCaseEnumConverter<ActivityKind>), typeof(CamelCaseEnumConverter<GameSessionMode>), typeof(CamelCaseEnumConverter<SessionChangeKind>), typeof(CamelCaseEnumConverter<SessionEndReason>)])]
+    Converters = [typeof(CamelCaseEnumConverter<StorageCategory>), typeof(CamelCaseEnumConverter<StorageSafety>), typeof(CamelCaseEnumConverter<StorageAction>), typeof(CamelCaseEnumConverter<CleanItemKind>), typeof(CamelCaseEnumConverter<CleanMode>), typeof(CamelCaseEnumConverter<CleanOutcome>), typeof(CamelCaseEnumConverter<CleanSkipReason>), typeof(CamelCaseEnumConverter<AppTheme>), typeof(CamelCaseEnumConverter<StartupLocation>), typeof(CamelCaseEnumConverter<ServiceChangeKind>), typeof(CamelCaseEnumConverter<ServiceStartType>), typeof(CamelCaseEnumConverter<AppKind>), typeof(CamelCaseEnumConverter<RegistryValueType>), typeof(CamelCaseEnumConverter<UnlockChangeKind>), typeof(CamelCaseEnumConverter<AutoScanTrigger>), typeof(CamelCaseEnumConverter<HealthTrigger>), typeof(CamelCaseEnumConverter<ActivityKind>), typeof(CamelCaseEnumConverter<GameSessionMode>), typeof(CamelCaseEnumConverter<SessionChangeKind>), typeof(CamelCaseEnumConverter<SessionEndReason>), typeof(CamelCaseEnumConverter<NotificationLevel>), typeof(CamelCaseEnumConverter<NotificationTopic>), typeof(CamelCaseEnumConverter<NotificationCommand>)])]
 [JsonSerializable(typeof(CleanPlan))]
 [JsonSerializable(typeof(CleanRun))]
 [JsonSerializable(typeof(ComponentStoreMeasurement))]
@@ -29,6 +29,7 @@ namespace Bastion.Windows.Serialization;
 [JsonSerializable(typeof(List<HealthSnapshot>))]
 [JsonSerializable(typeof(ActivityRecord))]
 [JsonSerializable(typeof(ActiveSession))]
+[JsonSerializable(typeof(List<NotificationRecord>))]
 internal sealed partial class CleaningJsonContext : JsonSerializerContext
 {
 }

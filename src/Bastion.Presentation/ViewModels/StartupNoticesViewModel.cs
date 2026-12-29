@@ -48,6 +48,7 @@ public sealed class StartupNoticesViewModel
         [DataKind.Reminders] = StringKeys.DataReminders,
         [DataKind.ShownReminders] = StringKeys.DataReminders,
         [DataKind.PersonalHistory] = StringKeys.DataPersonalHistory,
+        [DataKind.NotificationHistory] = StringKeys.DataNotifications,
     };
 
     private static readonly Dictionary<OptionalFeature, string> featureNames = new Dictionary<OptionalFeature, string>

@@ -136,6 +136,7 @@ public static class SampleDataMode
         settingsStore.Save(settingsStore.Load() with { Gaming = SampleGameMachine.Settings() });
         services.GetRequiredService<IActivityJournal>().Write(SampleGameMachine.LastSession(now));
         services.GetRequiredService<SampleHealth>().Seed(services.GetRequiredService<IHealthSnapshotStore>(), now);
+        SampleNotifications.Seed(services, now);
         await SamplePersonalData.SeedAsync(services, Environment.GetCommandLineArgs(), cancellationToken);
     }
 

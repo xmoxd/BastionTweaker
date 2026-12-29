@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Figma: Screens / Settings. Cleaning (exclusions, build folders), Automatic scans, Running in the background, Appearance (theme) and About, as CommunityToolkit settings cards. -->
+<!-- Figma: Screens / Settings. Cleaning (exclusions, build folders), Automatic scans, Running in the background, Notifications, Appearance (theme) and About, as CommunityToolkit settings cards. -->
 <Page
     x:Class="Bastion.App.Views.SettingsPage"
     NavigationCacheMode="Required"
@@ -95,6 +95,28 @@
             <FontIcon Glyph="&#xE72E;" />
           </toolkit:SettingsCard.HeaderIcon>
           <ToggleSwitch AutomationProperties.AutomationId="SettingsLockWhenHidden" IsOn="{x:Bind ViewModel.LockVaultWhenHidden, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.KeepRunningInBackground, Mode=OneWay}" />
+        </toolkit:SettingsCard>
+      </StackPanel>
+
+      <StackPanel Spacing="4">
+        <TextBlock x:Uid="SettingsSectionNotifications" Style="{StaticResource BodyStrongTextBlockStyle}" />
+        <toolkit:SettingsCard x:Uid="SettingsNotificationCards">
+          <toolkit:SettingsCard.HeaderIcon>
+            <FontIcon Glyph="&#xEA8F;" />
+          </toolkit:SettingsCard.HeaderIcon>
+          <ToggleSwitch AutomationProperties.AutomationId="SettingsNotificationCards" IsOn="{x:Bind ViewModel.NotificationCards, Mode=TwoWay}" />
+        </toolkit:SettingsCard>
+        <toolkit:SettingsCard x:Uid="SettingsQuietFullScreen">
+          <toolkit:SettingsCard.HeaderIcon>
+            <FontIcon Glyph="&#xE7FC;" />
+          </toolkit:SettingsCard.HeaderIcon>
+          <ToggleSwitch AutomationProperties.AutomationId="SettingsQuietFullScreen" IsOn="{x:Bind ViewModel.QuietDuringFullScreen, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.NotificationCards, Mode=OneWay}" />
+        </toolkit:SettingsCard>
+        <toolkit:SettingsCard x:Uid="SettingsNotificationHistory">
+          <toolkit:SettingsCard.HeaderIcon>
+            <FontIcon Glyph="&#xE81C;" />
+          </toolkit:SettingsCard.HeaderIcon>
+          <Button x:Uid="SettingsOpenHistory" AutomationProperties.AutomationId="SettingsOpenHistory" MinWidth="120" Click="OnOpenHistoryClick" />
         </toolkit:SettingsCard>
       </StackPanel>
 

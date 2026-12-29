@@ -33,6 +33,7 @@ public static class WindowsDataFormats
     public static readonly DataFormat<AutoScanSummary> AutoScanSummary = Create(DataKind.AutomaticScanSummary, CleaningJsonContext.Default.AutoScanSummary);
     public static readonly DataFormat<List<HealthSnapshot>> HealthSnapshots = Create(DataKind.HealthSnapshots, CleaningJsonContext.Default.ListHealthSnapshot);
     public static readonly DataFormat<ActiveSession> GameSession = Create(DataKind.GameSession, CleaningJsonContext.Default.ActiveSession);
+    public static readonly DataFormat<List<NotificationRecord>> NotificationHistory = Create(DataKind.NotificationHistory, CleaningJsonContext.Default.ListNotificationRecord);
     #endregion
 
     #region Static Methods

@@ -19,6 +19,87 @@
       <TitleBar.IconSource>
         <ImageIconSource ImageSource="ms-appx:///Assets/Bastion.png" />
       </TitleBar.IconSource>
+      <!-- Figma: Notification history. The bell, with a dot while anything is unread, opens the last 50 notifications grouped by day. -->
+      <TitleBar.RightHeader>
+        <Button x:Name="NotificationsBell" x:Uid="NotificationsBell" Width="40" Height="32" Padding="0" Margin="0,0,4,0" AutomationProperties.AutomationId="NotificationsBell" Background="Transparent" BorderThickness="0">
+          <Grid>
+            <FontIcon FontSize="16" Glyph="&#xEA8F;" />
+            <Ellipse Width="7" Height="7" Margin="0,-3,-4,0" HorizontalAlignment="Right" VerticalAlignment="Top" Fill="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{x:Bind History.HasUnread, Mode=OneWay}" />
+          </Grid>
+          <Button.Flyout>
+            <Flyout x:Name="NotificationsFlyout" Placement="BottomEdgeAlignedRight">
+              <Flyout.FlyoutPresenterStyle>
+                <Style TargetType="FlyoutPresenter">
+                  <Setter Property="Padding" Value="0" />
+                  <Setter Property="MaxWidth" Value="360" />
+                  <Setter Property="MaxHeight" Value="560" />
+                </Style>
+              </Flyout.FlyoutPresenterStyle>
+              <Grid Width="340">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="*" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid Padding="14,12,8,8">
+                  <TextBlock x:Uid="NotificationsHeader" VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" FontSize="16" />
+                  <HyperlinkButton x:Uid="NotificationsMarkAllRead" HorizontalAlignment="Right" AutomationProperties.AutomationId="NotificationsMarkAllRead" FontSize="12" IsEnabled="{x:Bind History.HasUnread, Mode=OneWay}" Command="{x:Bind History.MarkAllReadCommand}" />
+                </Grid>
+                <ScrollViewer Grid.Row="1" MaxHeight="440" Padding="0,0,0,4">
+                  <StackPanel>
+                    <TextBlock x:Uid="NotificationsEmpty" Margin="14,8,14,16" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Visibility="{x:Bind History.IsEmpty, Mode=OneWay}" />
+                    <ItemsControl ItemsSource="{x:Bind History.Groups}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:NotificationGroupViewModel">
+                          <StackPanel>
+                            <TextBlock Margin="14,6,14,4" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind Header}" />
+                            <ItemsControl ItemsSource="{x:Bind Rows}">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:NotificationRowViewModel">
+                                  <Grid Margin="4,1,4,1">
+                                    <Rectangle RadiusX="4" RadiusY="4" Fill="{ThemeResource SubtleFillColorSecondaryBrush}" Visibility="{x:Bind IsUnread}" />
+                                    <Grid Padding="10,8,10,8" ColumnSpacing="10">
+                                      <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                      </Grid.ColumnDefinitions>
+                                      <FontIcon Margin="0,2,0,0" VerticalAlignment="Top" FontSize="14" Glyph="{x:Bind Glyph}" Visibility="{x:Bind IsInformation}" />
+                                      <FontIcon Margin="0,2,0,0" VerticalAlignment="Top" FontSize="14" Glyph="{x:Bind Glyph}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind IsWarning}" />
+                                      <StackPanel Grid.Column="1" Spacing="2">
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" Text="{x:Bind Title}" />
+                                        <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Text="{x:Bind Body}" />
+                                        <HyperlinkButton Padding="0" FontSize="12" Content="{x:Bind ActionText}" Visibility="{x:Bind HasAction}" Command="{x:Bind RunActionCommand}" />
+                                      </StackPanel>
+                                      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Spacing="8">
+                                        <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind TimeText}" />
+                                        <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{x:Bind IsUnread}" />
+                                      </StackPanel>
+                                    </Grid>
+                                  </Grid>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </ScrollViewer>
+                <Grid Grid.Row="2" Padding="8,6,8,8" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+                  <HyperlinkButton x:Uid="NotificationsClearAll" AutomationProperties.AutomationId="NotificationsClearAll" FontSize="12" IsEnabled="{x:Bind History.HasNotifications, Mode=OneWay}" Command="{x:Bind History.ClearAllCommand}" />
+                  <HyperlinkButton HorizontalAlignment="Right" AutomationProperties.AutomationId="NotificationsSettings" Command="{x:Bind History.OpenSettingsCommand}" Click="OnNotificationSettingsClick">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <FontIcon FontSize="12" Glyph="&#xE713;" />
+                      <TextBlock x:Uid="NotificationsSettingsText" FontSize="12" />
+                    </StackPanel>
+                  </HyperlinkButton>
+                </Grid>
+              </Grid>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+      </TitleBar.RightHeader>
     </TitleBar>
 
     <!-- Figma: Navigation pane (kit Side Nav List Items): "System" with Home, Clean, Startup, Services, Apps, Tweaks, Locked files and History, then "Personal" with Vault and Subscriptions; Settings at the bottom. The automation ids are used by the screenshot capture and the end-to-end tests. -->

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Notification card (Important and Critical, Light and Dark). A borderless window above the clock: the coloured bar on the left, Bastion's name, the time and Close, the title with its icon, the text, Show details, and up to three buttons, the first one accent. -->
+<Window
+    x:Class="Bastion.App.Views.NotificationCardWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid
+      x:Name="CardRoot"
+      Background="{ThemeResource SolidBackgroundFillColorQuarternaryBrush}"
+      PointerEntered="OnCardPointerEntered"
+      PointerExited="OnCardPointerExited">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="4" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+    <Border Background="{ThemeResource AccentFillColorDefaultBrush}" Visibility="{x:Bind ViewModel.IsInformation}" />
+    <Border Background="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind ViewModel.IsWarning}" />
+    <StackPanel x:Name="CardContent" Grid.Column="1" VerticalAlignment="Top" Padding="16,12,12,16" Spacing="8" SizeChanged="OnContentSizeChanged">
+      <Grid ColumnSpacing="8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Image Width="16" Height="16" VerticalAlignment="Center" Source="ms-appx:///Assets/Bastion.png" />
+        <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind ViewModel.AppName}" />
+        <TextBlock Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind ViewModel.TimeText}" />
+        <Button x:Uid="NotificationCardClose" Grid.Column="3" Width="28" Height="28" Padding="0" AutomationProperties.AutomationId="NotificationCardClose" Background="Transparent" BorderThickness="0" Command="{x:Bind ViewModel.CloseCommand}">
+          <FontIcon FontSize="12" Glyph="&#xE711;" />
+        </Button>
+      </Grid>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <FontIcon FontSize="16" VerticalAlignment="Center" Glyph="{x:Bind ViewModel.Glyph}" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Visibility="{x:Bind ViewModel.IsInformation}" />
+        <FontIcon FontSize="16" VerticalAlignment="Center" Glyph="{x:Bind ViewModel.Glyph}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind ViewModel.IsWarning}" />
+        <TextBlock VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" Text="{x:Bind ViewModel.Title}" />
+      </StackPanel>
+      <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Text="{x:Bind ViewModel.Body}" />
+      <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Text="{x:Bind ViewModel.Details}" Visibility="{x:Bind ViewModel.IsDetailsOpen, Mode=OneWay}" />
+      <HyperlinkButton Padding="0" AutomationProperties.AutomationId="NotificationCardDetails" Visibility="{x:Bind ViewModel.HasDetails}" Command="{x:Bind ViewModel.ToggleDetailsCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind ViewModel.DetailsToggleText, Mode=OneWay}" />
+          <FontIcon FontSize="10" Glyph="{x:Bind ViewModel.DetailsToggleGlyph, Mode=OneWay}" />
+        </StackPanel>
+      </HyperlinkButton>
+      <Grid x:Name="ButtonRow" ColumnSpacing="8" Visibility="{x:Bind ViewModel.HasButtons}" />
+    </StackPanel>
+  </Grid>
+</Window>

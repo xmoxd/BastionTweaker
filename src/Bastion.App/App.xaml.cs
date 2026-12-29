@@ -7,6 +7,7 @@ using Bastion.App.Views;
 using Bastion.Catalog;
 using Bastion.Core.Enums;
 using Bastion.Core.Interfaces;
+using Bastion.Core.Models;
 using Bastion.Core.Services;
 using Bastion.Presentation.Constants;
 using Bastion.Presentation.Enums;
@@ -49,7 +50,6 @@ public partial class App : Application
     private const string InstanceKey = "BastionTweaker";
     private const string SampleInstanceKey = "BastionTweaker-Sample";
     private const string TrayIconFile = @"Assets\Bastion.ico";
-    private const string SettingsLink = LaunchRequest.Scheme + "settings";
     #endregion
 
     #region Static Fields
@@ -67,6 +67,12 @@ public partial class App : Application
     /// </summary>
     private static readonly TimeSpan healthSnapshotDelay = TimeSpan.FromSeconds(5);
     private static readonly string dataFolderPath = Path.Join(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), TrustedDataFolder.ProductFolderName);
+    /// <summary>
+    /// How often, in vault ticks, Bastion looks for an automatic scan's result to keep in
+    /// Notification history.
+    /// </summary>
+    private const int ScanImportTicks = 60;
+    private static int vaultTicks;
     #endregion
 
     #region Fields
@@ -146,6 +152,7 @@ public partial class App : Application
         collection.AddBastionGaming();
         collection.AddBastionGraphics();
         collection.AddBastionHealthSnapshots(healthSnapshotDelay);
+        collection.AddBastionNotifications();
         collection.AddSingleton(provider => new VaultStore(provider.GetRequiredService<IVaultStorage>(), provider.GetRequiredService<TimeProvider>(), KdfCalibrator.Calibrate));
         collection.AddSingleton<VaultLock>();
         collection.AddSingleton<WindowsClipboard>();
@@ -183,6 +190,10 @@ public partial class App : Application
         collection.AddSingleton<SettingsViewModel>();
         collection.AddSingleton(launch);
         collection.AddSingleton(provider => new BackgroundMode(provider.GetRequiredService<ISettingsStore>(), !isSampleData));
+        collection.AddSingleton<NotificationCenter>();
+        collection.AddSingleton<INotificationActionRunner, NotificationActionRunner>();
+        collection.AddSingleton<NotificationHistoryViewModel>();
+        collection.AddSingleton<NotificationCardHost>();
         collection.AddSingleton<ShellWindow>();
 
         if (isSampleData)
@@ -252,10 +263,33 @@ public partial class App : Application
         }
     }
 
+    /// <summary>
+    /// Bastion's own notifications: cards on the UI thread in the window's theme, the rest
+    /// as Windows notifications, and the last automatic scan's result in history.
+    /// </summary>
+    private void StartNotifications(ShellWindow window)
+    {
+        NotificationCenter center = GetService<NotificationCenter>();
+        GetService<NotificationCardHost>().Attach(window.DispatcherQueue, () => (window.Content as FrameworkElement)?.ActualTheme ?? ElementTheme.Default, () => window.Content?.XamlRoot?.RasterizationScale ?? 1d);
+        center.ToastRequested += OnToastRequested;
+        center.Changed += OnNotificationsChanged;
+        ImportScanSummary();
+        UpdateTrayTip();
+    }
+
+    private void UpdateTrayTip()
+    {
+        ILocalizedStrings strings = GetService<ILocalizedStrings>();
+        int unread = GetService<NotificationCenter>().UnreadCount;
+        trayIcon?.SetTip(unread > 0 ? string.Format(CultureInfo.CurrentCulture, strings.GetString(StringKeys.TrayTipUnread), unread) : strings.GetString(StringKeys.TrayTip));
+    }
+
     private IReadOnlyList<TrayMenuItem> TrayMenu()
     {
         ILocalizedStrings strings = GetService<ILocalizedStrings>();
         bool isUnlocked = GetService<VaultViewModel>().IsUnlocked;
+        string unread = GetService<NotificationHistoryViewModel>().UnreadText;
+        string notifications = strings.GetString(StringKeys.TrayNotifications) + (unread.Length > 0 ? "\t" + unread : string.Empty);
 
         return
         [
@@ -263,6 +297,7 @@ public partial class App : Application
             TrayMenuItem.Separator,
             new TrayMenuItem((int)TrayCommand.LockVault, strings.GetString(StringKeys.TrayLockVault), isUnlocked, false),
             new TrayMenuItem((int)TrayCommand.ScanNow, strings.GetString(StringKeys.TrayScanNow), true, false),
+            new TrayMenuItem((int)TrayCommand.Notifications, notifications, true, false),
             TrayMenuItem.Separator,
             new TrayMenuItem((int)TrayCommand.Settings, strings.GetString(StringKeys.TraySettings), true, false),
             new TrayMenuItem((int)TrayCommand.Quit, strings.GetString(StringKeys.TrayQuit), true, false)
@@ -276,28 +311,36 @@ public partial class App : Application
     private void HideToTray()
     {
         BackgroundMode mode = GetService<BackgroundMode>();
+        VaultViewModel vault = GetService<VaultViewModel>();
+        NotificationCenter center = GetService<NotificationCenter>();
+        ILocalizedStrings strings = GetService<ILocalizedStrings>();
         shellWindow?.HideToTray();
 
-        if (mode.LocksVaultWhenHidden())
-            GetService<VaultViewModel>().LockFor(VaultLockReason.Hidden);
+        if (mode.LocksVaultWhenHidden() && vault.IsUnlocked)
+        {
+            vault.LockFor(VaultLockReason.Hidden);
+            center.Post(NotificationSources.VaultLockedWhenHidden(strings));
+        }
 
         if (mode.TakeFirstHideNotice())
-            ShowStillRunningNotice();
+            center.Post(NotificationSources.StillRunning(strings));
     }
 
     /// <summary>
-    /// A plain Windows notification. A copy that is not installed may have no notification
-    /// identity, and then nothing shows.
+    /// Keeps the last automatic scan's result in history once; the source key stops a
+    /// second copy.
     /// </summary>
-    private static void ShowStillRunningNotice()
+    private static void ImportScanSummary()
     {
-        ILocalizedStrings strings = GetService<ILocalizedStrings>();
-
         try
         {
-            ToastNotifier.Show(strings.GetString(StringKeys.BackgroundNoticeTitle), strings.GetString(StringKeys.BackgroundNoticeText), strings.GetString(StringKeys.BackgroundNoticeButton), SettingsLink);
+            AutoScanSummary? summary = GetService<IAutoScanSummaryStore>().Load();
+            NotificationRecord? record = NotificationSources.ScanFinished(summary, GetService<TimeProvider>().GetLocalNow(), GetService<ILocalizedStrings>());
+
+            if (record != null)
+                GetService<NotificationCenter>().Post(record);
         }
-        catch (Exception exception) when (exception is COMException or ArgumentException or InvalidOperationException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
         }
     }
@@ -345,6 +388,7 @@ public partial class App : Application
 
         StartVault(shellWindow);
         StartTray();
+        StartNotifications(shellWindow);
         shellWindow.AppWindow.Closing += OnShellClosing;
         // Each optional part starts on its own: one that fails is recorded and shown at the
         // top of the window, and the rest of Bastion carries on without it.
@@ -367,6 +411,9 @@ public partial class App : Application
         // The sign-in task starts Bastion in the notification area, without the window.
         if (!launch.StartsHidden || trayIcon == null)
             shellWindow.Activate();
+
+        if (isSampleData)
+            SampleNotifications.PostCards(GetServiceProvider(), Environment.GetCommandLineArgs());
     }
     #endregion
 
@@ -374,6 +421,37 @@ public partial class App : Application
     private static void OnVaultTick(DispatcherQueueTimer sender, object args)
     {
         GetService<VaultViewModel>().Tick();
+        GetService<NotificationCenter>().Tick();
+        vaultTicks++;
+
+        if (vaultTicks % ScanImportTicks == 0)
+            ImportScanSummary();
+    }
+
+    /// <summary>
+    /// A plain Windows notification, with its first action as a button when that opens a
+    /// page. A copy that is not installed may have no notification identity, and then
+    /// nothing shows; history still has it.
+    /// </summary>
+    private static void OnToastRequested(object? sender, NotificationRecord record)
+    {
+        NotificationAction? page = record.Actions.FirstOrDefault(action => action.Command == NotificationCommand.OpenPage);
+
+        try
+        {
+            if (page == null)
+                ToastNotifier.Show(record.Title, record.Body);
+            else
+                ToastNotifier.Show(record.Title, record.Body, page.Text, LaunchRequest.Scheme + page.Argument);
+        }
+        catch (Exception exception) when (exception is COMException or ArgumentException or InvalidOperationException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    private void OnNotificationsChanged(object? sender, EventArgs e)
+    {
+        UpdateTrayTip();
     }
 
     /// <summary>
@@ -382,6 +460,7 @@ public partial class App : Application
     /// </summary>
     private void OnShellClosed(object sender, WindowEventArgs args)
     {
+        GetService<NotificationCardHost>().CloseAll();
         ((IDisposable?)trayIcon)?.Dispose();
         trayIcon = null;
         ((IDisposable?)closeSignal)?.Dispose();
@@ -431,6 +510,10 @@ public partial class App : Application
                 break;
             case TrayCommand.ScanNow:
                 shellWindow?.Bring(AppPage.Clean, NavigationParameters.StartScan);
+                break;
+            case TrayCommand.Notifications:
+                shellWindow?.Bring(null, null);
+                shellWindow?.OpenNotifications();
                 break;
             case TrayCommand.Settings:
                 shellWindow?.Bring(AppPage.Settings, null);

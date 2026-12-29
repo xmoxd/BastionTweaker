@@ -37,12 +37,15 @@ public sealed partial class ShellWindow : Window
     public ShellViewModel ViewModel { get; }
 
     public StartupNoticesViewModel Notices { get; }
+
+    public NotificationHistoryViewModel History { get; }
     #endregion
 
-    public ShellWindow(ShellViewModel viewModel, StartupNoticesViewModel notices, NavigationService navigation, OptionalFeatureRunner features, LaunchRequest launch)
+    public ShellWindow(ShellViewModel viewModel, StartupNoticesViewModel notices, NotificationHistoryViewModel history, NavigationService navigation, OptionalFeatureRunner features, LaunchRequest launch)
     {
         ViewModel = viewModel;
         Notices = notices;
+        History = history;
         this.navigation = navigation;
         this.features = features;
         this.launch = launch;
@@ -83,6 +86,20 @@ public sealed partial class ShellWindow : Window
 
         if (isLoaded && page != null)
             navigation.NavigateTo(page.Value, parameter);
+    }
+
+    /// <summary>
+    /// Opens Notification history under the bell, once the window can show it.
+    /// </summary>
+    public void OpenNotifications()
+    {
+        if (isLoaded)
+        {
+            NotificationsFlyout.ShowAt(NotificationsBell);
+            return;
+        }
+
+        RootGrid.Loaded += OnRootLoadedOpenNotifications;
     }
 
     /// <summary>
@@ -134,6 +151,20 @@ public sealed partial class ShellWindow : Window
         pendingParameter = null;
         Notices.Start();
         _ = CheckTweaksAsync();
+    }
+
+    private void OnRootLoadedOpenNotifications(object sender, RoutedEventArgs e)
+    {
+        RootGrid.Loaded -= OnRootLoadedOpenNotifications;
+        DispatcherQueue.TryEnqueue(() => NotificationsFlyout.ShowAt(NotificationsBell));
+    }
+
+    /// <summary>
+    /// The settings link opens a page, so the history closes first.
+    /// </summary>
+    private void OnNotificationSettingsClick(object sender, RoutedEventArgs e)
+    {
+        NotificationsFlyout.Hide();
     }
 
     private void OnNoticesChanged(object? sender, NotifyCollectionChangedEventArgs e)

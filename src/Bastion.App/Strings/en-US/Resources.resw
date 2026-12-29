@@ -7026,4 +7026,124 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <value>Locks the vault as soon as the window closes to the notification area.</value>
     <comment>Setting description.</comment>
   </data>
+  <data name="Notification_AppName" xml:space="preserve">
+    <value>Bastion Tweaker</value>
+    <comment>Shown at the top of Bastion's notification card.</comment>
+  </data>
+  <data name="Notification_Now" xml:space="preserve">
+    <value>now</value>
+    <comment>When a notification card came.</comment>
+  </data>
+  <data name="Notification_ShowDetails" xml:space="preserve">
+    <value>Show details</value>
+    <comment>Opens a notification card's longer explanation.</comment>
+  </data>
+  <data name="Notification_HideDetails" xml:space="preserve">
+    <value>Hide details</value>
+    <comment>Closes a notification card's longer explanation.</comment>
+  </data>
+  <data name="Notifications_Today" xml:space="preserve">
+    <value>Today</value>
+    <comment>Notification history group.</comment>
+  </data>
+  <data name="Notifications_Yesterday" xml:space="preserve">
+    <value>Yesterday</value>
+    <comment>Notification history group.</comment>
+  </data>
+  <data name="Notifications_NewCount" xml:space="preserve">
+    <value>{0} new</value>
+    <comment>Unread notifications, beside Notifications in the notification area menu. {0} is the number.</comment>
+  </data>
+  <data name="Tray_Notifications" xml:space="preserve">
+    <value>Notifications</value>
+    <comment>Notification area menu: opens Notification history.</comment>
+  </data>
+  <data name="Tray_TipUnread" xml:space="preserve">
+    <value>Bastion Tweaker: {0} new notifications</value>
+    <comment>Shown when the pointer rests on the icon while notifications are unread. {0} is the number.</comment>
+  </data>
+  <data name="Notification_VaultLockedTitle" xml:space="preserve">
+    <value>Vault locked</value>
+    <comment>Notification history.</comment>
+  </data>
+  <data name="Notification_VaultLockedText" xml:space="preserve">
+    <value>Bastion was hidden in the notification area.</value>
+    <comment>Notification history.</comment>
+  </data>
+  <data name="Notification_OpenClean" xml:space="preserve">
+    <value>Open Clean</value>
+    <comment>Notification action: opens the Clean page.</comment>
+  </data>
+  <data name="Data_Notifications" xml:space="preserve">
+    <value>your notification history</value>
+    <comment>Data name in the notice that a file could not be read.</comment>
+  </data>
+  <data name="NotificationsHeader.Text" xml:space="preserve">
+    <value>Notifications</value>
+    <comment>Notification history heading.</comment>
+  </data>
+  <data name="NotificationsMarkAllRead.Content" xml:space="preserve">
+    <value>Mark all as read</value>
+    <comment>Notification history button.</comment>
+  </data>
+  <data name="NotificationsClearAll.Content" xml:space="preserve">
+    <value>Clear all</value>
+    <comment>Notification history button: removes every notification.</comment>
+  </data>
+  <data name="NotificationsSettingsText.Text" xml:space="preserve">
+    <value>Notification settings</value>
+    <comment>Notification history link: opens Settings.</comment>
+  </data>
+  <data name="NotificationsEmpty.Text" xml:space="preserve">
+    <value>Nothing yet. Bastion lists its own events here: updates, automatic scans and problems that need you.</value>
+    <comment>Notification history with no notifications.</comment>
+  </data>
+  <data name="NotificationsBell.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Notifications</value>
+    <comment>Title bar button tooltip.</comment>
+  </data>
+  <data name="NotificationsBell.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Notifications</value>
+    <comment>Title bar button, for screen readers.</comment>
+  </data>
+  <data name="NotificationCardClose.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Close</value>
+    <comment>Notification card close button tooltip.</comment>
+  </data>
+  <data name="NotificationCardClose.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Close</value>
+    <comment>Notification card close button, for screen readers.</comment>
+  </data>
+  <data name="SettingsSectionNotifications.Text" xml:space="preserve">
+    <value>Notifications</value>
+    <comment>Settings section heading.</comment>
+  </data>
+  <data name="SettingsNotificationCards.Header" xml:space="preserve">
+    <value>Bastion’s own notification cards</value>
+    <comment>Setting.</comment>
+  </data>
+  <data name="SettingsNotificationCards.Description" xml:space="preserve">
+    <value>Updates and problems that need a decision appear as a card above the clock. Simple ones use Windows notifications.</value>
+    <comment>Setting description.</comment>
+  </data>
+  <data name="SettingsQuietFullScreen.Header" xml:space="preserve">
+    <value>Quiet during games and full-screen apps</value>
+    <comment>Setting.</comment>
+  </data>
+  <data name="SettingsQuietFullScreen.Description" xml:space="preserve">
+    <value>Cards wait until you leave the game. Windows Do not disturb is always respected.</value>
+    <comment>Setting description.</comment>
+  </data>
+  <data name="SettingsNotificationHistory.Header" xml:space="preserve">
+    <value>Notification history</value>
+    <comment>Setting.</comment>
+  </data>
+  <data name="SettingsNotificationHistory.Description" xml:space="preserve">
+    <value>Bastion’s last 50 notifications, newest first.</value>
+    <comment>Setting description.</comment>
+  </data>
+  <data name="SettingsOpenHistory.Content" xml:space="preserve">
+    <value>Open</value>
+    <comment>Opens Notification history.</comment>
+  </data>
 </root>

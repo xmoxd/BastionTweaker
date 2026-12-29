@@ -27,5 +27,6 @@ public enum DataKind
     ShownReminders,
     PersonalHistory,
     VaultState,
-    VaultSettings
+    VaultSettings,
+    NotificationHistory
 }

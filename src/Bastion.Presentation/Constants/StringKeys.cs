@@ -1288,5 +1288,18 @@ public static class StringKeys
     public const string SettingsStartAtSignInDetail = "Settings_StartAtSignInDetail";
     public const string SettingsStartAtSignInNeedsInstall = "Settings_StartAtSignInNeedsInstall";
     public const string SettingsStartAtSignInFailed = "Settings_StartAtSignInFailed";
+    public const string NotificationAppName = "Notification_AppName";
+    public const string NotificationNow = "Notification_Now";
+    public const string NotificationShowDetails = "Notification_ShowDetails";
+    public const string NotificationHideDetails = "Notification_HideDetails";
+    public const string NotificationsToday = "Notifications_Today";
+    public const string NotificationsYesterday = "Notifications_Yesterday";
+    public const string NotificationsNewCount = "Notifications_NewCount";
+    public const string TrayNotifications = "Tray_Notifications";
+    public const string TrayTipUnread = "Tray_TipUnread";
+    public const string NotificationVaultLockedTitle = "Notification_VaultLockedTitle";
+    public const string NotificationVaultLockedText = "Notification_VaultLockedText";
+    public const string NotificationOpenClean = "Notification_OpenClean";
+    public const string DataNotifications = "Data_Notifications";
     #endregion
 }

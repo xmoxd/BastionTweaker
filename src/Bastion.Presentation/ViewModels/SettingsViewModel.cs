@@ -129,6 +129,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         ThemeIndex = Math.Max(0, Array.IndexOf(themes, settings.Theme));
         ShowAutoScans();
         ShowBackground(settings);
+        ShowNotifications(settings);
         isLoading = false;
 
         ShowBuildFolders(settings);

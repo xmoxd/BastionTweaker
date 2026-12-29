@@ -48,5 +48,17 @@ public sealed record AppSettings
     /// Set once the person has been told that closing the window keeps Bastion running.
     /// </summary>
     public bool BackgroundNoticeShown { get; init; }
+
+    /// <summary>
+    /// Updates and problems that need a decision show as Bastion's own card above the clock;
+    /// off, they use Windows notifications. On by default.
+    /// </summary>
+    public bool NotificationCards { get; init; } = true;
+
+    /// <summary>
+    /// Cards wait while a game or a full-screen app is in front. Windows' Do not disturb is
+    /// respected whatever this says. On by default.
+    /// </summary>
+    public bool QuietDuringFullScreen { get; init; } = true;
     #endregion
 }

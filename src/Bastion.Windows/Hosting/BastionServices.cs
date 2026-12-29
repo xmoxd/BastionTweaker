@@ -11,6 +11,7 @@ using Bastion.Windows.Graphics;
 using Bastion.Windows.Health;
 using Bastion.Windows.Install;
 using Bastion.Windows.Machine;
+using Bastion.Windows.Notifications;
 using Bastion.Windows.Personal;
 using Bastion.Windows.Processes;
 using Bastion.Windows.Secrets;
@@ -343,6 +344,19 @@ public static class BastionServices
         services.AddSingleton<IAppUninstaller, WindowsAppUninstaller>();
         services.AddSingleton<IAppJournal, AppJournal>();
         services.AddSingleton<AppManager>();
+        return services;
+    }
+
+    /// <summary>
+    /// Notification history and Windows' quiet state, for Bastion's own notifications.
+    /// </summary>
+    public static IServiceCollection AddBastionNotifications(this IServiceCollection services)
+    {
+        services.AddTrustedData();
+        services.AddDataResets();
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<INotificationHistoryStore, NotificationHistoryStore>();
+        services.TryAddSingleton<INotificationQuietState, WindowsNotificationQuietState>();
         return services;
     }
 

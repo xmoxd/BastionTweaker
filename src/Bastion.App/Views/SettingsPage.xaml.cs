@@ -41,5 +41,13 @@ public sealed partial class SettingsPage : Page
         if (sender is RadioButton option && option.Tag is string tag)
             ViewModel.ThemeIndex = int.Parse(tag, CultureInfo.InvariantCulture);
     }
+
+    /// <summary>
+    /// Notification history lives under the bell in the title bar, so Open shows it there.
+    /// </summary>
+    private void OnOpenHistoryClick(object sender, RoutedEventArgs e)
+    {
+        App.GetService<ShellWindow>().OpenNotifications();
+    }
     #endregion
 }
