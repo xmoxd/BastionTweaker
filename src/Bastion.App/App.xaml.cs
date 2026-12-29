@@ -153,6 +153,7 @@ public partial class App : Application
         collection.AddBastionGraphics();
         collection.AddBastionHealthSnapshots(healthSnapshotDelay);
         collection.AddBastionNotifications();
+        collection.AddBastionUpdates();
         collection.AddSingleton(provider => new VaultStore(provider.GetRequiredService<IVaultStorage>(), provider.GetRequiredService<TimeProvider>(), KdfCalibrator.Calibrate));
         collection.AddSingleton<VaultLock>();
         collection.AddSingleton<WindowsClipboard>();
@@ -194,6 +195,8 @@ public partial class App : Application
         collection.AddSingleton<INotificationActionRunner, NotificationActionRunner>();
         collection.AddSingleton<NotificationHistoryViewModel>();
         collection.AddSingleton<NotificationCardHost>();
+        collection.AddSingleton(provider => ActivatorUtilities.CreateInstance<UpdateCenter>(provider, UpdateCenter.RunningVersion()));
+        collection.AddSingleton<UpdatesViewModel>();
         collection.AddSingleton<ShellWindow>();
 
         if (isSampleData)
@@ -275,6 +278,7 @@ public partial class App : Application
         center.Changed += OnNotificationsChanged;
         ImportScanSummary();
         UpdateTrayTip();
+        GetService<UpdateCenter>().InstallStarted += OnInstallStarted;
     }
 
     private void UpdateTrayTip()
@@ -297,6 +301,7 @@ public partial class App : Application
             TrayMenuItem.Separator,
             new TrayMenuItem((int)TrayCommand.LockVault, strings.GetString(StringKeys.TrayLockVault), isUnlocked, false),
             new TrayMenuItem((int)TrayCommand.ScanNow, strings.GetString(StringKeys.TrayScanNow), true, false),
+            new TrayMenuItem((int)TrayCommand.CheckForUpdates, strings.GetString(StringKeys.TrayCheckForUpdates), !GetService<UpdateCenter>().IsBusy, false),
             new TrayMenuItem((int)TrayCommand.Notifications, notifications, true, false),
             TrayMenuItem.Separator,
             new TrayMenuItem((int)TrayCommand.Settings, strings.GetString(StringKeys.TraySettings), true, false),
@@ -425,7 +430,33 @@ public partial class App : Application
         vaultTicks++;
 
         if (vaultTicks % ScanImportTicks == 0)
+        {
             ImportScanSummary();
+            CheckForUpdatesWhenDue();
+        }
+    }
+
+    /// <summary>
+    /// The daily update check. A settings file that cannot be read waits for the next minute.
+    /// </summary>
+    private static async void CheckForUpdatesWhenDue()
+    {
+        try
+        {
+            await GetService<UpdateCenter>().TickAsync();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    /// <summary>
+    /// The checked setup program runs now and asks Bastion to close; quitting at once lets
+    /// it install without waiting, and it opens Bastion again afterwards.
+    /// </summary>
+    private void OnInstallStarted(object? sender, EventArgs e)
+    {
+        Quit();
     }
 
     /// <summary>
@@ -514,6 +545,10 @@ public partial class App : Application
             case TrayCommand.Notifications:
                 shellWindow?.Bring(null, null);
                 shellWindow?.OpenNotifications();
+                break;
+            case TrayCommand.CheckForUpdates:
+                shellWindow?.Bring(AppPage.Settings, null);
+                GetService<UpdatesViewModel>().StartCheck();
                 break;
             case TrayCommand.Settings:
                 shellWindow?.Bring(AppPage.Settings, null);

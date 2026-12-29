@@ -9,6 +9,7 @@ public enum TrayCommand
     Open,
     LockVault,
     ScanNow,
+    CheckForUpdates,
     Notifications,
     Settings,
     Quit

@@ -13,11 +13,14 @@ public sealed partial class SettingsPage : Page
 {
     #region Properties
     public SettingsViewModel ViewModel { get; }
+
+    public UpdatesViewModel Updates { get; }
     #endregion
 
     public SettingsPage()
     {
         ViewModel = App.GetService<SettingsViewModel>();
+        Updates = App.GetService<UpdatesViewModel>();
         InitializeComponent();
     }
 
@@ -25,6 +28,7 @@ public sealed partial class SettingsPage : Page
     protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        Updates.Load();
         await ViewModel.LoadAsync(CancellationToken.None);
         RadioButton[] options = [SystemThemeOption, LightThemeOption, DarkThemeOption];
         options[ViewModel.ThemeIndex].IsChecked = true;

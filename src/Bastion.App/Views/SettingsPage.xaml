@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Figma: Screens / Settings. Cleaning (exclusions, build folders), Automatic scans, Running in the background, Notifications, Appearance (theme) and About, as CommunityToolkit settings cards. -->
+<!-- Figma: Screens / Settings. Cleaning (exclusions, build folders), Automatic scans, Running in the background, Notifications, Appearance (theme), Updates and About, as CommunityToolkit settings cards. -->
 <Page
     x:Class="Bastion.App.Views.SettingsPage"
     NavigationCacheMode="Required"
@@ -139,6 +139,81 @@
             <RadioButton x:Name="DarkThemeOption" x:Uid="SettingsThemeDark" AutomationProperties.AutomationId="ThemeDark" MinWidth="110" GroupName="Theme" Tag="2" Checked="OnThemeOptionChecked" />
           </StackPanel>
         </Border>
+      </StackPanel>
+
+      <!-- Figma: Settings - Update available, Settings - Downloading. -->
+      <StackPanel Spacing="4">
+        <TextBlock x:Uid="SettingsSectionUpdates" Style="{StaticResource BodyStrongTextBlockStyle}" />
+        <toolkit:SettingsCard AutomationProperties.AutomationId="SettingsUpdateStatus" Header="{x:Bind Updates.Title, Mode=OneWay}" Description="{x:Bind Updates.Detail, Mode=OneWay}">
+          <toolkit:SettingsCard.HeaderIcon>
+            <FontIcon Glyph="{x:Bind Updates.Glyph, Mode=OneWay}" />
+          </toolkit:SettingsCard.HeaderIcon>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button x:Uid="SettingsCheckForUpdates" AutomationProperties.AutomationId="SettingsCheckForUpdates" MinWidth="120" Visibility="{x:Bind Updates.ShowCheck, Mode=OneWay}" IsEnabled="{x:Bind Updates.CanCheck, Mode=OneWay}" Command="{x:Bind Updates.CheckCommand}" />
+            <Button AutomationProperties.AutomationId="SettingsInstallUpdate" MinWidth="120" Style="{StaticResource AccentButtonStyle}" Content="{x:Bind Updates.InstallText, Mode=OneWay}" Visibility="{x:Bind Updates.ShowInstall, Mode=OneWay}" Command="{x:Bind Updates.InstallCommand}" />
+            <Button x:Uid="SettingsCancelUpdate" AutomationProperties.AutomationId="SettingsCancelUpdate" MinWidth="96" Visibility="{x:Bind Updates.ShowCancel, Mode=OneWay}" Command="{x:Bind Updates.InstallCancelCommand}" />
+          </StackPanel>
+        </toolkit:SettingsCard>
+        <Border
+            Padding="44,16,16,14"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}"
+            Visibility="{x:Bind Updates.ShowNotes, Mode=OneWay}">
+          <StackPanel Spacing="8">
+            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Updates.NotesTitle, Mode=OneWay}" />
+            <ItemsControl ItemsSource="{x:Bind Updates.Highlights}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Grid Margin="0,3,0,3" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="•" />
+                    <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{x:Bind}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <HyperlinkButton x:Uid="SettingsUpdateReleasePage" AutomationProperties.AutomationId="SettingsUpdateReleasePage" Margin="0,2,0,0" Command="{x:Bind Updates.OpenReleasePageCommand}" />
+            <TextBlock x:Uid="SettingsUpdateNotesFooter" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <Border
+            Padding="44,16,16,14"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource OverlayCornerRadius}"
+            Visibility="{x:Bind Updates.ShowProgress, Mode=OneWay}">
+          <StackPanel Spacing="8">
+            <ProgressBar AutomationProperties.AutomationId="SettingsUpdateProgress" Maximum="100" Value="{x:Bind Updates.ProgressValue, Mode=OneWay}" />
+            <ItemsControl ItemsSource="{x:Bind Updates.Steps}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="viewModels:UpdateStepViewModel">
+                  <Grid Margin="0,3,0,3" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon FontSize="12" Glyph="{x:Bind Glyph}" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Visibility="{x:Bind IsCurrent}" />
+                    <FontIcon FontSize="12" Glyph="{x:Bind Glyph}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind IsNotCurrent}" />
+                    <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{x:Bind Text}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock x:Uid="SettingsUpdateProgressFooter" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <toolkit:SettingsCard x:Uid="SettingsCheckAutomatically">
+          <toolkit:SettingsCard.HeaderIcon>
+            <FontIcon Glyph="&#xE896;" />
+          </toolkit:SettingsCard.HeaderIcon>
+          <ToggleSwitch AutomationProperties.AutomationId="SettingsCheckAutomatically" IsOn="{x:Bind Updates.CheckAutomatically, Mode=TwoWay}" />
+        </toolkit:SettingsCard>
       </StackPanel>
 
       <StackPanel Spacing="4">

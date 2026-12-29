@@ -9,7 +9,8 @@
 ; Pages: Welcome, Licence (MIT), Options, Installing, Finish.
 ;
 ; Silent use, for scripts:
-;   BastionTweaker-<version>-setup-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART [/MERGETASKS="desktopicon"]
+;   BastionTweaker-<version>-setup-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART [/MERGETASKS="desktopicon"] [/OPENBASTION]
+; /OPENBASTION opens Bastion when setup finishes; Bastion's own update passes it.
 ;   "C:\Program Files\Bastion Tweaker\Uninstall\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES [/REMOVEDATA]
 ;
 ; Exit codes beyond Inno Setup's own: 20 when the installed folder fails Bastion's own
@@ -449,10 +450,11 @@ begin
       RunAgent('refresh-tasks');
   end;
 
-  if (CurStep = ssDone) and not WizardSilent and WizardIsTaskSelected('startapp') and not FolderCheckFailed then
+  if (CurStep = ssDone) and not FolderCheckFailed and ((not WizardSilent and WizardIsTaskSelected('startapp')) or HasParameter('/OPENBASTION')) then
   begin
     { Bastion needs administrator rights, which setup already has, so starting it from
-      here asks for no second permission. }
+      here asks for no second permission. Bastion's own update runs setup silently with
+      /OPENBASTION, so Bastion opens again once the update is installed. }
     if not Exec(ExpandConstant('{app}\{#AppExe}'), '', ExpandConstant('{app}'), SW_SHOWNORMAL, ewNoWait, ResultCode) then
       Log('Could not start Bastion: ' + SysErrorMessage(ResultCode));
   end;

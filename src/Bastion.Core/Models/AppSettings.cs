@@ -60,5 +60,16 @@ public sealed record AppSettings
     /// respected whatever this says. On by default.
     /// </summary>
     public bool QuietDuringFullScreen { get; init; } = true;
+
+    /// <summary>
+    /// Looks for a new release on GitHub once a day. Bastion asks before it downloads or
+    /// installs anything. On by default.
+    /// </summary>
+    public bool CheckForUpdatesAutomatically { get; init; } = true;
+
+    /// <summary>
+    /// When GitHub last answered the update check; the default value means never.
+    /// </summary>
+    public DateTimeOffset LastUpdateCheck { get; init; }
     #endregion
 }

@@ -27,6 +27,7 @@ using Bastion.Windows.Storage.Sources;
 using Bastion.Windows.Subscriptions;
 using Bastion.Windows.Tweaks;
 using Bastion.Windows.Unlock;
+using Bastion.Windows.Updates;
 using Bastion.Windows.UserFiles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -357,6 +358,19 @@ public static class BastionServices
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<INotificationHistoryStore, NotificationHistoryStore>();
         services.TryAddSingleton<INotificationQuietState, WindowsNotificationQuietState>();
+        return services;
+    }
+
+    /// <summary>
+    /// Updates from the releases on GitHub: the check, the download into Bastion's own data
+    /// folder with its SHA-256 check, and the setup program's start.
+    /// </summary>
+    public static IServiceCollection AddBastionUpdates(this IServiceCollection services)
+    {
+        services.AddTrustedData();
+        services.TryAddSingleton<IReleaseSource, GitHubReleaseSource>();
+        services.TryAddSingleton<IUpdateDownloader, UpdateDownloader>();
+        services.TryAddSingleton<ISetupLauncher, SetupLauncher>();
         return services;
     }
 

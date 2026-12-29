@@ -7146,4 +7146,220 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <value>Open</value>
     <comment>Opens Notification history.</comment>
   </data>
+  <data name="SettingsSectionUpdates.Text" xml:space="preserve">
+    <value>Updates</value>
+    <comment>Section heading.</comment>
+  </data>
+  <data name="SettingsCheckForUpdates.Content" xml:space="preserve">
+    <value>Check for updates</value>
+    <comment>Button: asks GitHub for the latest release now.</comment>
+  </data>
+  <data name="SettingsCancelUpdate.Content" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Button: stops the update's download.</comment>
+  </data>
+  <data name="SettingsUpdateReleasePage.Content" xml:space="preserve">
+    <value>Release page on GitHub</value>
+    <comment>Link to the newer release's page.</comment>
+  </data>
+  <data name="SettingsUpdateNotesFooter.Text" xml:space="preserve">
+    <value>Bastion closes, installs the update and opens again. It takes about a minute; your settings and vault stay as they are.</value>
+    <comment>Under the release notes.</comment>
+  </data>
+  <data name="SettingsUpdateProgressFooter.Text" xml:space="preserve">
+    <value>If the file does not match, Bastion deletes it and changes nothing.</value>
+    <comment>Under the download's steps.</comment>
+  </data>
+  <data name="SettingsCheckAutomatically.Header" xml:space="preserve">
+    <value>Check for updates automatically</value>
+    <comment>Setting.</comment>
+  </data>
+  <data name="SettingsCheckAutomatically.Description" xml:space="preserve">
+    <value>Once a day. Bastion asks before it downloads or installs anything.</value>
+    <comment>Setting description.</comment>
+  </data>
+  <data name="Tray_CheckForUpdates" xml:space="preserve">
+    <value>Check for updates</value>
+    <comment>Notification area menu line.</comment>
+  </data>
+  <data name="Updates_UpToDateTitle" xml:space="preserve">
+    <value>Bastion {0} is up to date</value>
+    <comment>{0} is the running version, such as 0.7.0.</comment>
+  </data>
+  <data name="Updates_NotCheckedTitle" xml:space="preserve">
+    <value>Bastion {0}</value>
+    <comment>{0} is the running version; shown before the first update check.</comment>
+  </data>
+  <data name="Updates_LastChecked" xml:space="preserve">
+    <value>Last checked {0}. Updates come from the releases on github.com/xmoxd/BastionTweaker.</value>
+    <comment>{0} is when, such as today at 09:14.</comment>
+  </data>
+  <data name="Updates_NotCheckedDetail" xml:space="preserve">
+    <value>Not checked yet. Updates come from the releases on github.com/xmoxd/BastionTweaker.</value>
+    <comment>Before the first update check.</comment>
+  </data>
+  <data name="Updates_CheckedToday" xml:space="preserve">
+    <value>today at {0}</value>
+    <comment>{0} is the time.</comment>
+  </data>
+  <data name="Updates_CheckedYesterday" xml:space="preserve">
+    <value>yesterday at {0}</value>
+    <comment>{0} is the time.</comment>
+  </data>
+  <data name="Updates_CheckedOn" xml:space="preserve">
+    <value>on {0} at {1}</value>
+    <comment>{0} is the date, {1} the time.</comment>
+  </data>
+  <data name="Updates_CheckingTitle" xml:space="preserve">
+    <value>Checking for updates…</value>
+    <comment>While GitHub is asked.</comment>
+  </data>
+  <data name="Updates_CheckingDetail" xml:space="preserve">
+    <value>Asking github.com/xmoxd/BastionTweaker for its latest release.</value>
+    <comment>While GitHub is asked.</comment>
+  </data>
+  <data name="Updates_AvailableTitle" xml:space="preserve">
+    <value>Bastion {0} is available</value>
+    <comment>{0} is the newer version.</comment>
+  </data>
+  <data name="Updates_AvailableDetail" xml:space="preserve">
+    <value>You have {0}. Setup program {1}, from the GitHub release published {2}.</value>
+    <comment>{0} is the running version, {1} the setup program's size, {2} the release date.</comment>
+  </data>
+  <data name="Updates_DownloadingTitle" xml:space="preserve">
+    <value>Downloading Bastion {0}</value>
+    <comment>{0} is the newer version.</comment>
+  </data>
+  <data name="Updates_DownloadingDetail" xml:space="preserve">
+    <value>{0} of {1} · about {2} left</value>
+    <comment>{0} received, {1} the whole size, {2} the time left.</comment>
+  </data>
+  <data name="Updates_DownloadingDetailNoTime" xml:space="preserve">
+    <value>{0} of {1}</value>
+    <comment>{0} received, {1} the whole size.</comment>
+  </data>
+  <data name="Updates_Seconds" xml:space="preserve">
+    <value>{0} seconds</value>
+    <comment>Time left in a download.</comment>
+  </data>
+  <data name="Updates_InstallingTitle" xml:space="preserve">
+    <value>Installing Bastion {0}</value>
+    <comment>{0} is the newer version.</comment>
+  </data>
+  <data name="Updates_InstallingDetail" xml:space="preserve">
+    <value>Bastion closes now and opens again in about a minute.</value>
+    <comment>While the setup program starts.</comment>
+  </data>
+  <data name="Updates_CheckFailedTitle" xml:space="preserve">
+    <value>Could not check for updates</value>
+    <comment>The update check did not work.</comment>
+  </data>
+  <data name="Updates_CheckFailedDetail" xml:space="preserve">
+    <value>{0} Bastion tries again later.</value>
+    <comment>{0} is the reason.</comment>
+  </data>
+  <data name="Updates_DownloadFailedTitle" xml:space="preserve">
+    <value>The update could not be downloaded</value>
+    <comment>The download did not work.</comment>
+  </data>
+  <data name="Updates_DownloadFailedDetail" xml:space="preserve">
+    <value>{0} Nothing on this PC changed.</value>
+    <comment>{0} is the reason.</comment>
+  </data>
+  <data name="Updates_MismatchTitle" xml:space="preserve">
+    <value>The update could not be installed</value>
+    <comment>The file did not match GitHub's fingerprint.</comment>
+  </data>
+  <data name="Updates_MismatchDetail" xml:space="preserve">
+    <value>The downloaded file did not match the one GitHub published, so Bastion deleted it. Nothing on this PC changed.</value>
+    <comment>The file did not match GitHub's fingerprint.</comment>
+  </data>
+  <data name="Updates_ProblemOffline" xml:space="preserve">
+    <value>GitHub could not be reached.</value>
+    <comment>Reason.</comment>
+  </data>
+  <data name="Updates_ProblemRefused" xml:space="preserve">
+    <value>GitHub did not answer the request ({0}).</value>
+    <comment>Reason; {0} is the status, such as 403 Forbidden.</comment>
+  </data>
+  <data name="Updates_ProblemBadRelease" xml:space="preserve">
+    <value>GitHub's latest release is not one Bastion can install.</value>
+    <comment>Reason.</comment>
+  </data>
+  <data name="Updates_ProblemNoFingerprint" xml:space="preserve">
+    <value>GitHub published no SHA-256 fingerprint for the setup program, so Bastion cannot check it.</value>
+    <comment>Reason.</comment>
+  </data>
+  <data name="Updates_ProblemDisk" xml:space="preserve">
+    <value>The file could not be saved: {0}</value>
+    <comment>Reason; {0} is what Windows said.</comment>
+  </data>
+  <data name="Updates_ProblemSetup" xml:space="preserve">
+    <value>The setup program did not start: {0}</value>
+    <comment>Reason; {0} is what Windows said.</comment>
+  </data>
+  <data name="Updates_Install" xml:space="preserve">
+    <value>Download and install</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Updates_TryAgain" xml:space="preserve">
+    <value>Try again</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Updates_NotesTitle" xml:space="preserve">
+    <value>What’s new in {0}</value>
+    <comment>{0} is the newer version.</comment>
+  </data>
+  <data name="Updates_StepFound" xml:space="preserve">
+    <value>Found {0} on GitHub</value>
+    <comment>Download step; {0} is the newer version.</comment>
+  </data>
+  <data name="Updates_StepDownload" xml:space="preserve">
+    <value>Downloading the setup program</value>
+    <comment>Download step.</comment>
+  </data>
+  <data name="Updates_StepCheck" xml:space="preserve">
+    <value>Check that the file matches the SHA-256 fingerprint GitHub published for it</value>
+    <comment>Download step.</comment>
+  </data>
+  <data name="Updates_StepInstall" xml:space="preserve">
+    <value>Close Bastion, install the update and open Bastion again</value>
+    <comment>Download step.</comment>
+  </data>
+  <data name="Notification_UpdateReadyTitle" xml:space="preserve">
+    <value>Bastion {0} is ready to install</value>
+    <comment>Card title; {0} is the newer version.</comment>
+  </data>
+  <data name="Notification_UpdateReadyText" xml:space="preserve">
+    <value>Bastion restarts to finish, in about a minute.</value>
+    <comment>Card text.</comment>
+  </data>
+  <data name="Notification_InstallNow" xml:space="preserve">
+    <value>Install now</value>
+    <comment>Card button.</comment>
+  </data>
+  <data name="Notification_Later" xml:space="preserve">
+    <value>Later</value>
+    <comment>Card button.</comment>
+  </data>
+  <data name="Notification_WhatsNew" xml:space="preserve">
+    <value>What’s new</value>
+    <comment>Card button: opens the release page.</comment>
+  </data>
+  <data name="Notification_UpdateFailedTitle" xml:space="preserve">
+    <value>The update could not be installed</value>
+    <comment>Card title.</comment>
+  </data>
+  <data name="Notification_UpdateFailedDetails" xml:space="preserve">
+    <value>Expected SHA-256 {0}, got {1}. A network filter or a broken download can cause this. Bastion tries again tomorrow.</value>
+    <comment>Card details; {0} and {1} are shortened fingerprints.</comment>
+  </data>
+  <data name="Notification_TryAgain" xml:space="preserve">
+    <value>Try again</value>
+    <comment>Card button.</comment>
+  </data>
+  <data name="Notification_ReleasePage" xml:space="preserve">
+    <value>Release page</value>
+    <comment>Card button.</comment>
+  </data>
 </root>

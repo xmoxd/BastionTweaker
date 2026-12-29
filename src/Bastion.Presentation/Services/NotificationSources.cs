@@ -17,6 +17,9 @@ public static class NotificationSources
     private const string CleanPage = "clean";
     private const string SettingsPage = "settings";
     private const string ScanKeyPrefix = "scan:";
+    private const string UpdateKeyPrefix = "update:";
+    private const int FingerprintStart = 4;
+    private const int FingerprintEnd = 5;
     #endregion
 
     #region Static Fields
@@ -58,6 +61,46 @@ public static class NotificationSources
         NotificationAction open = new NotificationAction { Text = strings.GetString(StringKeys.NotificationOpenClean), Command = NotificationCommand.OpenPage, Argument = CleanPage };
         string key = ScanKeyPrefix + summary.FinishedAt.UtcTicks.ToString(CultureInfo.InvariantCulture);
         return new NotificationRecord { Topic = NotificationTopic.Scan, Level = NotificationLevel.Quiet, Title = AutoScanNotificationText.Title(summary), Body = AutoScanNotificationText.Body(summary), CreatedAt = summary.FinishedAt, Actions = [open], SourceKey = key };
+    }
+
+    /// <summary>
+    /// The daily check found a newer release: a card with Install now, Later and What's
+    /// new, once per version. The notes' points are behind Show details.
+    /// </summary>
+    public static NotificationRecord UpdateReady(ReleaseInfo release, ILocalizedStrings strings)
+    {
+        DisplayFormatter formatter = new DisplayFormatter(strings);
+        string version = release.Version.ToString(3);
+        string restart = formatter.GetString(StringKeys.NotificationUpdateReadyText);
+        string body = release.Summary.Length > 0 ? release.Summary + " " + restart : restart;
+        string details = string.Join(Environment.NewLine, release.Highlights.Select(point => "• " + point));
+        NotificationAction install = new NotificationAction { Text = formatter.GetString(StringKeys.NotificationInstallNow), Command = NotificationCommand.InstallUpdate };
+        NotificationAction later = new NotificationAction { Text = formatter.GetString(StringKeys.NotificationLater), Command = NotificationCommand.Dismiss };
+        NotificationAction whatsNew = new NotificationAction { Text = formatter.GetString(StringKeys.NotificationWhatsNew), Command = NotificationCommand.OpenReleasePage };
+        return new NotificationRecord { Topic = NotificationTopic.Update, Level = NotificationLevel.Important, Title = formatter.Format(StringKeys.NotificationUpdateReadyTitle, version), Body = body, Details = details, Actions = [install, later, whatsNew], SourceKey = UpdateKeyPrefix + version };
+    }
+
+    /// <summary>
+    /// The downloaded setup program did not match GitHub's fingerprint and was deleted: a
+    /// card that stays, with Try again and the release page.
+    /// </summary>
+    public static NotificationRecord UpdateMismatch(string expected, string actual, ILocalizedStrings strings)
+    {
+        DisplayFormatter formatter = new DisplayFormatter(strings);
+        NotificationAction retry = new NotificationAction { Text = formatter.GetString(StringKeys.NotificationTryAgain), Command = NotificationCommand.InstallUpdate };
+        NotificationAction page = new NotificationAction { Text = formatter.GetString(StringKeys.NotificationReleasePage), Command = NotificationCommand.OpenReleasePage };
+        return new NotificationRecord { Topic = NotificationTopic.Update, Level = NotificationLevel.Critical, Title = formatter.GetString(StringKeys.NotificationUpdateFailedTitle), Body = formatter.GetString(StringKeys.UpdatesMismatchDetail), Details = formatter.Format(StringKeys.NotificationUpdateFailedDetails, ShortFingerprint(expected), ShortFingerprint(actual)), Actions = [retry, page] };
+    }
+
+    /// <summary>
+    /// The start and end of a fingerprint, as "ec00…cbf0b", enough to tell two apart.
+    /// </summary>
+    public static string ShortFingerprint(string fingerprint)
+    {
+        if (fingerprint.Length <= FingerprintStart + FingerprintEnd)
+            return fingerprint;
+
+        return string.Concat(fingerprint.AsSpan(0, FingerprintStart), "…", fingerprint.AsSpan(fingerprint.Length - FingerprintEnd));
     }
     #endregion
 }

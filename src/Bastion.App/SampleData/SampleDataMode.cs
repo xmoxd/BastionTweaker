@@ -91,6 +91,10 @@ public static class SampleDataMode
         ReplaceWith<IInstallLocation, SampleInstall>(services);
         ReplaceWith<IAutoScanScheduler, SampleInstall>(services);
         ReplaceWith<ISignInStart, SampleInstall>(services);
+        services.AddSingleton<SampleUpdates>();
+        ReplaceWith<IReleaseSource, SampleUpdates>(services);
+        ReplaceWith<IUpdateDownloader, SampleUpdates>(services);
+        ReplaceWith<ISetupLauncher, SampleUpdates>(services);
         Replace<IGraphicsInventorySource>(services, new SampleGraphics());
         services.AddSingleton<SampleGameMachine>();
         ReplaceWith<IGameProcessSystem, SampleGameMachine>(services);
@@ -133,7 +137,9 @@ public static class SampleDataMode
         services.GetRequiredService<IUnlockJournal>().Write(new UnlockChange { Id = Guid.NewGuid().ToString("N"), Kind = UnlockChangeKind.Deleted, Subject = @"C:\Users\alex\Downloads\fabrikam-setup-old.exe", ChangedAt = now.AddDays(-1) });
         services.GetRequiredService<IExclusionStore>().Add(@"C:\Users\alex\source\repos\Fabrikam.Mobile");
         ISettingsStore settingsStore = services.GetRequiredService<ISettingsStore>();
-        settingsStore.Save(settingsStore.Load() with { Gaming = SampleGameMachine.Settings() });
+        // Checked for updates a little while ago, so the daily check does not put a card
+        // up during a sample session; Check for updates still shows a newer version.
+        settingsStore.Save(settingsStore.Load() with { Gaming = SampleGameMachine.Settings(), LastUpdateCheck = now.AddHours(-2) });
         services.GetRequiredService<IActivityJournal>().Write(SampleGameMachine.LastSession(now));
         services.GetRequiredService<SampleHealth>().Seed(services.GetRequiredService<IHealthSnapshotStore>(), now);
         SampleNotifications.Seed(services, now);

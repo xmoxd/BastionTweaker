@@ -18,13 +18,11 @@ public sealed class NotificationActionRunner : INotificationActionRunner
 {
     #region Fields
     private readonly IServiceProvider services;
-    private readonly IShellLauncher shell;
     #endregion
 
-    public NotificationActionRunner(IServiceProvider services, IShellLauncher shell)
+    public NotificationActionRunner(IServiceProvider services)
     {
         this.services = services;
-        this.shell = shell;
     }
 
     #region Public Methods
@@ -36,11 +34,16 @@ public sealed class NotificationActionRunner : INotificationActionRunner
                 Bring(LaunchRequest.ReadPage(LaunchRequest.Scheme + action.Argument) ?? AppPage.Home);
                 break;
             case NotificationCommand.OpenReleasePage:
-                shell.OpenWebPage(SettingsViewModel.ReleasePageUrl);
+                Updates().OpenReleasePageCommand.Execute(null);
                 break;
             case NotificationCommand.CheckForUpdates:
-            case NotificationCommand.InstallUpdate:
                 Bring(AppPage.Settings);
+                Updates().StartCheck();
+                break;
+            case NotificationCommand.InstallUpdate:
+                // On the Settings page, where the download's progress and Cancel are.
+                Bring(AppPage.Settings);
+                Updates().StartInstall();
                 break;
         }
 
@@ -52,6 +55,11 @@ public sealed class NotificationActionRunner : INotificationActionRunner
     private void Bring(AppPage page)
     {
         services.GetRequiredService<ShellWindow>().Bring(page, null);
+    }
+
+    private UpdatesViewModel Updates()
+    {
+        return services.GetRequiredService<UpdatesViewModel>();
     }
     #endregion
 }
