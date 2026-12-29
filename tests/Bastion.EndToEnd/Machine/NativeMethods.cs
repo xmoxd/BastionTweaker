@@ -21,6 +21,13 @@ internal static class NativeMethods
     #endregion
 
     #region Static Methods
+    /// <summary>
+    /// Whether Windows holds notifications back: 2, 3 and 4 for a full-screen app or a
+    /// presentation, 6 for Do not disturb.
+    /// </summary>
+    [DllImport("shell32.dll")]
+    internal static extern int SHQueryUserNotificationState(out int state);
+
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     internal static extern IntPtr SendMessageTimeoutW(IntPtr window, uint message, IntPtr wParam, string lParam, uint flags, uint timeout, out IntPtr result);
 

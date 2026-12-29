@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Bastion.EndToEnd.Machine;
 using Bastion.EndToEnd.Running;
 using Bastion.EndToEnd.Ui;
 using FlaUI.Core.AutomationElements;
@@ -19,6 +20,11 @@ public static class BackgroundSteps
     private const string ProcessKey = "background.process";
     private const string CardClose = "NotificationCardClose";
     private const string CardDetails = "NotificationCardDetails";
+    private const string ImportantTitle = "Automatic scan finished";
+    private const string CriticalTitle = "Automatic scans stopped";
+    private const int DoNotDisturb = 6;
+    private const int FirstQuietState = 2;
+    private const int LastQuietState = 4;
     #endregion
 
     #region Static Fields
@@ -36,7 +42,7 @@ public static class BackgroundSteps
             new E2EStep("background-single", Area, "Starting Bastion again brings the hidden window back", StartAgain),
             new E2EStep("background-history", Area, "Notification history says Bastion is still running", ShowHistory),
             new E2EStep("background-quit", Area, "The close request ends Bastion", Quit),
-            new E2EStep("background-cards", Area, "Bastion's own cards show, open their details and close", ShowCards),
+            new E2EStep("background-cards", Area, "Bastion's own cards show, open their details and close, or wait while Windows is quiet", ShowCards),
             new E2EStep("background-updates", Area, "Settings finds an update on the fictional PC and shows its notes", ShowUpdates),
         ];
     }
@@ -93,6 +99,14 @@ public static class BackgroundSteps
     private static Task ShowCards(StepContext context)
     {
         BastionApp app = context.StartApp("--sample-data --sample-card --sample-critical-card");
+        int quiet = QuietState();
+
+        if (quiet == DoNotDisturb || (quiet >= FirstQuietState && quiet <= LastQuietState))
+        {
+            ExpectCardsToWait(context, app, quiet);
+            return Task.CompletedTask;
+        }
+
         AutomationElement first = FindCard(app, null);
         context.Pass($"the first card shows: {string.Join(" | ", app.Texts(first).Take(3))}");
         app.Click(first.FindFirstDescendant(condition => condition.ByAutomationId(CardClose))!);
@@ -107,12 +121,13 @@ public static class BackgroundSteps
         app.Click(critical.FindFirstDescendant(condition => condition.ByAutomationId(CardClose))!);
         context.Eventually(() => app.FindInAnyWindow(window => window.FindFirstDescendant(condition => condition.ByAutomationId(CardClose))) == null, hideLimit, "the cards to close");
         context.Pass("both cards closed");
+        context.CloseApp();
         return Task.CompletedTask;
     }
 
     private static Task ShowUpdates(StepContext context)
     {
-        BastionApp app = context.EnsureApp();
+        BastionApp app = context.StartApp("--sample-data");
         app.Navigate("SettingsItem");
         AutomationElement check = app.Find("SettingsCheckForUpdates");
         app.BringIntoView(check);
@@ -123,6 +138,31 @@ public static class BackgroundSteps
         context.Pass($"the Updates section shows: {string.Join(" | ", app.Texts(app.Find("SettingsUpdateStatus")).Take(2))}");
         context.CloseApp();
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// With Do not disturb or a full-screen app, Windows says notifications should wait,
+    /// and Bastion's cards wait too: none shows, and both are in Notification history.
+    /// </summary>
+    private static void ExpectCardsToWait(StepContext context, BastionApp app, int quiet)
+    {
+        context.Note($"Windows holds notifications back on the test machine (state {quiet}{(quiet == DoNotDisturb ? ", Do not disturb" : ", a full-screen app")}), so the cards are expected to wait.");
+        Thread.Sleep(cardLimit / 3);
+        context.Check(app.FindInAnyWindow(window => window.FindFirstDescendant(condition => condition.ByAutomationId(CardClose))) == null, "A card showed although Windows holds notifications back.");
+        context.Pass("no card showed while Windows was quiet");
+        app.ClickId("NotificationsBell");
+
+        foreach (string title in new[] { ImportantTitle, CriticalTitle })
+            app.WaitFor(() => app.FindInAnyWindow(window => window.FindFirstDescendant(condition => condition.ByName(title))), cardLimit, $"'{title}' in Notification history");
+
+        context.Pass("both cards are in Notification history");
+        app.ClickId("NotificationsBell");
+        context.CloseApp();
+    }
+
+    private static int QuietState()
+    {
+        return NativeMethods.SHQueryUserNotificationState(out int state) == 0 ? state : 0;
     }
 
     /// <summary>
