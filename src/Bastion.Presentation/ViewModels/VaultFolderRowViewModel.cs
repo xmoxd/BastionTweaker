@@ -25,6 +25,13 @@ public sealed partial class VaultFolderRowViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string CountText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// True while something dragged over the row can be dropped into the folder.
+    /// Figma: Vault - Drag to a folder.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsDropTarget { get; set; }
     #endregion
 
     #region Properties

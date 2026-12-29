@@ -10,16 +10,20 @@
         <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
       </ResourceDictionary.MergedDictionaries>
 
-      <!-- Figma: Vault folder row. The folder icon's yellow in each theme. -->
+      <!-- Figma: Vault folder row. The folder icon's yellow in each theme, and the tint of a
+           folder that something is dragged over (Vault - Drag to a folder). -->
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Default">
           <SolidColorBrush x:Key="VaultFolderBrush" Color="#F5BF4A" />
+          <SolidColorBrush x:Key="VaultDropBrush" Color="#1A60CDFF" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
           <SolidColorBrush x:Key="VaultFolderBrush" Color="#E8A317" />
+          <SolidColorBrush x:Key="VaultDropBrush" Color="#14005FB8" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
           <SolidColorBrush x:Key="VaultFolderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+          <SolidColorBrush x:Key="VaultDropBrush" Color="Transparent" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
 

@@ -89,7 +89,8 @@
       </Grid>
     </DataTemplate>
 
-    <!-- Figma: Vault folder row. Selecting it opens or closes the folder. -->
+    <!-- Figma: Vault folder row. Selecting it opens or closes the folder. While something is
+         dragged over it, it shows the tint and accent outline of Vault - Drag to a folder. -->
     <DataTemplate x:Key="VaultFolderRowTemplate" x:DataType="vm:VaultFolderRowViewModel">
       <Grid MinHeight="40" Padding="0,8,0,8" ColumnSpacing="8" Margin="{x:Bind controls:Show.Indent(Level)}" AutomationProperties.Name="{x:Bind Name}" AutomationProperties.AutomationId="VaultFolder">
         <Grid.ColumnDefinitions>
@@ -98,6 +99,7 @@
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
+        <Border Grid.ColumnSpan="4" Margin="-8,-8,-4,-8" CornerRadius="4" BorderThickness="2" BorderBrush="{ThemeResource AccentFillColorDefaultBrush}" Background="{ThemeResource VaultDropBrush}" Visibility="{x:Bind IsDropTarget, Mode=OneWay}" AutomationProperties.AutomationId="VaultDropTarget" />
         <FontIcon Glyph="{x:Bind ChevronGlyph, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         <FontIcon Grid.Column="1" Glyph="&#xE8D5;" FontSize="20" Foreground="{ThemeResource VaultFolderBrush}" />
         <TextBlock Grid.Column="2" Text="{x:Bind Name}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
@@ -394,7 +396,7 @@
             </Button>
           </Grid>
           <TextBlock Grid.Row="2" Text="{x:Bind ViewModel.CountText, Mode=OneWay}" Style="{StaticResource VaultLabelStyle}" AutomationProperties.AutomationId="VaultCount" />
-          <ListView Grid.Row="3" Margin="-4,0,-4,0" AutomationProperties.AutomationId="VaultItems" SelectionMode="Single" ItemsSource="{x:Bind ViewModel.Rows}" ItemTemplateSelector="{StaticResource VaultRowTemplateSelector}" SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=OneWay}" SelectionChanged="OnItemSelectionChanged" ContextRequested="OnListContextRequested" KeyDown="OnListKeyDown" />
+          <ListView Grid.Row="3" Margin="-4,0,-4,0" AutomationProperties.AutomationId="VaultItems" SelectionMode="Single" ItemsSource="{x:Bind ViewModel.Rows}" ItemTemplateSelector="{StaticResource VaultRowTemplateSelector}" SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=OneWay}" SelectionChanged="OnItemSelectionChanged" ContextRequested="OnListContextRequested" KeyDown="OnListKeyDown" CanDragItems="True" AllowDrop="True" DragItemsStarting="OnListDragItemsStarting" DragItemsCompleted="OnListDragItemsCompleted" DragOver="OnListDragOver" DragLeave="OnListDragLeave" Drop="OnListDrop" />
           <TextBlock x:Uid="VaultNoMatches" Grid.Row="3" Margin="0,8,0,0" Style="{StaticResource VaultHintStyle}" Visibility="{x:Bind ViewModel.HasNoMatches, Mode=OneWay}" />
         </Grid>
 

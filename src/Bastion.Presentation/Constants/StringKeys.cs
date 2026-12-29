@@ -573,6 +573,8 @@ public static class StringKeys
     public const string VaultMenuEdit = "Vault_MenuEdit";
     public const string VaultMenuDuplicate = "Vault_MenuDuplicate";
     public const string VaultMenuMoveToFolder = "Vault_MenuMoveToFolder";
+    public const string VaultDropTo = "Vault_DropTo";
+    public const string VaultDropToTop = "Vault_DropToTop";
     public const string VaultMenuAddFavourite = "Vault_MenuAddFavourite";
     public const string VaultMenuRemoveFavourite = "Vault_MenuRemoveFavourite";
     public const string VaultMenuDelete = "Vault_MenuDelete";

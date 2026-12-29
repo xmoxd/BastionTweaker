@@ -2986,6 +2986,14 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <value>Move to folder</value>
     <comment>Menu: a submenu of folders an item can move to.</comment>
   </data>
+  <data name="Vault_DropTo" xml:space="preserve">
+    <value>Move to {0}</value>
+    <comment>Caption beside the pointer while an item or folder is dragged over a folder. {0} is the folder name.</comment>
+  </data>
+  <data name="Vault_DropToTop" xml:space="preserve">
+    <value>Move to the top of the list</value>
+    <comment>Caption beside the pointer while an item or folder is dragged over the empty space of the vault list.</comment>
+  </data>
   <data name="Vault_MenuAddFavourite" xml:space="preserve">
     <value>Add to favourites</value>
     <comment>Menu</comment>

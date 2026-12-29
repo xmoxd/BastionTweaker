@@ -19,7 +19,8 @@ namespace Bastion.Tests.Vault;
 /// <summary>
 /// Folders on the Vault page: the list as a tree with counts, opening and closing a folder,
 /// filtering, the New folder and Rename dialogs, the editor's Folder box, and deleting a
-/// folder, which moves what it holds up a level, and the right-click menus of the list.
+/// folder, which moves what it holds up a level, the right-click menus of the list, and
+/// dragging items and folders onto a folder.
 /// </summary>
 public sealed class VaultPageFolderTests : IDisposable
 {
@@ -368,6 +369,69 @@ public sealed class VaultPageFolderTests : IDisposable
 
         VaultFolderList.Sync(rows, [b, c, a]);
         Assert.Equal([b, c, a], rows);
+    }
+
+    [Fact]
+    public async Task DraggingAnItemOntoAFolderMovesItAsync()
+    {
+        await CreateAsync();
+        await NewFolderAsync(string.Empty, "Work");
+        await NewFolderAsync(string.Empty, "Shopping");
+        await AddPasswordAsync("Northwind", "Work");
+        VaultItemRowViewModel northwind = ItemRow("Northwind");
+
+        // A folder row takes the drop, the empty space means the top, an item row takes none.
+        Assert.Equal("Shopping", VaultViewModel.DropFolder(FolderRow("Shopping")));
+        Assert.Equal(string.Empty, VaultViewModel.DropFolder(null));
+        Assert.Null(VaultViewModel.DropFolder(northwind));
+
+        Assert.False(page.CanDrop(northwind, "Work"));
+        Assert.False(page.CanDrop(northwind, null));
+        Assert.True(page.CanDrop(northwind, "Shopping"));
+        Assert.True(page.CanDrop(northwind, string.Empty));
+        Assert.Equal("Move to Shopping", page.DropCaption("Shopping"));
+        Assert.Equal("Move to the top of the list", page.DropCaption(string.Empty));
+
+        await page.DropAsync(northwind, "Shopping");
+        Assert.Equal("Shopping", store.Session!.Entries.Single().Folder);
+
+        // Dropping where it already is changes nothing.
+        await page.DropAsync(ItemRow("Northwind"), "Shopping");
+        Assert.Equal("Shopping", store.Session.Entries.Single().Folder);
+
+        await page.DropAsync(ItemRow("Northwind"), string.Empty);
+        Assert.Equal(string.Empty, store.Session.Entries.Single().Folder);
+    }
+
+    [Fact]
+    public async Task DraggingAFolderNeverPutsItInsideItselfAsync()
+    {
+        await CreateAsync();
+        await NewFolderAsync(string.Empty, "Work");
+        await NewFolderAsync("Work", "Fabrikam");
+        await NewFolderAsync(string.Empty, "Shopping");
+        await AddPasswordAsync("Fabrikam CI", "Work/Fabrikam");
+        VaultFolderRowViewModel work = FolderRow("Work");
+        VaultFolderRowViewModel fabrikam = FolderRow("Work/Fabrikam");
+
+        Assert.False(page.CanDrop(work, "Work"));
+        Assert.False(page.CanDrop(work, "Work/Fabrikam"));
+        Assert.False(page.CanDrop(work, string.Empty));
+        Assert.False(page.CanDrop(fabrikam, "Work"));
+        Assert.True(page.CanDrop(fabrikam, string.Empty));
+        Assert.True(page.CanDrop(work, "Shopping"));
+
+        await page.DropAsync(work, "Work/Fabrikam");
+        Assert.Contains("Work/Fabrikam", store.Session!.Folders);
+
+        await page.DropAsync(work, "Shopping");
+        Assert.Equal(["Shopping", "Shopping/Work", "Shopping/Work/Fabrikam"], store.Session.Folders.Order(StringComparer.Ordinal));
+        Assert.Equal("Shopping/Work/Fabrikam", store.Session.Entries.Single().Folder);
+
+        // Nothing can be dropped while the vault is locked.
+        VaultFolderRowViewModel moved = FolderRow("Shopping/Work");
+        page.LockNowCommand.Execute(null);
+        Assert.False(page.CanDrop(moved, string.Empty));
     }
 
     public void Dispose()

@@ -11,9 +11,11 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
+using Windows.ApplicationModel.DataTransfer;
 using Windows.Foundation;
 using Windows.System;
 using Windows.UI.Core;
+using DispatcherQueueTimer = Microsoft.UI.Dispatching.DispatcherQueueTimer;
 
 namespace Bastion.App.Views;
 
@@ -28,10 +30,19 @@ public sealed partial class VaultPage : Page
     /// Below this width the list and the open item no longer fit side by side.
     /// </summary>
     private const double NarrowWidth = 840;
+
+    /// <summary>
+    /// How long something dragged has to stay over a closed folder before it opens.
+    /// </summary>
+    private const int OpenWhileDraggingMilliseconds = 800;
     #endregion
 
     #region Fields
     private ContentDialog? openDialog;
+    private object? draggedRow;
+    private VaultFolderRowViewModel? dropFolder;
+    private VaultFolderRowViewModel? folderToOpen;
+    private DispatcherQueueTimer? openTimer;
     #endregion
 
     #region Properties
@@ -88,6 +99,56 @@ public sealed partial class VaultPage : Page
     private bool IsExportChoice()
     {
         return ViewModel.Settings.RestoreIndex == ViewModel.Settings.RestoreChoices.Count - 1;
+    }
+
+    /// <summary>
+    /// Outlines the folder a drop would go into, and only that one.
+    /// </summary>
+    private void ShowDropTarget(VaultFolderRowViewModel? folder)
+    {
+        if (dropFolder == folder)
+            return;
+
+        if (dropFolder != null)
+            dropFolder.IsDropTarget = false;
+
+        dropFolder = folder;
+
+        if (folder != null)
+            folder.IsDropTarget = true;
+    }
+
+    /// <summary>
+    /// Opens a closed folder once something dragged has stayed over it for a moment, so a
+    /// folder inside it can be reached.
+    /// </summary>
+    private void WaitToOpen(VaultFolderRowViewModel? folder)
+    {
+        if (folderToOpen == folder)
+            return;
+
+        folderToOpen = folder;
+        openTimer?.Stop();
+
+        if (folder == null || folder.IsOpen)
+            return;
+
+        if (openTimer == null)
+        {
+            openTimer = DispatcherQueue.CreateTimer();
+            openTimer.Interval = TimeSpan.FromMilliseconds(OpenWhileDraggingMilliseconds);
+            openTimer.IsRepeating = false;
+            openTimer.Tick += OnOpenTimerTick;
+        }
+
+        openTimer.Start();
+    }
+
+    private void EndDrag()
+    {
+        draggedRow = null;
+        ShowDropTarget(null);
+        WaitToOpen(null);
     }
     #endregion
 
@@ -406,6 +467,83 @@ public sealed partial class VaultPage : Page
         args.Cancel = !await ViewModel.Settings.ImportAsync();
         deferral.Complete();
     }
+
+    /// <summary>
+    /// Figma: Vault - Drag to a folder. One item or folder at a time is dragged.
+    /// </summary>
+    private void OnListDragItemsStarting(object sender, DragItemsStartingEventArgs e)
+    {
+        if (e.Items.Count != 1)
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        draggedRow = e.Items[0];
+        e.Data.RequestedOperation = DataPackageOperation.Move;
+    }
+
+    private void OnListDragItemsCompleted(ListViewBase sender, DragItemsCompletedEventArgs args)
+    {
+        EndDrag();
+    }
+
+    /// <summary>
+    /// A folder under the pointer, or the empty space below the rows, takes the drop when
+    /// the dragged row may go there; the folder is outlined and the caption names it.
+    /// </summary>
+    private void OnListDragOver(object sender, DragEventArgs e)
+    {
+        ListView list = (ListView)sender;
+        object? row = RowUnder(list, e);
+        string? folder = VaultViewModel.DropFolder(row);
+        bool allowed = draggedRow != null && ViewModel.CanDrop(draggedRow, folder);
+        VaultFolderRowViewModel? target = allowed ? row as VaultFolderRowViewModel : null;
+
+        ShowDropTarget(target);
+        WaitToOpen(draggedRow == null ? null : row as VaultFolderRowViewModel);
+        e.AcceptedOperation = allowed ? DataPackageOperation.Move : DataPackageOperation.None;
+        e.DragUIOverride.IsCaptionVisible = allowed;
+        e.DragUIOverride.IsGlyphVisible = allowed;
+
+        if (allowed && folder != null)
+            e.DragUIOverride.Caption = ViewModel.DropCaption(folder);
+    }
+
+    /// <summary>
+    /// Leaving a row inside the list also raises this, so only leaving the list counts.
+    /// </summary>
+    private void OnListDragLeave(object sender, DragEventArgs e)
+    {
+        ListView list = (ListView)sender;
+        Point point = e.GetPosition(list);
+
+        if (point.X >= 0 && point.Y >= 0 && point.X < list.ActualWidth && point.Y < list.ActualHeight)
+            return;
+
+        ShowDropTarget(null);
+        WaitToOpen(null);
+    }
+
+    private async void OnListDrop(object sender, DragEventArgs e)
+    {
+        ListView list = (ListView)sender;
+        string? folder = VaultViewModel.DropFolder(RowUnder(list, e));
+        object? dragged = draggedRow;
+
+        EndDrag();
+        await ViewModel.DropAsync(dragged, folder);
+    }
+
+    private void OnOpenTimerTick(DispatcherQueueTimer sender, object args)
+    {
+        VaultFolderRowViewModel? folder = folderToOpen;
+
+        if (folder == null || folder.IsOpen || draggedRow == null)
+            return;
+
+        ViewModel.ToggleFolder(folder);
+    }
     #endregion
 
     #region Static Methods
@@ -456,6 +594,22 @@ public sealed partial class VaultPage : Page
                 return list.ItemFromContainer(container);
 
             element = VisualTreeHelper.GetParent(element);
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// The folder or item under the pointer while dragging, or null for the empty space.
+    /// </summary>
+    private static object? RowUnder(ListView list, DragEventArgs e)
+    {
+        Point point = e.GetPosition(null);
+
+        foreach (UIElement element in VisualTreeHelper.FindElementsInHostCoordinates(point, list))
+        {
+            if (element is ListViewItem container)
+                return list.ItemFromContainer(container);
         }
 
         return null;
