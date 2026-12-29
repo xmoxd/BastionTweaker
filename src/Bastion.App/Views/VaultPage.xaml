@@ -98,11 +98,12 @@
       </Grid>
     </DataTemplate>
 
-    <!-- A fact in the two-column grid: a label and a value, tags as chips, or a secret with Show. -->
+    <!-- A fact in the two-column grid: a label and a value, tags as chips, or a secret with Show, and Copy when the field allows it. -->
     <DataTemplate x:Key="FactTemplate" x:DataType="vm:VaultFieldViewModel">
       <Grid ColumnSpacing="8" RowSpacing="4">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
@@ -129,6 +130,12 @@
             <TextBlock x:Uid="VaultShowText" />
           </StackPanel>
         </controls:HoldToRevealButton>
+        <Button Grid.Row="1" Grid.Column="2" Style="{StaticResource SubtleButtonStyle}" Command="{x:Bind CopyCommand}" Visibility="{x:Bind CanCopy}" AutomationProperties.AutomationId="VaultCopy" AutomationProperties.Name="{x:Bind Label}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+            <TextBlock x:Uid="VaultCopyText" />
+          </StackPanel>
+        </Button>
       </Grid>
     </DataTemplate>
   </Page.Resources>
