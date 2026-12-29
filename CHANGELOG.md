@@ -2,6 +2,21 @@
 
 All notable changes to Bastion Tweaker. Versions follow Semantic Versioning, and each release lists what is new, improved and fixed.
 
+## 0.8.0 - 2026-12-29
+
+Bastion Tweaker 0.8.0: simpler navigation, removable built-in apps and easier backup codes.
+
+### New
+
+- Six main navigation items, with related pages as tabs and the health trends on Home.
+- A Built-in Windows apps tab removes apps for every user, and Removed apps brings them back.
+- Vault items and folders can be dragged onto a folder.
+- Backup codes can be saved on their own, from Add item or from an open password.
+
+### Fixed
+
+- Backup codes pasted or opened from a text file are found again.
+
 ## 0.7.0 - 2026-12-29
 
 Bastion Tweaker 0.7.0: folders and backup codes in the vault, and Bastion stays by the clock.
