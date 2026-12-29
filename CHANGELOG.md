@@ -2,6 +2,22 @@
 
 All notable changes to Bastion Tweaker. Versions follow Semantic Versioning, and each release lists what is new, improved and fixed.
 
+## 0.7.0 - 2026-12-29
+
+Bastion Tweaker 0.7.0: folders and backup codes in the vault, and Bastion stays by the clock.
+
+### New
+
+- Vault items can sit in folders, shown as a tree with right-click menus for folders and items.
+- Password items can keep two-factor backup codes, and the sample vault now shows both.
+- Closing the window keeps Bastion running in the notification area, with its own menu there.
+- Bastion's own notifications appear as cards above the clock and stay in a history under the bell.
+- Bastion checks GitHub once a day and installs an update only when you choose Install now.
+
+### Improved
+
+- The program is now BastionTweaker.exe, so a taskbar pin to the old Bastion.exe may need redoing.
+
 ## 0.6.1 - 2026-12-24
 
 Bastion Tweaker 0.6.1: maintenance release.
