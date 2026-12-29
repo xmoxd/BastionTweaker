@@ -739,7 +739,7 @@
                         <RowDefinition Height="Auto" />
                       </Grid.RowDefinitions>
                       <TextBox x:Uid="VaultWebsiteBox" AutomationProperties.AutomationId="VaultWebsite" Text="{x:Bind ViewModel.Editor.Website, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}" />
-                      <ComboBox x:Uid="VaultEditorFolder" Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="VaultItemFolder" ItemsSource="{x:Bind ViewModel.Editor.FolderChoices, Mode=OneWay, FallbackValue={x:Null}}" SelectedIndex="{x:Bind ViewModel.Editor.FolderIndex, Mode=TwoWay, FallbackValue=0}" />
+                      <ComboBox x:Uid="VaultEditorFolder" Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="VaultItemFolder" ItemsSource="{x:Bind ViewModel.Editor.FolderChoices, Mode=OneWay, FallbackValue={x:Null}}" SelectedIndex="{x:Bind ViewModel.Editor.FolderIndex, Mode=OneWay, FallbackValue=0}" SelectionChanged="OnEditorFolderChanged" />
                       <TextBlock x:Uid="VaultEditorFolderHint" Grid.Row="1" Grid.Column="1" Style="{StaticResource VaultHintStyle}" />
                     </Grid>
                   </StackPanel>
@@ -827,7 +827,7 @@
                       <RowDefinition Height="Auto" />
                       <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <ComboBox x:Uid="VaultEditorFolder" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="VaultItemFolderBelow" ItemsSource="{x:Bind ViewModel.Editor.FolderChoices, Mode=OneWay, FallbackValue={x:Null}}" SelectedIndex="{x:Bind ViewModel.Editor.FolderIndex, Mode=TwoWay, FallbackValue=0}" />
+                    <ComboBox x:Uid="VaultEditorFolder" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="VaultItemFolderBelow" ItemsSource="{x:Bind ViewModel.Editor.FolderChoices, Mode=OneWay, FallbackValue={x:Null}}" SelectedIndex="{x:Bind ViewModel.Editor.FolderIndex, Mode=OneWay, FallbackValue=0}" SelectionChanged="OnEditorFolderChanged" />
                     <TextBlock x:Uid="VaultEditorFolderHint" Grid.Row="1" Style="{StaticResource VaultHintStyle}" />
                   </Grid>
 

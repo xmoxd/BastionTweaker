@@ -255,6 +255,18 @@ public sealed partial class VaultPage : Page
         deferral.Complete();
     }
 
+    /// <summary>
+    /// The folder box takes only the person's choice. A two-way binding would write the
+    /// previous form's choice into a new form before the new form's folder arrives.
+    /// </summary>
+    private void OnEditorFolderChanged(object sender, SelectionChangedEventArgs e)
+    {
+        ComboBox box = (ComboBox)sender;
+
+        if (ViewModel.Editor != null && box.SelectedIndex >= 0 && box.FocusState != FocusState.Unfocused)
+            ViewModel.Editor.FolderIndex = box.SelectedIndex;
+    }
+
     private async void OnBackupCodesClick(object sender, RoutedEventArgs e)
     {
         if (ViewModel.Editor == null)
