@@ -43,6 +43,16 @@ public sealed class ScriptedDialogService : IDialogService
     public Func<ProgramListsViewModel, Task>? OnProgramLists { get; set; }
 
     public List<ProgramListsViewModel> ProgramLists { get; } = [];
+
+    /// <summary>
+    /// Whether the tick box of a confirmation with an option is ticked when it is answered.
+    /// </summary>
+    public bool TickOption { get; set; }
+
+    /// <summary>
+    /// The confirmations with an option, as (title, message, detail, option).
+    /// </summary>
+    public List<(string Title, string Message, string Detail, string Option)> AskedWithOption { get; } = [];
     #endregion
 
     #region Public Methods
@@ -65,6 +75,16 @@ public sealed class ScriptedDialogService : IDialogService
     {
         Lists.Add(lines);
         return ConfirmAsync(title, footer, confirmText, cancelText);
+    }
+
+    /// <summary>
+    /// Recorded in <see cref="Asked"/> too.
+    /// </summary>
+    public async Task<ConfirmChoice> ConfirmWithOptionAsync(string title, string message, string detail, string optionText, string optionNote, string confirmText, string cancelText)
+    {
+        AskedWithOption.Add((title, message, detail, optionText));
+        bool confirmed = await ConfirmAsync(title, message, confirmText, cancelText);
+        return new ConfirmChoice(confirmed, TickOption);
     }
 
     public Task ShowMessageAsync(string title, string message, string closeText)

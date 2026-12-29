@@ -162,7 +162,7 @@ public sealed partial class HistoryViewModel : ObservableObject
             HistoryCategory.Subscription => (SubscriptionGlyph, formatter.Format(personalKeys[entry.Personal!.Action], entry.Personal.Subject), formatter.GetString(StringKeys.HistorySubscriptionDetail)),
             HistoryCategory.GameSession => (GameGlyph, ActivityTitle(entry.Activity!), ActivityDetail(entry.Activity!)),
             HistoryCategory.LargeFiles => (LargeFilesGlyph, ActivityTitle(entry.Activity!), ActivityDetail(entry.Activity!)),
-            _ => (AppGlyph, formatter.Format(StringKeys.HistoryAppUninstalled, entry.App!.Name), formatter.GetString(entry.App.Kind == AppKind.Store ? StringKeys.HistoryAppStoreDetail : StringKeys.HistoryAppDesktopDetail))
+            _ => (AppGlyph, AppTitle(entry.App!), AppDetail(entry.App!))
         };
         string state = entry.State switch
         {
@@ -231,6 +231,25 @@ public sealed partial class HistoryViewModel : ObservableObject
             ServiceChangeKind.Start => formatter.Format(StringKeys.HistoryServiceStarted, change.DisplayName),
             _ => formatter.Format(StringKeys.HistoryServiceStopped, change.DisplayName)
         };
+    }
+
+    private string AppTitle(AppChange change)
+    {
+        if (change.Kind != AppKind.BuiltIn)
+            return formatter.Format(StringKeys.HistoryAppUninstalled, change.Name);
+
+        return formatter.Format(change.IsRestore ? StringKeys.HistoryAppRestored : StringKeys.HistoryAppRemovedForEveryone, change.Name);
+    }
+
+    private string AppDetail(AppChange change)
+    {
+        string key = change.Kind switch
+        {
+            AppKind.Store => StringKeys.HistoryAppStoreDetail,
+            AppKind.BuiltIn => change.IsRestore ? StringKeys.HistoryAppBuiltInRestoredDetail : StringKeys.HistoryAppBuiltInDetail,
+            _ => StringKeys.HistoryAppDesktopDetail
+        };
+        return formatter.GetString(key);
     }
 
     private string ServiceDetail(ServiceChange change)

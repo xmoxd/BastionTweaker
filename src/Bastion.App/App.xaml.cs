@@ -179,6 +179,7 @@ public partial class App : Application
         collection.AddSingleton<StartupViewModel>();
         collection.AddSingleton<ServicesViewModel>();
         collection.AddSingleton<AppsViewModel>();
+        collection.AddSingleton<BuiltInAppsViewModel>();
         collection.AddSingleton<TweaksViewModel>();
         collection.AddSingleton<GamingViewModel>();
         collection.AddSingleton<GraphicsViewModel>();

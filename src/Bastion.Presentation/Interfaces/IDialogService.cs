@@ -25,6 +25,12 @@ public interface IDialogService
     public Task<bool> ConfirmListAsync(string title, string intro, IReadOnlyList<ConfirmLine> lines, string footer, string confirmText, string cancelText);
 
     /// <summary>
+    /// Asks the user to confirm, with the message, a secondary detail, and a tick box that
+    /// starts unticked with a note under it. Cancel is the default button.
+    /// </summary>
+    public Task<ConfirmChoice> ConfirmWithOptionAsync(string title, string message, string detail, string optionText, string optionNote, string confirmText, string cancelText);
+
+    /// <summary>
     /// Tells the user something, with one button that closes the dialog.
     /// </summary>
     public Task ShowMessageAsync(string title, string message, string closeText);

@@ -78,6 +78,9 @@ public static class SampleDataMode
         services.AddSingleton<SampleAppHost>();
         ReplaceWith<IInstalledAppSource, SampleAppHost>(services);
         ReplaceWith<IAppUninstaller, SampleAppHost>(services);
+        services.AddSingleton<SampleBuiltInApps>();
+        ReplaceWith<IBuiltInPackageSystem, SampleBuiltInApps>(services);
+        ReplaceWith<IRestorePointCreator, SampleBuiltInApps>(services);
         services.AddSingleton<SampleCleaningEngine>();
         ReplaceWith<ICleaningEngine, SampleCleaningEngine>(services);
         services.AddSingleton<SampleUnlockMachine>();
@@ -112,7 +115,7 @@ public static class SampleDataMode
     /// Makes the changes History shows, through the same managers the pages use: three
     /// tweaks that Windows then puts back, three that stay on, a startup entry turned off,
     /// a service set to start when needed, and older records of a clean, an uninstalled
-    /// app and a deleted file.
+    /// app, two removed built-in apps (one back after an update) and a deleted file.
     /// </summary>
     public static async Task SeedAsync(IServiceProvider services, CancellationToken cancellationToken)
     {
@@ -134,6 +137,8 @@ public static class SampleDataMode
         await services.GetRequiredService<ServiceManager>().SetStartTypeAsync("ContosoUpdate", ServiceStartType.Manual, cancellationToken);
         services.GetRequiredService<ICleanJournal>().Write(PastClean(now.AddDays(-3)));
         services.GetRequiredService<IAppJournal>().Write(new AppChange { Id = Guid.NewGuid().ToString("N"), AppId = "Desktop:Machine64:Litware Toolbar", Name = "Litware Toolbar", Publisher = "Litware, Inc.", Version = "2.1.0", Kind = AppKind.Desktop, RemovedAt = now.AddDays(-9) });
+        services.GetRequiredService<IAppJournal>().Write(BuiltInRemoval(SampleBuiltInApps.RemovedMovies, "Movies & TV", now.AddDays(-20)));
+        services.GetRequiredService<IAppJournal>().Write(BuiltInRemoval(SampleBuiltInApps.ReturnedWeather, "Weather", now.AddDays(-60)));
         services.GetRequiredService<IUnlockJournal>().Write(new UnlockChange { Id = Guid.NewGuid().ToString("N"), Kind = UnlockChangeKind.Deleted, Subject = @"C:\Users\alex\Downloads\fabrikam-setup-old.exe", ChangedAt = now.AddDays(-1) });
         services.GetRequiredService<IExclusionStore>().Add(@"C:\Users\alex\source\repos\Fabrikam.Mobile");
         ISettingsStore settingsStore = services.GetRequiredService<ISettingsStore>();
@@ -160,6 +165,22 @@ public static class SampleDataMode
         const long bytes = 4_617_089_843L;
         CleanDeletion deletion = new CleanDeletion { Path = @"C:\Users\alex\AppData\Local\Temp", Kind = CleanItemKind.TemporaryEntry, Removed = true, FileCount = 9_412, BytesFreed = bytes };
         return new CleanRun { Id = Guid.NewGuid().ToString("N"), Mode = CleanMode.Apply, Outcome = CleanOutcome.Completed, StartedAt = at.AddMinutes(-2), FinishedAt = at, Deleted = [deletion], BytesFreed = bytes };
+    }
+
+    private static AppChange BuiltInRemoval(BuiltInPackage package, string name, DateTimeOffset at)
+    {
+        return new AppChange
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            AppId = "BuiltIn:" + package.PackageName,
+            Name = name,
+            Publisher = package.Publisher,
+            Version = package.Version,
+            Kind = AppKind.BuiltIn,
+            RemovedAt = at,
+            PackageFamilyName = package.FamilyName,
+            InstallLocation = package.InstallLocation
+        };
     }
 
     private static void Replace<TService>(IServiceCollection services, TService instance) where TService : class

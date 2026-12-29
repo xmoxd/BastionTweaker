@@ -7362,4 +7362,252 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <value>Release page</value>
     <comment>Card button.</comment>
   </data>
+  <data name="BuiltInAppsSearch.PlaceholderText" xml:space="preserve">
+    <value>Search apps</value>
+    <comment>Built-in Windows apps search box</comment>
+  </data>
+  <data name="BuiltInAppsRemoveSelected.Content" xml:space="preserve">
+    <value>Remove selected</value>
+    <comment>Button that removes every ticked built-in app</comment>
+  </data>
+  <data name="BuiltInAppsSuggestedHeading.Text" xml:space="preserve">
+    <value>Suggested to remove</value>
+    <comment>Built-in Windows apps group heading</comment>
+  </data>
+  <data name="BuiltInAppsChoiceHeading.Text" xml:space="preserve">
+    <value>Your choice</value>
+    <comment>Built-in Windows apps group heading</comment>
+  </data>
+  <data name="BuiltInAppsChoiceDetail.Text" xml:space="preserve">
+    <value>Other apps or features may use these</value>
+    <comment>Caption beside the Your choice heading</comment>
+  </data>
+  <data name="BuiltInAppsOtherHeading.Text" xml:space="preserve">
+    <value>Other built-in apps</value>
+    <comment>Built-in Windows apps group heading</comment>
+  </data>
+  <data name="BuiltInAppsOtherDetail.Text" xml:space="preserve">
+    <value>Remove only what you don't use</value>
+    <comment>Caption beside the Other built-in apps heading</comment>
+  </data>
+  <data name="BuiltInAppsRemovedHeading.Text" xml:space="preserve">
+    <value>Removed apps</value>
+    <comment>Heading of the list of built-in apps Bastion removed</comment>
+  </data>
+  <data name="BuiltInAppsRemovedDetail.Text" xml:space="preserve">
+    <value>Bring an app back for your account</value>
+    <comment>Caption beside the Removed apps heading</comment>
+  </data>
+  <data name="BuiltInAppsRemove.Content" xml:space="preserve">
+    <value>Remove</value>
+    <comment>Button on a built-in app row</comment>
+  </data>
+  <data name="BuiltInAppsRestore.Content" xml:space="preserve">
+    <value>Restore</value>
+    <comment>Button on a removed built-in app row</comment>
+  </data>
+  <data name="BuiltInAppsSelect.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.HelpText" xml:space="preserve">
+    <value>Tick to include this app in Remove selected</value>
+    <comment>Screen reader help for the tick box on a built-in app row</comment>
+  </data>
+  <data name="BuiltInAppsCameBackBar.Message" xml:space="preserve">
+    <value>A Windows update put them back. Remove them again to keep your choice.</value>
+    <comment>Banner text under the came-back title</comment>
+  </data>
+  <data name="BuiltInAppsRemoveAgainButton.Content" xml:space="preserve">
+    <value>Remove again</value>
+    <comment>Banner button that removes the apps that came back</comment>
+  </data>
+  <data name="BuiltInApps_Count" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>Count and total size above the list. {0} is the app count, {1} the total size.</comment>
+  </data>
+  <data name="BuiltInApps_AppCountOne" xml:space="preserve">
+    <value>1 built-in app</value>
+    <comment>Count of one built-in app</comment>
+  </data>
+  <data name="BuiltInApps_AppCountOther" xml:space="preserve">
+    <value>{0} built-in apps</value>
+    <comment>Count of built-in apps. {0} is the number.</comment>
+  </data>
+  <data name="BuiltInApps_GroupDetail" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>Caption beside a group heading. {0} is the app count, {1} the total size.</comment>
+  </data>
+  <data name="BuiltInApps_CameWithWindows" xml:space="preserve">
+    <value>{0} · Came with Windows</value>
+    <comment>Row detail. {0} is the app's size.</comment>
+  </data>
+  <data name="BuiltInApps_CameWithWindowsNoSize" xml:space="preserve">
+    <value>Came with Windows</value>
+    <comment>Row detail when the size is unknown</comment>
+  </data>
+  <data name="BuiltInApps_NewAccountsOnly" xml:space="preserve">
+    <value>Set up only for new accounts</value>
+    <comment>Row state when the app is provisioned but no account has it</comment>
+  </data>
+  <data name="BuiltInApps_CameBack" xml:space="preserve">
+    <value>Came back after a Windows update</value>
+    <comment>Row state when a removed app is present again</comment>
+  </data>
+  <data name="BuiltInApps_RemovedOn" xml:space="preserve">
+    <value>Removed {0}</value>
+    <comment>Removed apps row detail. {0} is the date.</comment>
+  </data>
+  <data name="BuiltInApps_ReasonClipchamp" xml:space="preserve">
+    <value>A video editor most people never open.</value>
+    <comment>Why Clipchamp is suggested to remove</comment>
+  </data>
+  <data name="BuiltInApps_ReasonNews" xml:space="preserve">
+    <value>Shows news and ads that are also on the web.</value>
+    <comment>Why Microsoft News is suggested to remove</comment>
+  </data>
+  <data name="BuiltInApps_ReasonSolitaire" xml:space="preserve">
+    <value>A card game with ads.</value>
+    <comment>Why Solitaire Collection is suggested to remove</comment>
+  </data>
+  <data name="BuiltInApps_ReasonFeedbackHub" xml:space="preserve">
+    <value>Only needed to send feedback to Microsoft.</value>
+    <comment>Why Feedback Hub is suggested to remove</comment>
+  </data>
+  <data name="BuiltInApps_ReasonXbox" xml:space="preserve">
+    <value>Game Pass and Xbox sign-in use it.</value>
+    <comment>Why removing Xbox is up to the person</comment>
+  </data>
+  <data name="BuiltInApps_ReasonPhoneLink" xml:space="preserve">
+    <value>Connects your phone to this PC.</value>
+    <comment>Why removing Phone Link is up to the person</comment>
+  </data>
+  <data name="BuiltInApps_ReasonOther" xml:space="preserve">
+    <value>Came with Windows. Remove it if you don't use it.</value>
+    <comment>Reason for the other built-in apps</comment>
+  </data>
+  <data name="BuiltInApps_NeverRemoved" xml:space="preserve">
+    <value>Never removed: {0} and {1} more. Windows and other apps depend on them.</value>
+    <comment>Note under the lists. {0} is a list of app names, {1} how many more there are.</comment>
+  </data>
+  <data name="BuiltInApps_NameSeparator" xml:space="preserve">
+    <value>, </value>
+    <comment>Separator between app names in a list</comment>
+  </data>
+  <data name="BuiltInApps_RemoveTitle" xml:space="preserve">
+    <value>Remove {0} for everyone on this PC?</value>
+    <comment>Confirmation title. {0} is the app name.</comment>
+  </data>
+  <data name="BuiltInApps_RemoveManyTitle" xml:space="preserve">
+    <value>Remove {0} apps for everyone on this PC?</value>
+    <comment>Confirmation title for several apps. {0} is the number.</comment>
+  </data>
+  <data name="BuiltInApps_RemoveMessage" xml:space="preserve">
+    <value>It is removed for every user and for new accounts. Files it saved in your folders stay.</value>
+    <comment>Confirmation text for one app</comment>
+  </data>
+  <data name="BuiltInApps_RemoveManyMessage" xml:space="preserve">
+    <value>{0} are removed for every user and for new accounts. Files they saved in your folders stay.</value>
+    <comment>Confirmation text for several apps. {0} is the list of names.</comment>
+  </data>
+  <data name="BuiltInApps_RemoveDetail" xml:space="preserve">
+    <value>You can get it back from Removed apps or the Microsoft Store. A big Windows update may also bring it back; Bastion tells you if it does.</value>
+    <comment>Secondary confirmation text for one app</comment>
+  </data>
+  <data name="BuiltInApps_RemoveManyDetail" xml:space="preserve">
+    <value>You can get them back from Removed apps or the Microsoft Store. A big Windows update may also bring them back; Bastion tells you if it does.</value>
+    <comment>Secondary confirmation text for several apps</comment>
+  </data>
+  <data name="BuiltInApps_RestorePointOption" xml:space="preserve">
+    <value>Create a restore point first</value>
+    <comment>Tick box in the removal confirmation, unticked at first</comment>
+  </data>
+  <data name="BuiltInApps_RestorePointNote" xml:space="preserve">
+    <value>A restore point does not reliably bring back removed apps. Use Removed apps or the Microsoft Store for that.</value>
+    <comment>Note under the restore point tick box</comment>
+  </data>
+  <data name="BuiltInApps_RestorePointDescription" xml:space="preserve">
+    <value>Bastion Tweaker: before removing built-in apps</value>
+    <comment>Name of the System Restore point, shown in System Restore</comment>
+  </data>
+  <data name="BuiltInApps_RemoveConfirm" xml:space="preserve">
+    <value>Remove</value>
+    <comment>Confirmation button</comment>
+  </data>
+  <data name="BuiltInApps_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Confirmation button</comment>
+  </data>
+  <data name="BuiltInApps_RemoveFailedTitleOne" xml:space="preserve">
+    <value>1 app was not removed</value>
+    <comment>Warning title after a removal</comment>
+  </data>
+  <data name="BuiltInApps_RemoveFailedTitle" xml:space="preserve">
+    <value>{0} apps were not removed</value>
+    <comment>Warning title after a removal. {0} is the number.</comment>
+  </data>
+  <data name="BuiltInApps_FailedLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>One line of the removal warning. {0} is the app name, {1} the reason.</comment>
+  </data>
+  <data name="BuiltInApps_StillPresent" xml:space="preserve">
+    <value>Windows still has it after removing it.</value>
+    <comment>Reason when an app is still there after removal</comment>
+  </data>
+  <data name="BuiltInApps_NoReason" xml:space="preserve">
+    <value>Windows refused without giving a reason.</value>
+    <comment>Reason when Windows gave none</comment>
+  </data>
+  <data name="BuiltInApps_RestorePointFailedTitle" xml:space="preserve">
+    <value>No restore point was made, so nothing was removed</value>
+    <comment>Warning title when the restore point failed</comment>
+  </data>
+  <data name="BuiltInApps_RestoreFailedTitle" xml:space="preserve">
+    <value>{0} was not restored</value>
+    <comment>Warning title. {0} is the app name.</comment>
+  </data>
+  <data name="BuiltInApps_StoreOpenedTitle" xml:space="preserve">
+    <value>Windows deleted the files of {0}</value>
+    <comment>Message title when restore opens the Microsoft Store. {0} is the app name.</comment>
+  </data>
+  <data name="BuiltInApps_StoreOpenedMessage" xml:space="preserve">
+    <value>Its Microsoft Store page opened, so you can install it again from there.</value>
+    <comment>Message when restore opens the Microsoft Store</comment>
+  </data>
+  <data name="BuiltInApps_NoStorePageMessage" xml:space="preserve">
+    <value>It has no Microsoft Store page. A Windows update or reset brings it back.</value>
+    <comment>Message when a removed app can't be restored or installed from the Store</comment>
+  </data>
+  <data name="BuiltInApps_CameBackTitleOne" xml:space="preserve">
+    <value>1 removed app came back</value>
+    <comment>Banner title for one app that came back</comment>
+  </data>
+  <data name="BuiltInApps_CameBackTitle" xml:space="preserve">
+    <value>{0} removed apps came back</value>
+    <comment>Banner title. {0} is the number.</comment>
+  </data>
+  <data name="BuiltInApps_NoMatches" xml:space="preserve">
+    <value>No built-in apps match your search.</value>
+    <comment>Shown when the search finds nothing</comment>
+  </data>
+  <data name="BuiltInApps_Empty" xml:space="preserve">
+    <value>None of the built-in apps Bastion removes are on this PC.</value>
+    <comment>Shown when no listed app is present</comment>
+  </data>
+  <data name="BuiltInApps_LoadFailedTitle" xml:space="preserve">
+    <value>Built-in apps could not be read</value>
+    <comment>Warning title</comment>
+  </data>
+  <data name="History_AppRemovedForEveryone" xml:space="preserve">
+    <value>Removed {0}</value>
+    <comment>History title for a removed built-in app. {0} is the app name.</comment>
+  </data>
+  <data name="History_AppRestored" xml:space="preserve">
+    <value>Restored {0}</value>
+    <comment>History title for a restored built-in app. {0} is the app name.</comment>
+  </data>
+  <data name="History_AppBuiltInDetail" xml:space="preserve">
+    <value>Built-in Windows apps · removed for every account</value>
+    <comment>History detail for a removed built-in app</comment>
+  </data>
+  <data name="History_AppBuiltInRestoredDetail" xml:space="preserve">
+    <value>Built-in Windows apps · registered again for your account</value>
+    <comment>History detail for a restored built-in app</comment>
+  </data>
 </root>

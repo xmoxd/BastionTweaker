@@ -49,6 +49,31 @@ public sealed class DialogService : IDialogService
     }
 
     /// <summary>
+    /// Figma: Redesign - Remove a built-in app confirmation. The message, the detail in the
+    /// secondary colour, then the unticked box with its note as a caption.
+    /// </summary>
+    public async Task<ConfirmChoice> ConfirmWithOptionAsync(string title, string message, string detail, string optionText, string optionNote, string confirmText, string cancelText)
+    {
+        StackPanel content = new StackPanel { Spacing = 12, MaxWidth = 440 };
+        content.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap });
+        TextBlock detailText = SecondaryText();
+        detailText.Text = detail;
+        detailText.TextWrapping = TextWrapping.Wrap;
+        content.Children.Add(detailText);
+        CheckBox option = new CheckBox { Content = optionText, IsChecked = false };
+        StackPanel optionPanel = new StackPanel { Spacing = 2 };
+        optionPanel.Children.Add(option);
+        TextBlock note = SecondaryText();
+        note.Text = optionNote;
+        note.TextWrapping = TextWrapping.Wrap;
+        note.Style = (Style)Application.Current.Resources[CaptionStyleKey];
+        optionPanel.Children.Add(note);
+        content.Children.Add(optionPanel);
+        bool confirmed = await ShowContentAsync(title, content, confirmText, cancelText, ContentDialogButton.Close);
+        return new ConfirmChoice(confirmed, confirmed && option.IsChecked == true);
+    }
+
+    /// <summary>
     /// Figma: Clean - Custom confirmation. The intro, then one row per line (action, text,
     /// size), skipped lines in the secondary colour, then the footer.
     /// </summary>
