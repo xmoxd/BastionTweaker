@@ -232,6 +232,42 @@ public sealed class VaultStore : IDisposable
         return true;
     }
 
+    public string CreateFolder(string parent, string name)
+    {
+        string path = RequireSession().CreateFolder(parent, name);
+        Persist();
+        return path;
+    }
+
+    public string RenameFolder(string path, string newName)
+    {
+        string renamed = RequireSession().RenameFolder(path, newName, timeProvider.GetUtcNow());
+        Persist();
+        return renamed;
+    }
+
+    public string MoveFolder(string path, string newParent)
+    {
+        string moved = RequireSession().MoveFolder(path, newParent, timeProvider.GetUtcNow());
+        Persist();
+        return moved;
+    }
+
+    /// <summary>
+    /// Removes a folder; what was in it moves up one level and nothing is deleted.
+    /// </summary>
+    public void DeleteFolder(string path)
+    {
+        RequireSession().DeleteFolder(path, timeProvider.GetUtcNow());
+        Persist();
+    }
+
+    public void MoveItems(IEnumerable<Guid> ids, string folder)
+    {
+        RequireSession().MoveItems(ids, folder, timeProvider.GetUtcNow());
+        Persist();
+    }
+
     /// <summary>
     /// Encrypts a file into the vault as it is read, in chunks. The attachment counts as
     /// in use until the item it was added to is saved or the vault locks.

@@ -19,6 +19,11 @@ public sealed class VaultItem : IDisposable
 
     public bool Favourite { get; set; }
 
+    /// <summary>
+    /// The folder the item is in, as a path such as "Work/Clients"; empty for none.
+    /// </summary>
+    public string Folder { get; set; } = string.Empty;
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }

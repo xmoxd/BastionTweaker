@@ -25,6 +25,12 @@ namespace Bastion.Vault.Services;
 /// </summary>
 public sealed class VaultSession : IDisposable
 {
+    #region Constants
+    private const string InvalidNameMessage = "A folder name needs 1 to 100 characters and no \"/\".";
+    private const string TooDeepMessage = "Folders can go 10 levels deep.";
+    private const string NameTakenMessage = "There is already a folder of that name there.";
+    #endregion
+
     #region Static Fields
     private static readonly byte[] recoveryWrapPurpose = "BSTV recovery wrap"u8.ToArray();
     private static readonly byte[] recoveryKeyInfo = "Bastion vault recovery key v1"u8.ToArray();
@@ -35,6 +41,7 @@ public sealed class VaultSession : IDisposable
     #region Fields
     private readonly VaultDocument document;
     private readonly List<VaultIndexEntry> entries;
+    private readonly List<string> folders;
     private Key? vaultKey;
     #endregion
 
@@ -71,6 +78,17 @@ public sealed class VaultSession : IDisposable
         }
     }
 
+    /// <summary>
+    /// Every folder by its whole path, sorted, each folder that holds another included.
+    /// </summary>
+    public IReadOnlyList<string> Folders
+    {
+        get
+        {
+            return folders;
+        }
+    }
+
     public bool IsOpen
     {
         get
@@ -80,11 +98,12 @@ public sealed class VaultSession : IDisposable
     }
     #endregion
 
-    private VaultSession(VaultDocument document, Key vaultKey, List<VaultIndexEntry> entries)
+    private VaultSession(VaultDocument document, Key vaultKey, VaultIndexContents contents)
     {
         this.document = document;
         this.vaultKey = vaultKey;
-        this.entries = entries;
+        entries = contents.Entries;
+        folders = contents.Folders;
     }
 
     #region Public Methods
@@ -123,57 +142,116 @@ public sealed class VaultSession : IDisposable
     /// </summary>
     public VaultIndexEntry Save(VaultItem item, DateTimeOffset now)
     {
-        Key key = RequireKey();
-        VaultIndexEntry? existing = Entry(item.Id);
+        return Seal(item, now, true);
+    }
 
-        if (existing == null && entries.Count >= VaultLimits.MaximumItemCount)
-            throw new InvalidOperationException("The vault holds as many items as it can.");
-
-        uint revision = existing == null ? 1 : existing.Revision + 1;
-
-        if (existing == null)
-            item.CreatedAt = now;
-
-        item.UpdatedAt = now;
-        ByteWriter writer = new ByteWriter(1024);
-        byte[] sealedBytes;
-
-        try
-        {
-            ItemCodec.Write(item, writer);
-
-            if (writer.Length > VaultLimits.MaximumItemBytes)
-                throw new InvalidOperationException("The item is too large.");
-
-            sealedBytes = VaultCrypto.Seal(key, ItemData(item.Id, revision), writer.WrittenSpan());
-        }
-        finally
-        {
-            writer.Clear();
-        }
-
-        document.Items[item.Id] = new SealedItem(revision, sealedBytes);
-        VaultIndexEntry entry = new VaultIndexEntry
-        {
-            Id = item.Id,
-            Type = item.Type,
-            Title = item.Title,
-            Subtitle = SubtitleOf(item),
-            Tags = [.. item.Tags],
-            Favourite = item.Favourite,
-            CreatedAt = item.CreatedAt,
-            UpdatedAt = now,
-            ExpiresAt = item.ExpiresAt,
-            Revision = revision,
-            Digest = Digest(sealedBytes),
-            AttachmentIds = [.. item.Attachments.Select(attachment => attachment.Id)]
-        };
+    /// <summary>
+    /// Makes a folder inside <paramref name="parent"/> (empty for the top of the vault) and
+    /// returns its path. A folder of that name already there is returned as it is.
+    /// </summary>
+    public string CreateFolder(string parent, string name)
+    {
+        RequireKey();
+        string clean = VaultFolders.CleanName(name) ?? throw new ArgumentException(InvalidNameMessage, nameof(name));
+        string path = VaultFolders.Join(ExistingFolder(parent, true), clean);
+        string? existing = folders.FirstOrDefault(folder => VaultFolders.Comparer.Equals(folder, path));
 
         if (existing != null)
-            entries.Remove(existing);
+            return existing;
 
-        entries.Add(entry);
-        return entry;
+        if (VaultFolders.Depth(path) > VaultFolders.MaximumDepth)
+            throw new InvalidOperationException(TooDeepMessage);
+
+        if (folders.Count >= VaultFolders.MaximumFolderCount)
+            throw new InvalidOperationException("The vault holds as many folders as it can.");
+
+        SetFolders(folders.Append(path));
+        return path;
+    }
+
+    /// <summary>
+    /// Gives a folder a new name, with every folder and item inside it. Refused when the
+    /// folder that holds it already has another folder of that name.
+    /// </summary>
+    public string RenameFolder(string path, string newName, DateTimeOffset now)
+    {
+        RequireKey();
+        string from = ExistingFolder(path, false);
+        string clean = VaultFolders.CleanName(newName) ?? throw new ArgumentException(InvalidNameMessage, nameof(newName));
+        string to = VaultFolders.Join(VaultFolders.Parent(from), clean);
+
+        if (!VaultFolders.Comparer.Equals(from, to) && folders.Any(folder => VaultFolders.Comparer.Equals(folder, to)))
+            throw new InvalidOperationException(NameTakenMessage);
+
+        Refile(from, to, now);
+        return to;
+    }
+
+    /// <summary>
+    /// Moves a folder, with everything inside it, into <paramref name="newParent"/> (empty
+    /// for the top of the vault). Refused into itself, into a folder inside it, or where a
+    /// folder of the same name already is.
+    /// </summary>
+    public string MoveFolder(string path, string newParent, DateTimeOffset now)
+    {
+        RequireKey();
+        string from = ExistingFolder(path, false);
+        string parent = ExistingFolder(newParent, true);
+
+        if (VaultFolders.IsInside(parent, from))
+            throw new InvalidOperationException("A folder cannot go inside itself.");
+
+        string to = VaultFolders.Join(parent, VaultFolders.Name(from));
+
+        if (VaultFolders.Comparer.Equals(from, to))
+            return from;
+
+        if (folders.Any(folder => VaultFolders.Comparer.Equals(folder, to)))
+            throw new InvalidOperationException(NameTakenMessage);
+
+        int deepest = folders.Where(folder => VaultFolders.IsInside(folder, from)).Max(VaultFolders.Depth) - VaultFolders.Depth(from) + VaultFolders.Depth(to);
+
+        if (deepest > VaultFolders.MaximumDepth)
+            throw new InvalidOperationException(TooDeepMessage);
+
+        Refile(from, to, now);
+        return to;
+    }
+
+    /// <summary>
+    /// Removes a folder. Nothing in it is deleted: its items and folders move up into the
+    /// folder that held it, joining a folder of the same name there if there is one.
+    /// </summary>
+    public void DeleteFolder(string path, DateTimeOffset now)
+    {
+        RequireKey();
+        string removed = ExistingFolder(path, false);
+        string parent = VaultFolders.Parent(removed);
+        List<string> kept = [.. folders.Where(folder => !VaultFolders.IsInside(folder, removed))];
+        List<string> movedUp = [.. folders.Where(folder => VaultFolders.IsInside(folder, removed) && !VaultFolders.Comparer.Equals(folder, removed)).Select(folder => Canonical(VaultFolders.Rebase(folder, removed, parent), kept))];
+        List<VaultIndexEntry> inside = [.. entries.Where(entry => entry.Folder.Length > 0 && VaultFolders.IsInside(entry.Folder, removed))];
+        SetFolders(kept.Concat(movedUp));
+
+        foreach (VaultIndexEntry entry in inside)
+            MoveItem(entry.Id, VaultFolders.Rebase(entry.Folder, removed, parent), now);
+    }
+
+    /// <summary>
+    /// Puts items in <paramref name="folder"/> (empty for none). Items already there are
+    /// left as they are.
+    /// </summary>
+    public void MoveItems(IEnumerable<Guid> ids, string folder, DateTimeOffset now)
+    {
+        RequireKey();
+        string target = ExistingFolder(folder, true);
+
+        foreach (Guid id in ids.Distinct().ToList())
+        {
+            VaultIndexEntry entry = Entry(id) ?? throw new KeyNotFoundException("The item is not in the vault.");
+
+            if (!string.Equals(entry.Folder, target, StringComparison.Ordinal))
+                MoveItem(id, target, now);
+        }
     }
 
     public bool Delete(Guid id)
@@ -201,24 +279,27 @@ public sealed class VaultSession : IDisposable
         if (backup.Header.VaultId != VaultId)
             throw new VaultFormatException(VaultFormatError.Damaged);
 
-        List<VaultIndexEntry> restored = CheckedEntries(backup, key);
+        VaultIndexContents restored = CheckedContents(backup, key);
         document.Items.Clear();
 
         foreach ((Guid id, SealedItem item) in backup.Items)
             document.Items[id] = item;
 
         entries.Clear();
-        entries.AddRange(restored);
+        entries.AddRange(restored.Entries);
+        folders.Clear();
+        folders.AddRange(restored.Folders);
         document.Generation = Math.Max(document.Generation, backup.Generation);
     }
 
     /// <summary>
-    /// Removes every item, for an import that replaces the vault's contents.
+    /// Removes every item and folder, for an import that replaces the vault's contents.
     /// </summary>
     public void Clear()
     {
         RequireKey();
         entries.Clear();
+        folders.Clear();
         document.Items.Clear();
     }
 
@@ -280,7 +361,7 @@ public sealed class VaultSession : IDisposable
         Key key = RequireKey();
         document.Generation++;
         document.SavedAt = now;
-        byte[] index = IndexCodec.Write(entries);
+        byte[] index = IndexCodec.Write(entries, folders);
         document.SealedIndex = VaultCrypto.Seal(key, document.PrefixBytes(), index);
         return document.ToBytes();
     }
@@ -322,6 +403,7 @@ public sealed class VaultSession : IDisposable
         vaultKey?.Dispose();
         vaultKey = null;
         entries.Clear();
+        folders.Clear();
     }
     #endregion
 
@@ -342,6 +424,122 @@ public sealed class VaultSession : IDisposable
     private byte[] ItemData(Guid itemId, uint revision)
     {
         return ItemBinding(VaultId, itemId, revision);
+    }
+
+    /// <summary>
+    /// Seals the item as its next revision and updates its index entry. A move between
+    /// folders keeps the time the item last changed, so the list's order does not change.
+    /// </summary>
+    private VaultIndexEntry Seal(VaultItem item, DateTimeOffset now, bool changed)
+    {
+        Key key = RequireKey();
+        VaultIndexEntry? existing = Entry(item.Id);
+
+        if (existing == null && entries.Count >= VaultLimits.MaximumItemCount)
+            throw new InvalidOperationException("The vault holds as many items as it can.");
+
+        if (!VaultFolders.IsValidPath(item.Folder))
+            throw new ArgumentException("The item's folder is not a valid folder path.", nameof(item));
+
+        item.Folder = Canonical(item.Folder, folders);
+
+        if (item.Folder.Length > 0 && !folders.Any(folder => VaultFolders.Comparer.Equals(folder, item.Folder)) && folders.Count >= VaultFolders.MaximumFolderCount)
+            throw new InvalidOperationException("The vault holds as many folders as it can.");
+
+        uint revision = existing == null ? 1 : existing.Revision + 1;
+
+        if (existing == null)
+            item.CreatedAt = now;
+
+        if (changed || existing == null)
+            item.UpdatedAt = now;
+
+        ByteWriter writer = new ByteWriter(1024);
+        byte[] sealedBytes;
+
+        try
+        {
+            ItemCodec.Write(item, writer);
+
+            if (writer.Length > VaultLimits.MaximumItemBytes)
+                throw new InvalidOperationException("The item is too large.");
+
+            sealedBytes = VaultCrypto.Seal(key, ItemData(item.Id, revision), writer.WrittenSpan());
+        }
+        finally
+        {
+            writer.Clear();
+        }
+
+        document.Items[item.Id] = new SealedItem(revision, sealedBytes);
+        VaultIndexEntry entry = new VaultIndexEntry
+        {
+            Id = item.Id,
+            Type = item.Type,
+            Title = item.Title,
+            Subtitle = SubtitleOf(item),
+            Tags = [.. item.Tags],
+            Favourite = item.Favourite,
+            Folder = item.Folder,
+            CreatedAt = item.CreatedAt,
+            UpdatedAt = item.UpdatedAt,
+            ExpiresAt = item.ExpiresAt,
+            Revision = revision,
+            Digest = Digest(sealedBytes),
+            AttachmentIds = [.. item.Attachments.Select(attachment => attachment.Id)]
+        };
+
+        if (existing != null)
+            entries.Remove(existing);
+
+        entries.Add(entry);
+
+        if (item.Folder.Length > 0)
+            SetFolders(folders.Append(item.Folder));
+
+        return entry;
+    }
+
+    /// <summary>
+    /// Opens the item, puts it in <paramref name="folder"/> and seals it again.
+    /// </summary>
+    private void MoveItem(Guid id, string folder, DateTimeOffset now)
+    {
+        using VaultItem item = Open(id);
+        item.Folder = folder;
+        Seal(item, now, false);
+    }
+
+    /// <summary>
+    /// Moves the folder <paramref name="from"/>, every folder inside it and every item in
+    /// them to <paramref name="to"/>.
+    /// </summary>
+    private void Refile(string from, string to, DateTimeOffset now)
+    {
+        List<VaultIndexEntry> inside = [.. entries.Where(entry => entry.Folder.Length > 0 && VaultFolders.IsInside(entry.Folder, from))];
+        SetFolders([.. folders.Select(folder => VaultFolders.IsInside(folder, from) ? VaultFolders.Rebase(folder, from, to) : folder)]);
+
+        foreach (VaultIndexEntry entry in inside)
+            MoveItem(entry.Id, VaultFolders.Rebase(entry.Folder, from, to), now);
+    }
+
+    /// <summary>
+    /// The folder as the vault spells it. The empty path is allowed only when
+    /// <paramref name="allowTop"/> is true.
+    /// </summary>
+    private string ExistingFolder(string path, bool allowTop)
+    {
+        if (path.Length == 0 && allowTop)
+            return string.Empty;
+
+        return folders.FirstOrDefault(folder => VaultFolders.Comparer.Equals(folder, path)) ?? throw new KeyNotFoundException("The folder is not in the vault.");
+    }
+
+    private void SetFolders(IEnumerable<string> next)
+    {
+        List<string> complete = VaultFolders.Complete(next);
+        folders.Clear();
+        folders.AddRange(complete);
     }
     #endregion
 
@@ -367,7 +565,7 @@ public sealed class VaultSession : IDisposable
                 passwordWrap = VaultCrypto.WrapKey(passwordKey, key, header.ToBytes());
 
             VaultDocument document = new VaultDocument(header, passwordWrap, WrapForRecovery(key, recovery, header.VaultId));
-            return (new VaultSession(document, key, []), RecoveryKey.Format(recovery));
+            return (new VaultSession(document, key, new VaultIndexContents([], [])), RecoveryKey.Format(recovery));
         }
         catch
         {
@@ -425,6 +623,11 @@ public sealed class VaultSession : IDisposable
     /// </summary>
     public static List<VaultIndexEntry> ReadIndex(VaultDocument document, Key vaultKey)
     {
+        return ReadContents(document, vaultKey).Entries;
+    }
+
+    public static VaultIndexContents ReadContents(VaultDocument document, Key vaultKey)
+    {
         byte[] index = VaultCrypto.Open(vaultKey, document.PrefixBytes(), document.SealedIndex) ?? throw new VaultFormatException(VaultFormatError.Damaged);
         return IndexCodec.Read(index);
     }
@@ -448,7 +651,7 @@ public sealed class VaultSession : IDisposable
     {
         try
         {
-            return new VaultSession(document, key, CheckedEntries(document, key));
+            return new VaultSession(document, key, CheckedContents(document, key));
         }
         catch
         {
@@ -461,9 +664,10 @@ public sealed class VaultSession : IDisposable
     /// The index, checked against the items: one sealed copy per entry, each with the
     /// entry's revision and digest, and nothing else.
     /// </summary>
-    private static List<VaultIndexEntry> CheckedEntries(VaultDocument document, Key key)
+    private static VaultIndexContents CheckedContents(VaultDocument document, Key key)
     {
-        List<VaultIndexEntry> entries = ReadIndex(document, key);
+        VaultIndexContents contents = ReadContents(document, key);
+        List<VaultIndexEntry> entries = contents.Entries;
 
         if (entries.Count != document.Items.Count)
             throw new VaultFormatException(VaultFormatError.Damaged);
@@ -474,7 +678,28 @@ public sealed class VaultSession : IDisposable
                 throw new VaultFormatException(VaultFormatError.Damaged);
         }
 
-        return entries;
+        return contents;
+    }
+
+    /// <summary>
+    /// The path with each of its folders spelled as <paramref name="known"/> spells it,
+    /// where it has that folder.
+    /// </summary>
+    private static string Canonical(string path, IEnumerable<string> known)
+    {
+        if (path.Length == 0)
+            return path;
+
+        List<string> list = [.. known];
+        string result = string.Empty;
+
+        foreach (string name in path.Split(VaultFolders.Separator))
+        {
+            string candidate = VaultFolders.Join(result, name);
+            result = list.FirstOrDefault(folder => VaultFolders.Comparer.Equals(folder, candidate)) ?? candidate;
+        }
+
+        return result;
     }
 
     private static byte[] WrapForRecovery(Key key, ReadOnlySpan<byte> recovery, Guid vaultId)

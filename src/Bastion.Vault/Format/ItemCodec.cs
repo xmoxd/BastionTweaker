@@ -1,6 +1,7 @@
 using System.Text;
 using Bastion.Vault.Enums;
 using Bastion.Vault.Model;
+using Bastion.Vault.Services;
 
 namespace Bastion.Vault.Format;
 
@@ -9,12 +10,17 @@ namespace Bastion.Vault.Format;
 /// so secret values go from the decrypted buffer straight into zeroable
 /// <see cref="SecretText"/> arrays without ever becoming .NET strings. Every count and
 /// length is checked against <see cref="VaultLimits"/> while reading.
+///
+/// Version 2 adds the item's folder at the end. Version 1, which has none, is still read:
+/// its items are in no folder.
 /// </summary>
 public static class ItemCodec
 {
     #region Constants
-    private const byte Version = 1;
+    private const byte FirstVersion = 1;
+    private const byte Version = 2;
     private const int MaximumNameBytes = 4 * VaultLimits.MaximumTitleLength;
+    private const int MaximumFolderBytes = 4 * VaultFolders.MaximumDepth * (VaultFolders.MaximumNameLength + 1);
     #endregion
 
     #region Static Methods
@@ -64,13 +70,17 @@ public static class ItemCodec
             WriteText(writer, entry.FieldName);
             writer.WriteBlock(entry.Value.Bytes);
         }
+
+        WriteText(writer, item.Folder);
     }
 
     public static VaultItem Read(Guid id, ReadOnlySpan<byte> plaintext)
     {
         ByteReader reader = new ByteReader(plaintext);
 
-        if (reader.ReadByte() != Version)
+        byte version = reader.ReadByte();
+
+        if (version is not (FirstVersion or Version))
             throw new VaultFormatException(VaultFormatError.UnknownVersion);
 
         VaultItem item = new VaultItem { Id = id };
@@ -121,6 +131,14 @@ public static class ItemCodec
                 DateTimeOffset changedAt = DateTimeOffset.FromUnixTimeMilliseconds(reader.ReadInt64());
                 string fieldName = ReadText(ref reader);
                 item.History.Add(new VaultHistoryEntry(changedAt, fieldName, new SecretText(reader.ReadBlock(VaultLimits.MaximumTextLength))));
+            }
+
+            if (version == Version)
+            {
+                item.Folder = Encoding.UTF8.GetString(reader.ReadBlock(MaximumFolderBytes));
+
+                if (!VaultFolders.IsValidPath(item.Folder))
+                    throw new VaultFormatException(VaultFormatError.Damaged);
             }
 
             reader.ExpectEnd();

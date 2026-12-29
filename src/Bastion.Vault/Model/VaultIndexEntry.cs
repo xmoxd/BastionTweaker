@@ -25,6 +25,11 @@ public sealed record VaultIndexEntry
 
     public bool Favourite { get; init; }
 
+    /// <summary>
+    /// The item's folder, as <see cref="VaultItem.Folder"/> holds it; empty for none.
+    /// </summary>
+    public string Folder { get; init; } = string.Empty;
+
     public DateTimeOffset CreatedAt { get; init; }
 
     public DateTimeOffset UpdatedAt { get; init; }
