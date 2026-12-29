@@ -22,6 +22,7 @@ public static partial class GitHubReleaseParser
     public const string DownloadPrefix = "https://github.com/xmoxd/BastionTweaker/releases/download/";
     public const string PagePrefix = "https://github.com/xmoxd/BastionTweaker/releases/";
     private const string DigestPrefix = "sha256:";
+    private const string ProductName = "Bastion Tweaker ";
     private const int HighlightCount = 5;
     private const int Sha256Length = 64;
     #endregion
@@ -143,7 +144,8 @@ public static partial class GitHubReleaseParser
     }
 
     /// <summary>
-    /// The first line of the notes that is neither a heading nor a point.
+    /// The first line of the notes that is neither a heading nor a point, without the
+    /// "Bastion Tweaker 0.7.0: " the release notes' title starts with.
     /// </summary>
     private static string ReadSummary(string body)
     {
@@ -157,10 +159,21 @@ public static partial class GitHubReleaseParser
             if (trimmed.StartsWith('#') || IsPoint(line))
                 return string.Empty;
 
-            return Plain(trimmed);
+            return WithoutProductName(Plain(trimmed));
         }
 
         return string.Empty;
+    }
+
+    private static string WithoutProductName(string title)
+    {
+        int colon = title.IndexOf(": ", StringComparison.Ordinal);
+
+        if (!title.StartsWith(ProductName, StringComparison.Ordinal) || colon < 0 || colon + 2 >= title.Length)
+            return title;
+
+        string rest = title[(colon + 2)..];
+        return char.ToUpperInvariant(rest[0]) + rest[1..];
     }
 
     /// <summary>

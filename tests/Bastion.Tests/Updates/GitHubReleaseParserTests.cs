@@ -34,6 +34,17 @@ public sealed class GitHubReleaseParserTests
     }
 
     [Fact]
+    public void TheNotesTitleLosesTheProductNameForTheCard()
+    {
+        string answer = Answer().Replace("Folders in the vault, backup codes and a tray icon.", "Bastion Tweaker 0.7.0: folders and backup codes in the vault.", StringComparison.Ordinal);
+
+        ReleaseInfo? release = GitHubReleaseParser.Parse(answer, "x64");
+
+        Assert.NotNull(release);
+        Assert.Equal("Folders and backup codes in the vault.", release.Summary);
+    }
+
+    [Fact]
     public void AnotherProcessorsSetupProgramIsNotOffered()
     {
         Assert.Null(GitHubReleaseParser.Parse(Answer(), "arm64"));
