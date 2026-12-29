@@ -16,9 +16,19 @@ public static class Show
     private const string FileGlyph = "\uE8A5";
     private const double VaultListWidth = 340;
     private const double SplitGap = 16;
+    private const double IndentStep = 20;
     #endregion
 
     #region Static Methods
+    /// <summary>
+    /// How far a row in the vault list is indented for its level in the folder tree.
+    /// Figma: Vault - Folders in the list.
+    /// </summary>
+    public static Thickness Indent(int level)
+    {
+        return new Thickness(IndentStep * level, 0, 0, 0);
+    }
+
     public static Visibility Unless(bool value)
     {
         return value ? Visibility.Collapsed : Visibility.Visible;

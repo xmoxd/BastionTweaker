@@ -57,6 +57,11 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
     private DateTimeOffset? tryAgainAt;
     private DateTimeOffset? hideCopiedAt;
     private bool isOpenedAutomatically;
+    private readonly Dictionary<string, VaultFolderRowViewModel> folderRows = new Dictionary<string, VaultFolderRowViewModel>(VaultFolders.Comparer);
+    private readonly HashSet<string> closedFolders = new HashSet<string>(VaultFolders.Comparer);
+    private readonly HashSet<string> closedWhileFiltering = new HashSet<string>(VaultFolders.Comparer);
+    private readonly List<string> folderParents = [];
+    private string? renamingFolder;
     #endregion
 
     #region Bindable Properties
@@ -204,10 +209,49 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     public partial string PlainExportText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string FolderDialogTitle { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string FolderDialogButton { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string FolderName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial int FolderParentIndex { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsRenamingFolder { get; set; }
+
+    [ObservableProperty]
+    public partial string FolderError { get; set; } = string.Empty;
     #endregion
 
     #region Properties
+    /// <summary>
+    /// The items that pass the filters, by title, with no folders between them.
+    /// </summary>
     public ObservableCollection<VaultItemRowViewModel> Items { get; } = [];
+
+    /// <summary>
+    /// What the list shows: folders and items as a tree.
+    /// </summary>
+    public ObservableCollection<object> Rows { get; } = [];
+
+    /// <summary>
+    /// Where a new folder can go: the top of the list, then every folder.
+    /// </summary>
+    public ObservableCollection<string> FolderParentChoices { get; } = [];
+
+    public bool HasFolderError
+    {
+        get
+        {
+            return FolderError.Length > 0;
+        }
+    }
 
     public ObservableCollection<string> TagChoices { get; } = [];
 
@@ -598,6 +642,158 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
             ShowNoticeText(formatter.GetString(StringKeys.VaultCouldNotSaveTitle), formatter.Format(StringKeys.VaultFileCouldNotWrite, exception.Message));
         }
     }
+
+    /// <summary>
+    /// Opens a closed folder in the list, or closes an open one. While the list is filtered
+    /// this lasts until the filters change.
+    /// </summary>
+    public void ToggleFolder(VaultFolderRowViewModel row)
+    {
+        HashSet<string> closed = IsFiltering() ? closedWhileFiltering : closedFolders;
+
+        if (!closed.Remove(row.Path))
+            closed.Add(row.Path);
+
+        ApplyFilter();
+    }
+
+    /// <summary>
+    /// Fills the New folder dialog. The folder goes inside <paramref name="parent"/>, or at
+    /// the top of the list when it is empty. Figma: Vault - New folder.
+    /// </summary>
+    public void PrepareNewFolder(string parent)
+    {
+        renamingFolder = null;
+        IsRenamingFolder = false;
+        FolderDialogTitle = formatter.GetString(StringKeys.VaultNewFolderTitle);
+        FolderDialogButton = formatter.GetString(StringKeys.VaultFolderCreate);
+        FolderName = string.Empty;
+        FolderError = string.Empty;
+        FillFolderParents();
+        FolderParentIndex = Math.Max(0, folderParents.FindIndex(path => VaultFolders.Comparer.Equals(path, parent)));
+    }
+
+    /// <summary>
+    /// Fills the same dialog to rename a folder, which stays where it is.
+    /// </summary>
+    public void PrepareRenameFolder(string path)
+    {
+        renamingFolder = path;
+        IsRenamingFolder = true;
+        FolderDialogTitle = formatter.GetString(StringKeys.VaultRenameFolderTitle);
+        FolderDialogButton = formatter.GetString(StringKeys.VaultFolderRename);
+        FolderName = VaultFolders.Name(path);
+        FolderError = string.Empty;
+        FillFolderParents();
+        FolderParentIndex = Math.Max(0, folderParents.FindIndex(parent => VaultFolders.Comparer.Equals(parent, VaultFolders.Parent(path))));
+    }
+
+    /// <summary>
+    /// Creates or renames the folder from the dialog. Returns false, with
+    /// <see cref="FolderError"/> set, when the dialog should stay open.
+    /// </summary>
+    public async Task<bool> SaveFolderAsync()
+    {
+        if (store.Session == null)
+            return false;
+
+        string? name = VaultFolders.CleanName(FolderName);
+
+        if (name == null)
+        {
+            FolderError = formatter.Format(StringKeys.VaultFolderNameInvalid, VaultFolders.MaximumNameLength);
+            return false;
+        }
+
+        string? renaming = renamingFolder;
+        string parent = renaming != null ? VaultFolders.Parent(renaming) : folderParents[Math.Clamp(FolderParentIndex, 0, folderParents.Count - 1)];
+        string target = VaultFolders.Join(parent, name);
+        bool sameFolder = renaming != null && VaultFolders.Comparer.Equals(renaming, target);
+
+        if (!sameFolder && store.Session.Folders.Any(folder => VaultFolders.Comparer.Equals(folder, target)))
+        {
+            FolderError = formatter.Format(StringKeys.VaultFolderNameTaken, name);
+            return false;
+        }
+
+        if (VaultFolders.Depth(target) > VaultFolders.MaximumDepth)
+        {
+            FolderError = formatter.Format(StringKeys.VaultFolderTooDeep, VaultFolders.MaximumDepth);
+            return false;
+        }
+
+        try
+        {
+            if (renaming == null)
+            {
+                string created = await Task.Run(() => store.CreateFolder(parent, name));
+                OpenFoldersHolding(created);
+                Record(PersonalAction.Created, name);
+            }
+            else
+            {
+                string renamed = await Task.Run(() => store.RenameFolder(renaming, name));
+                RebaseClosedFolders(renaming, renamed);
+                Record(PersonalAction.Changed, name);
+            }
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or KeyNotFoundException or IOException or UnauthorizedAccessException)
+        {
+            FolderError = formatter.Format(StringKeys.VaultCouldNotSave, exception.Message);
+            return false;
+        }
+
+        renamingFolder = null;
+        FolderError = string.Empty;
+        Refresh();
+        return true;
+    }
+
+    /// <summary>
+    /// Deletes a folder after asking. What was in it moves up one level and nothing is
+    /// deleted. Figma: Vault - Delete folder confirmation.
+    /// </summary>
+    public async Task DeleteFolderAsync(string path)
+    {
+        if (store.Session == null)
+            return;
+
+        string name = VaultFolders.Name(path);
+        string parent = VaultFolders.Parent(path);
+        int items = allRows.Count(row => VaultFolders.IsInside(row.Folder, path));
+        int folders = store.Session.Folders.Count(folder => VaultFolders.IsInside(folder, path) && !VaultFolders.Comparer.Equals(folder, path));
+        string text;
+
+        if (items == 0 && folders == 0)
+        {
+            text = formatter.GetString(StringKeys.VaultDeleteFolderEmpty);
+        }
+        else
+        {
+            string contents = ContentsText(items, folders);
+            text = parent.Length == 0 ? formatter.Format(StringKeys.VaultDeleteFolderMovesTop, contents) : formatter.Format(StringKeys.VaultDeleteFolderMovesInto, contents, VaultFolders.Name(parent));
+
+            if (items > 0)
+                text += Environment.NewLine + Environment.NewLine + formatter.GetString(StringKeys.VaultDeleteFolderHint);
+        }
+
+        bool confirmed = await dialogs.ConfirmAsync(formatter.Format(StringKeys.VaultDeleteFolderTitle, name), text, formatter.GetString(StringKeys.VaultDeleteFolderConfirm), formatter.GetString(StringKeys.VaultCancel));
+
+        if (!confirmed)
+            return;
+
+        try
+        {
+            await Task.Run(() => store.DeleteFolder(path));
+            Record(PersonalAction.Deleted, name);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or KeyNotFoundException or IOException or UnauthorizedAccessException or VaultFormatException)
+        {
+            ShowNoticeText(formatter.GetString(StringKeys.VaultCouldNotSaveTitle), formatter.Format(StringKeys.VaultCouldNotSave, exception.Message));
+        }
+
+        Refresh();
+    }
     #endregion
 
     #region Private Methods
@@ -862,7 +1058,15 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
         CloseDetail();
         SelectedRow = null;
         Items.Clear();
+        Rows.Clear();
         allRows.Clear();
+        folderRows.Clear();
+        closedFolders.Clear();
+        closedWhileFiltering.Clear();
+        folderParents.Clear();
+        FolderParentChoices.Clear();
+        FolderName = string.Empty;
+        renamingFolder = null;
         RecoveryKeyText = string.Empty;
         QuickAddText = string.Empty;
         IsResettingPassword = false;
@@ -900,6 +1104,13 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
         foreach (string tag in VaultSearch.Tags(store.Session.Entries))
             TagChoices.Add(tag);
 
+        HashSet<string> known = new HashSet<string>(store.Session.Folders, VaultFolders.Comparer);
+
+        foreach (string gone in folderRows.Keys.Where(path => !known.Contains(path)).ToList())
+            folderRows.Remove(gone);
+
+        closedFolders.RemoveWhere(path => !known.Contains(path));
+
         TagIndex = selectedTag == null ? 0 : Math.Max(0, TagChoices.IndexOf(selectedTag));
         isRefreshing = false;
         UpdateBanner(now);
@@ -921,9 +1132,14 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
         foreach (VaultItemRowViewModel row in allRows.Where(row => found.Contains(row.Id) && (!ExpiringOnly || ExpiryRules.IsSoon(row.Entry.ExpiresAt, now))).OrderBy(row => row.Title, StringComparer.CurrentCultureIgnoreCase))
             Items.Add(row);
 
-        IsVaultEmpty = allRows.Count == 0;
-        HasNoMatches = !IsVaultEmpty && Items.Count == 0;
-        CountText = formatter.FormatCount(Items.Count, StringKeys.VaultItemCountOne, StringKeys.VaultItemCount);
+        bool filtering = IsFiltering();
+        IReadOnlyList<string> folders = store.Session.Folders;
+        VaultFolderList.Sync(Rows, VaultFolderList.Build(folders, Items, filtering, FolderRow, path => !(filtering ? closedWhileFiltering : closedFolders).Contains(path)));
+        int folderCount = filtering ? FoldersHolding(Items).Count : folders.Count;
+        IsVaultEmpty = allRows.Count == 0 && folders.Count == 0;
+        HasNoMatches = !IsVaultEmpty && Rows.Count == 0;
+        string itemsText = formatter.FormatCount(Items.Count, StringKeys.VaultItemCountOne, StringKeys.VaultItemCount);
+        CountText = folderCount == 0 ? itemsText : formatter.Format(StringKeys.VaultCountWithFolders, itemsText, formatter.FormatCount(folderCount, StringKeys.VaultFolderCountOne, StringKeys.VaultFolderCount));
         VaultItemRowViewModel? again = selected == null ? null : Items.FirstOrDefault(row => row.Id == selected);
 
         if (!ReferenceEquals(again, SelectedRow))
@@ -940,11 +1156,100 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
     /// </summary>
     private void SelectFirstWhenNothingIsOpen()
     {
-        if (IsNarrow || Panel != VaultPanel.Nothing || SelectedRow != null || Items.Count == 0)
+        if (IsNarrow || Panel != VaultPanel.Nothing || SelectedRow != null)
             return;
 
-        SelectedRow = Items[0];
+        VaultItemRowViewModel? first = Rows.OfType<VaultItemRowViewModel>().FirstOrDefault();
+
+        if (first == null)
+            return;
+
+        SelectedRow = first;
         isOpenedAutomatically = true;
+    }
+
+    private bool IsFiltering()
+    {
+        return SearchText.Trim().Length > 0 || TypeIndex > 0 || TagIndex > 0 || FavouritesOnly || ExpiringOnly;
+    }
+
+    /// <summary>
+    /// A folder opened or closed while filtering goes back to how it was when the filters
+    /// change.
+    /// </summary>
+    private void ChangeFilter()
+    {
+        closedWhileFiltering.Clear();
+        ApplyFilter();
+    }
+
+    private VaultFolderRowViewModel FolderRow(string path)
+    {
+        if (!folderRows.TryGetValue(path, out VaultFolderRowViewModel? row))
+        {
+            row = new VaultFolderRowViewModel(path);
+            folderRows[path] = row;
+        }
+
+        return row;
+    }
+
+    /// <summary>
+    /// Opens every folder that holds <paramref name="path"/>, and the folder itself, so what
+    /// was just saved there is in sight.
+    /// </summary>
+    private bool OpenFoldersHolding(string path)
+    {
+        bool changed = false;
+        string current = path;
+
+        while (current.Length > 0)
+        {
+            changed |= closedFolders.Remove(current);
+            changed |= closedWhileFiltering.Remove(current);
+            current = VaultFolders.Parent(current);
+        }
+
+        return changed;
+    }
+
+    /// <summary>
+    /// A renamed folder, and every folder inside it, stays closed if it was closed.
+    /// </summary>
+    private void RebaseClosedFolders(string from, string to)
+    {
+        List<string> moved = [.. closedFolders.Where(path => VaultFolders.IsInside(path, from))];
+
+        foreach (string path in moved)
+        {
+            closedFolders.Remove(path);
+            closedFolders.Add(VaultFolders.Rebase(path, from, to));
+        }
+    }
+
+    private void FillFolderParents()
+    {
+        folderParents.Clear();
+        FolderParentChoices.Clear();
+        folderParents.Add(string.Empty);
+        FolderParentChoices.Add(formatter.GetString(StringKeys.VaultFolderTop));
+
+        foreach (string folder in store.Session?.Folders ?? [])
+        {
+            folderParents.Add(folder);
+            FolderParentChoices.Add(VaultFolderList.Label(folder));
+        }
+    }
+
+    private string ContentsText(int items, int folders)
+    {
+        string itemsText = formatter.FormatCount(items, StringKeys.VaultItemCountOne, StringKeys.VaultItemCount);
+        string foldersText = formatter.FormatCount(folders, StringKeys.VaultFolderCountOne, StringKeys.VaultFolderCount);
+
+        if (folders == 0)
+            return itemsText;
+
+        return items == 0 ? foldersText : formatter.Format(StringKeys.VaultItemsAndFolders, itemsText, foldersText);
     }
 
     /// <summary>
@@ -1277,6 +1582,9 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
 
         if (row == null)
             return;
+
+        if (OpenFoldersHolding(row.Folder))
+            ApplyFilter();
 
         if (ReferenceEquals(row, SelectedRow))
         {
@@ -1622,29 +1930,34 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(HasRecoveryError));
     }
 
+    partial void OnFolderErrorChanged(string value)
+    {
+        OnPropertyChanged(nameof(HasFolderError));
+    }
+
     partial void OnSearchTextChanged(string value)
     {
-        ApplyFilter();
+        ChangeFilter();
     }
 
     partial void OnTypeIndexChanged(int value)
     {
-        ApplyFilter();
+        ChangeFilter();
     }
 
     partial void OnTagIndexChanged(int value)
     {
-        ApplyFilter();
+        ChangeFilter();
     }
 
     partial void OnFavouritesOnlyChanged(bool value)
     {
-        ApplyFilter();
+        ChangeFilter();
     }
 
     partial void OnExpiringOnlyChanged(bool value)
     {
-        ApplyFilter();
+        ChangeFilter();
     }
 
     partial void OnSelectedRowChanged(VaultItemRowViewModel? value)
@@ -1699,6 +2012,24 @@ public sealed partial class VaultViewModel : ObservableObject, IDisposable
     #endregion
 
     #region Static Methods
+    /// <summary>
+    /// Every folder that holds one of the rows, at any depth.
+    /// </summary>
+    private static HashSet<string> FoldersHolding(IEnumerable<VaultItemRowViewModel> rows)
+    {
+        HashSet<string> holding = new HashSet<string>(VaultFolders.Comparer);
+
+        foreach (VaultItemRowViewModel row in rows)
+        {
+            string current = row.Folder;
+
+            while (current.Length > 0 && holding.Add(current))
+                current = VaultFolders.Parent(current);
+        }
+
+        return holding;
+    }
+
     /// <summary>
     /// What is wrong with a new master password, or null: at least 12 characters, and the
     /// confirmation must match.

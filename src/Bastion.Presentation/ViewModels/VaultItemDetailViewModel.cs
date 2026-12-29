@@ -120,8 +120,19 @@ public sealed class VaultItemDetailViewModel : IDisposable
         Title = item.Title;
         Badge = ExpiryRules.Badge(item.ExpiresAt, now);
 
-        // An item with an expiry pill leaves the change date out, so the pill has room.
-        TypeLine = Badge == ExpiryBadge.None ? formatter.Format(StringKeys.VaultTypeLine, typeText, formatter.FormatLongDate(entry.UpdatedAt)) : typeText;
+        // An item with an expiry pill leaves the change date out, so the pill has room. An
+        // item in a folder says which one. Figma: Vault - Folders in the list.
+        string folder = VaultFolders.Name(entry.Folder);
+
+        if (folder.Length == 0)
+        {
+            TypeLine = Badge == ExpiryBadge.None ? formatter.Format(StringKeys.VaultTypeLine, typeText, formatter.FormatLongDate(entry.UpdatedAt)) : typeText;
+        }
+        else
+        {
+            TypeLine = Badge == ExpiryBadge.None ? formatter.Format(StringKeys.VaultTypeLineInFolder, typeText, folder, formatter.FormatLongDate(entry.UpdatedAt)) : formatter.Format(StringKeys.VaultTypeInFolder, typeText, folder);
+        }
+
         BadgeText = badgeText;
         HeaderBadgeText = Badge == ExpiryBadge.Expired && item.ExpiresAt != null ? formatter.Format(StringKeys.VaultBadgeExpiredOn, formatter.FormatLongDate(item.ExpiresAt.Value)) : badgeText;
         IsCertificate = item.Type == VaultItemType.Certificate;

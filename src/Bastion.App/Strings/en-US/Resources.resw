@@ -2846,6 +2846,90 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <value>{0} items</value>
     <comment>Count. {0} is a number.</comment>
   </data>
+  <data name="Vault_FolderCount_One" xml:space="preserve">
+    <value>1 folder</value>
+    <comment>Count</comment>
+  </data>
+  <data name="Vault_FolderCount" xml:space="preserve">
+    <value>{0} folders</value>
+    <comment>Count. {0} is a number.</comment>
+  </data>
+  <data name="Vault_CountWithFolders" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>Above the vault list. {0} is the item count, {1} the folder count.</comment>
+  </data>
+  <data name="Vault_ItemsAndFolders" xml:space="preserve">
+    <value>{0} and {1}</value>
+    <comment>What a folder holds. {0} is the item count, {1} the folder count.</comment>
+  </data>
+  <data name="Vault_TypeLineInFolder" xml:space="preserve">
+    <value>{0} · in {1} · changed {2}</value>
+    <comment>Under the item's title. {0} is the type, {1} the folder's name, {2} the date.</comment>
+  </data>
+  <data name="Vault_TypeInFolder" xml:space="preserve">
+    <value>{0} · in {1}</value>
+    <comment>Under the item's title when it has an expiry pill. {0} is the type, {1} the folder's name.</comment>
+  </data>
+  <data name="Vault_NewFolderTitle" xml:space="preserve">
+    <value>New folder</value>
+    <comment>Dialog title</comment>
+  </data>
+  <data name="Vault_RenameFolderTitle" xml:space="preserve">
+    <value>Rename folder</value>
+    <comment>Dialog title</comment>
+  </data>
+  <data name="Vault_FolderCreate" xml:space="preserve">
+    <value>Create</value>
+    <comment>Button</comment>
+  </data>
+  <data name="Vault_FolderRename" xml:space="preserve">
+    <value>Rename</value>
+    <comment>Button</comment>
+  </data>
+  <data name="Vault_FolderTop" xml:space="preserve">
+    <value>Top of the list</value>
+    <comment>Choice: a folder that sits in no other folder.</comment>
+  </data>
+  <data name="Vault_NoFolder" xml:space="preserve">
+    <value>No folder</value>
+    <comment>Choice: an item that sits in no folder.</comment>
+  </data>
+  <data name="Vault_FolderNameInvalid" xml:space="preserve">
+    <value>Use 1 to {0} characters, without "/".</value>
+    <comment>Error. {0} is the longest name.</comment>
+  </data>
+  <data name="Vault_FolderNameTaken" xml:space="preserve">
+    <value>There is already a folder called {0} here.</value>
+    <comment>Error. {0} is the folder's name.</comment>
+  </data>
+  <data name="Vault_FolderTooDeep" xml:space="preserve">
+    <value>Folders can go {0} levels deep.</value>
+    <comment>Error. {0} is a number.</comment>
+  </data>
+  <data name="Vault_DeleteFolderTitle" xml:space="preserve">
+    <value>Delete the folder {0}?</value>
+    <comment>Confirmation title. {0} is the folder's name.</comment>
+  </data>
+  <data name="Vault_DeleteFolderMovesTop" xml:space="preserve">
+    <value>Everything in it ({0}) moves up to the top of the list. Nothing inside it is deleted.</value>
+    <comment>Confirmation text. {0} is what the folder holds, such as "3 items".</comment>
+  </data>
+  <data name="Vault_DeleteFolderMovesInto" xml:space="preserve">
+    <value>Everything in it ({0}) moves up into {1}. Nothing inside it is deleted.</value>
+    <comment>Confirmation text. {0} is what the folder holds, such as "3 items"; {1} the folder that holds it.</comment>
+  </data>
+  <data name="Vault_DeleteFolderEmpty" xml:space="preserve">
+    <value>The folder is empty.</value>
+    <comment>Confirmation text</comment>
+  </data>
+  <data name="Vault_DeleteFolderHint" xml:space="preserve">
+    <value>To delete the items as well, select them and delete them first.</value>
+    <comment>Confirmation text</comment>
+  </data>
+  <data name="Vault_DeleteFolderConfirm" xml:space="preserve">
+    <value>Delete folder</value>
+    <comment>Button</comment>
+  </data>
   <data name="Vault_BadgeExpired" xml:space="preserve">
     <value>Expired</value>
     <comment>Expiry badge</comment>
@@ -4145,6 +4229,38 @@ This key opens your vault if you forget your master password. Keep it somewhere 
   <data name="VaultFavouritesOnly.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Favourites only</value>
     <comment>Tooltip of the favourites filter.</comment>
+  </data>
+  <data name="VaultNewFolderButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>New folder</value>
+    <comment>Accessible name of the New folder button.</comment>
+  </data>
+  <data name="VaultNewFolderButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>New folder</value>
+    <comment>Tooltip of the New folder button.</comment>
+  </data>
+  <data name="VaultFolderDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Button</comment>
+  </data>
+  <data name="VaultFolderNameBox.Header" xml:space="preserve">
+    <value>Name</value>
+    <comment>Header of the folder name box.</comment>
+  </data>
+  <data name="VaultFolderInside.Header" xml:space="preserve">
+    <value>Inside</value>
+    <comment>Header of the box that says which folder the new folder goes in.</comment>
+  </data>
+  <data name="VaultFolderInsideHint.Text" xml:space="preserve">
+    <value>Folders can sit inside other folders.</value>
+    <comment>Hint in the New folder dialog.</comment>
+  </data>
+  <data name="VaultEditorFolder.Header" xml:space="preserve">
+    <value>Folder</value>
+    <comment>Header of the item's folder box.</comment>
+  </data>
+  <data name="VaultEditorFolderHint.Text" xml:space="preserve">
+    <value>Choose No folder to keep it at the top.</value>
+    <comment>Hint under the item's folder box.</comment>
   </data>
   <data name="VaultNoMatches.Text" xml:space="preserve">
     <value>No items match.</value>

@@ -138,12 +138,38 @@ public sealed partial class VaultPage : Page
         ViewModel.ContinueQuickAddCommand.Execute(null);
     }
 
+    /// <summary>
+    /// Selecting an item opens it. Selecting a folder opens or closes the folder and leaves
+    /// the open item selected.
+    /// </summary>
     private void OnItemSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        VaultItemRowViewModel? row = ((ListView)sender).SelectedItem as VaultItemRowViewModel;
+        ListView list = (ListView)sender;
+
+        if (list.SelectedItem is VaultFolderRowViewModel folder)
+        {
+            list.SelectedItem = ViewModel.SelectedRow;
+            ViewModel.ToggleFolder(folder);
+            return;
+        }
+
+        VaultItemRowViewModel? row = list.SelectedItem as VaultItemRowViewModel;
 
         if (row != null && row != ViewModel.SelectedRow)
             ViewModel.SelectedRow = row;
+    }
+
+    private async void OnNewFolderClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.PrepareNewFolder(string.Empty);
+        await ShowDialogAsync(FolderDialog);
+    }
+
+    private async void OnFolderPrimary(ContentDialog sender, ContentDialogButtonClickEventArgs args)
+    {
+        ContentDialogButtonClickDeferral deferral = args.GetDeferral();
+        args.Cancel = !await ViewModel.SaveFolderAsync();
+        deferral.Complete();
     }
 
     private async void OnExportPlainClick(object sender, RoutedEventArgs e)

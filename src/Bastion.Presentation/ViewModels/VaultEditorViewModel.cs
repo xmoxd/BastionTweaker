@@ -45,6 +45,7 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
     private DateTimeOffset? validFromCertificate;
     private CancellationTokenSource? encrypting;
     private long progressShown;
+    private readonly List<string> folderPaths = [string.Empty];
     #endregion
 
     #region Bindable Properties
@@ -53,6 +54,12 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     public partial string TagsText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The chosen entry of <see cref="FolderChoices"/>; 0 is No folder.
+    /// </summary>
+    [ObservableProperty]
+    public partial int FolderIndex { get; set; }
 
     [ObservableProperty]
     public partial string NotesText { get; set; } = string.Empty;
@@ -254,6 +261,20 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
     public IReadOnlyList<string> TokenFormats { get; }
 
     /// <summary>
+    /// No folder, then every folder in the vault. Figma: Vault - Edit password, folder and
+    /// backup codes.
+    /// </summary>
+    public IReadOnlyList<string> FolderChoices { get; }
+
+    public string Folder
+    {
+        get
+        {
+            return folderPaths[Math.Clamp(FolderIndex, 0, folderPaths.Count - 1)];
+        }
+    }
+
+    /// <summary>
     /// The certificate's expiry as read from the chosen file.
     /// </summary>
     public DateTimeOffset? CertificateExpiresAt
@@ -281,6 +302,8 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
         TokenFormats = [formatter.GetString(StringKeys.VaultTokenFormatHex), formatter.GetString(StringKeys.VaultTokenFormatBase64), formatter.GetString(StringKeys.VaultTokenFormatLetters)];
         HeaderText = formatter.GetString(HeaderKey(type, existing == null));
         CertificateNote = formatter.GetString(StringKeys.VaultCertificateNothingInstalled);
+        folderPaths.AddRange(store.Session?.Folders ?? []);
+        FolderChoices = [formatter.GetString(StringKeys.VaultNoFolder), .. folderPaths.Skip(1).Select(VaultFolderList.Label)];
 
         if (existing != null)
         {
@@ -323,6 +346,14 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
+    /// Puts a new item in a folder; a folder the vault does not hold leaves it at the top.
+    /// </summary>
+    public void SetFolder(string folder)
+    {
+        FolderIndex = Math.Max(0, folderPaths.FindIndex(path => VaultFolders.Comparer.Equals(path, folder)));
+    }
+
+    /// <summary>
     /// Fills the form with what the token's service is, for Quick add.
     /// </summary>
     public void SuggestService(string service)
@@ -353,6 +384,7 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
         item.Favourite = IsFavourite;
         item.Tags.Clear();
         item.Tags.AddRange(SplitTags(TagsText));
+        item.Folder = Folder;
         item.Notes.Dispose();
         // A secure note's text is its "note" field, so earlier versions are kept as for any field.
         item.Notes = SecretText.FromString(IsSecureNote ? string.Empty : NotesText.Trim());
@@ -460,6 +492,7 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
     {
         Title = item.Title;
         TagsText = string.Join(", ", item.Tags);
+        SetFolder(item.Folder);
         IsFavourite = item.Favourite;
         string notes = Encoding.UTF8.GetString(item.Notes.Bytes);
 
@@ -793,6 +826,16 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
     #endregion
 
     #region Partial Methods
+    /// <summary>
+    /// A list box that loses its choice while its list is replaced reports -1; the item
+    /// keeps its folder.
+    /// </summary>
+    partial void OnFolderIndexChanged(int oldValue, int newValue)
+    {
+        if (newValue < 0)
+            FolderIndex = Math.Max(0, oldValue);
+    }
+
     partial void OnPasswordChanged(string value)
     {
         UpdateStrength();

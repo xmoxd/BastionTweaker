@@ -1,6 +1,7 @@
 using Bastion.Presentation.Enums;
 using Bastion.Vault.Enums;
 using Bastion.Vault.Model;
+using Bastion.Vault.Services;
 
 namespace Bastion.Presentation.ViewModels;
 
@@ -50,6 +51,25 @@ public sealed class VaultItemRowViewModel
         get
         {
             return Badge != ExpiryBadge.None;
+        }
+    }
+
+    public string Folder
+    {
+        get
+        {
+            return Entry.Folder;
+        }
+    }
+
+    /// <summary>
+    /// How far the row is indented: one level further than the folder it is in.
+    /// </summary>
+    public int Level
+    {
+        get
+        {
+            return VaultFolders.Depth(Entry.Folder);
         }
     }
     #endregion

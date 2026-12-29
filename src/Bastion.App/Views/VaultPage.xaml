@@ -67,6 +67,46 @@
       </MenuFlyoutItem>
     </MenuFlyout>
 
+    <!-- An item in the vault list, indented one level further than its folder. -->
+    <DataTemplate x:Key="VaultItemRowTemplate" x:DataType="vm:VaultItemRowViewModel">
+      <Grid Padding="0,8,0,8" ColumnSpacing="12" Margin="{x:Bind controls:Show.Indent(Level)}" AutomationProperties.Name="{x:Bind Title}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Border Width="32" Height="32" CornerRadius="4" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+          <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Text="{x:Bind Title}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{x:Bind SubtitleText}" Style="{StaticResource VaultLabelStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <controls:StatusPill Tone="{x:Bind controls:StatusPill.ToneOfBadge(Badge)}" Glyph="{x:Bind controls:StatusPill.GlyphOf(Badge)}" Text="{x:Bind BadgeText}" Visibility="{x:Bind HasBadge}" />
+          <FontIcon Glyph="&#xE735;" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Visibility="{x:Bind IsFavourite}" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+
+    <!-- Figma: Vault folder row. Selecting it opens or closes the folder. -->
+    <DataTemplate x:Key="VaultFolderRowTemplate" x:DataType="vm:VaultFolderRowViewModel">
+      <Grid MinHeight="40" Padding="0,8,0,8" ColumnSpacing="8" Margin="{x:Bind controls:Show.Indent(Level)}" AutomationProperties.Name="{x:Bind Name}" AutomationProperties.AutomationId="VaultFolder">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <FontIcon Glyph="{x:Bind ChevronGlyph, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <FontIcon Grid.Column="1" Glyph="&#xE8D5;" FontSize="20" Foreground="{ThemeResource VaultFolderBrush}" />
+        <TextBlock Grid.Column="2" Text="{x:Bind Name}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="3" Text="{x:Bind CountText, Mode=OneWay}" Style="{StaticResource VaultLabelStyle}" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+
+    <controls:VaultRowTemplateSelector x:Key="VaultRowTemplateSelector" FolderTemplate="{StaticResource VaultFolderRowTemplate}" ItemTemplate="{StaticResource VaultItemRowTemplate}" />
+
     <!-- A field with its value on its own line, and Show and Copy on the right. -->
     <DataTemplate x:Key="FieldTemplate" x:DataType="vm:VaultFieldViewModel">
       <Grid ColumnSpacing="8" RowSpacing="4">
@@ -342,38 +382,19 @@
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <ComboBox x:Uid="VaultTypeFilter" AutomationProperties.AutomationId="VaultTypeFilter" HorizontalAlignment="Stretch" ItemsSource="{x:Bind ViewModel.TypeChoices}" SelectedIndex="{x:Bind ViewModel.TypeIndex, Mode=TwoWay}" />
             <ComboBox x:Uid="VaultTagFilter" Grid.Column="1" AutomationProperties.AutomationId="VaultTagFilter" HorizontalAlignment="Stretch" ItemsSource="{x:Bind ViewModel.TagChoices}" SelectedIndex="{x:Bind ViewModel.TagIndex, Mode=TwoWay}" />
             <ToggleButton x:Uid="VaultFavouritesOnly" Grid.Column="2" AutomationProperties.AutomationId="VaultFavouritesOnly" IsChecked="{x:Bind ViewModel.FavouritesOnly, Mode=TwoWay}">
               <FontIcon Glyph="&#xE734;" FontSize="14" />
             </ToggleButton>
+            <Button x:Uid="VaultNewFolderButton" Grid.Column="3" AutomationProperties.AutomationId="VaultNewFolder" Click="OnNewFolderClick">
+              <FontIcon Glyph="&#xE8F4;" FontSize="14" />
+            </Button>
           </Grid>
           <TextBlock Grid.Row="2" Text="{x:Bind ViewModel.CountText, Mode=OneWay}" Style="{StaticResource VaultLabelStyle}" AutomationProperties.AutomationId="VaultCount" />
-          <ListView Grid.Row="3" Margin="-4,0,-4,0" AutomationProperties.AutomationId="VaultItems" SelectionMode="Single" ItemsSource="{x:Bind ViewModel.Items}" SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=OneWay}" SelectionChanged="OnItemSelectionChanged">
-            <ListView.ItemTemplate>
-              <DataTemplate x:DataType="vm:VaultItemRowViewModel">
-                <Grid Padding="0,8,0,8" ColumnSpacing="12" AutomationProperties.Name="{x:Bind Title}">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                  </Grid.ColumnDefinitions>
-                  <Border Width="32" Height="32" CornerRadius="4" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
-                    <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                  </Border>
-                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{x:Bind Title}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{x:Bind SubtitleText}" Style="{StaticResource VaultLabelStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                  </StackPanel>
-                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <controls:StatusPill Tone="{x:Bind controls:StatusPill.ToneOfBadge(Badge)}" Glyph="{x:Bind controls:StatusPill.GlyphOf(Badge)}" Text="{x:Bind BadgeText}" Visibility="{x:Bind HasBadge}" />
-                    <FontIcon Glyph="&#xE735;" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Visibility="{x:Bind IsFavourite}" />
-                  </StackPanel>
-                </Grid>
-              </DataTemplate>
-            </ListView.ItemTemplate>
-          </ListView>
+          <ListView Grid.Row="3" Margin="-4,0,-4,0" AutomationProperties.AutomationId="VaultItems" SelectionMode="Single" ItemsSource="{x:Bind ViewModel.Rows}" ItemTemplateSelector="{StaticResource VaultRowTemplateSelector}" SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=OneWay}" SelectionChanged="OnItemSelectionChanged" />
           <TextBlock x:Uid="VaultNoMatches" Grid.Row="3" Margin="0,8,0,0" Style="{StaticResource VaultHintStyle}" Visibility="{x:Bind ViewModel.HasNoMatches, Mode=OneWay}" />
         </Grid>
 
@@ -403,10 +424,15 @@
                   </Border>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <TextBlock Text="{x:Bind ViewModel.Detail.Title, Mode=OneWay, FallbackValue=''}" Style="{StaticResource SubtitleTextBlockStyle}" TextTrimming="CharacterEllipsis" AutomationProperties.AutomationId="VaultDetailTitle" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                      <TextBlock Text="{x:Bind ViewModel.Detail.TypeLine, Mode=OneWay, FallbackValue=''}" Style="{StaticResource VaultLabelStyle}" VerticalAlignment="Center" />
-                      <controls:StatusPill Tone="{x:Bind controls:StatusPill.ToneOfBadge(ViewModel.Detail.Badge), Mode=OneWay}" Glyph="{x:Bind controls:StatusPill.GlyphOf(ViewModel.Detail.Badge), Mode=OneWay, FallbackValue=''}" Text="{x:Bind ViewModel.Detail.HeaderBadgeText, Mode=OneWay, FallbackValue=''}" Visibility="{x:Bind ViewModel.Detail.HasBadge, Mode=OneWay, FallbackValue=Collapsed}" />
-                    </StackPanel>
+                    <!-- The type line gives way before the pill does, so the pill is never cut. -->
+                    <Grid HorizontalAlignment="Left" ColumnSpacing="8">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{x:Bind ViewModel.Detail.TypeLine, Mode=OneWay, FallbackValue=''}" Style="{StaticResource VaultLabelStyle}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                      <controls:StatusPill Grid.Column="1" Tone="{x:Bind controls:StatusPill.ToneOfBadge(ViewModel.Detail.Badge), Mode=OneWay}" Glyph="{x:Bind controls:StatusPill.GlyphOf(ViewModel.Detail.Badge), Mode=OneWay, FallbackValue=''}" Text="{x:Bind ViewModel.Detail.HeaderBadgeText, Mode=OneWay, FallbackValue=''}" Visibility="{x:Bind ViewModel.Detail.HasBadge, Mode=OneWay, FallbackValue=Collapsed}" />
+                    </Grid>
                   </StackPanel>
                   <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <Button x:Uid="VaultFavouriteButton" AutomationProperties.AutomationId="VaultToggleFavourite" Style="{StaticResource SubtleButtonStyle}" Command="{x:Bind ViewModel.ToggleFavouriteCommand}">
@@ -651,7 +677,20 @@
                       </Button>
                     </Grid>
                     <controls:StrengthMeter Level="{x:Bind ViewModel.Editor.StrengthLevel, Mode=OneWay, FallbackValue=0}" Text="{x:Bind ViewModel.Editor.StrengthText, Mode=OneWay, FallbackValue=''}" />
-                    <TextBox x:Uid="VaultWebsiteBox" Margin="0,8,0,0" AutomationProperties.AutomationId="VaultWebsite" Text="{x:Bind ViewModel.Editor.Website, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}" />
+                    <!-- Figma: Vault - Edit password, folder and backup codes. The folder sits beside the website. -->
+                    <Grid Margin="0,8,0,0" ColumnSpacing="12" RowSpacing="4">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                      </Grid.RowDefinitions>
+                      <TextBox x:Uid="VaultWebsiteBox" AutomationProperties.AutomationId="VaultWebsite" Text="{x:Bind ViewModel.Editor.Website, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}" />
+                      <ComboBox x:Uid="VaultEditorFolder" Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="VaultItemFolder" ItemsSource="{x:Bind ViewModel.Editor.FolderChoices, Mode=OneWay, FallbackValue={x:Null}}" SelectedIndex="{x:Bind ViewModel.Editor.FolderIndex, Mode=TwoWay, FallbackValue=0}" />
+                      <TextBlock x:Uid="VaultEditorFolderHint" Grid.Row="1" Grid.Column="1" Style="{StaticResource VaultHintStyle}" />
+                    </Grid>
                   </StackPanel>
 
                   <!-- Access token with its generator, scopes and dates. -->
@@ -726,6 +765,20 @@
                     </StackPanel>
                   </Border>
                   <TextBlock x:Uid="VaultLargeFileHint" Style="{StaticResource VaultHintStyle}" Visibility="{x:Bind ViewModel.Editor.IsFile, Mode=OneWay, FallbackValue=Collapsed}" />
+
+                  <!-- The folder, for the types without a website beside it. -->
+                  <Grid ColumnSpacing="12" RowSpacing="4" Visibility="{x:Bind controls:Show.Unless(ViewModel.Editor.IsPassword), Mode=OneWay, FallbackValue=Collapsed}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <ComboBox x:Uid="VaultEditorFolder" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="VaultItemFolderBelow" ItemsSource="{x:Bind ViewModel.Editor.FolderChoices, Mode=OneWay, FallbackValue={x:Null}}" SelectedIndex="{x:Bind ViewModel.Editor.FolderIndex, Mode=TwoWay, FallbackValue=0}" />
+                    <TextBlock x:Uid="VaultEditorFolderHint" Grid.Row="1" Style="{StaticResource VaultHintStyle}" />
+                  </Grid>
 
                   <!-- Tags and notes, for the types that show them below. -->
                   <Grid ColumnSpacing="12" Visibility="{x:Bind controls:Show.TagsBesideTitle(ViewModel.Editor.IsPassword, ViewModel.Editor.IsAccessToken), Mode=OneWay, FallbackValue=Collapsed}">
@@ -1002,6 +1055,18 @@
           <ComboBox x:Uid="VaultSaveAs" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="VaultQuickAddType" ItemsSource="{x:Bind ViewModel.QuickAddTypes}" SelectedIndex="{x:Bind ViewModel.QuickAddTypeIndex, Mode=TwoWay}" />
           <TextBox x:Uid="VaultTitleBox" Grid.Column="1" AutomationProperties.AutomationId="VaultQuickAddTitle" Text="{x:Bind ViewModel.QuickAddTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
         </Grid>
+      </StackPanel>
+    </ContentDialog>
+
+    <!-- Figma: Vault - New folder. Renaming uses the same dialog, without Inside. -->
+    <ContentDialog x:Name="FolderDialog" x:Uid="VaultFolderDialog" Title="{x:Bind ViewModel.FolderDialogTitle, Mode=OneWay}" PrimaryButtonText="{x:Bind ViewModel.FolderDialogButton, Mode=OneWay}" DefaultButton="Primary" PrimaryButtonClick="OnFolderPrimary">
+      <StackPanel Width="360" Spacing="12">
+        <TextBox x:Name="FolderNameBox" x:Uid="VaultFolderNameBox" AutomationProperties.AutomationId="VaultFolderName" MaxLength="100" Text="{x:Bind ViewModel.FolderName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <StackPanel Spacing="4" Visibility="{x:Bind controls:Show.Unless(ViewModel.IsRenamingFolder), Mode=OneWay}">
+          <ComboBox x:Uid="VaultFolderInside" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="VaultFolderInside" ItemsSource="{x:Bind ViewModel.FolderParentChoices}" SelectedIndex="{x:Bind ViewModel.FolderParentIndex, Mode=TwoWay}" />
+          <TextBlock x:Uid="VaultFolderInsideHint" Style="{StaticResource VaultHintStyle}" />
+        </StackPanel>
+        <InfoBar Severity="Error" IsClosable="False" AutomationProperties.AutomationId="VaultFolderError" IsOpen="{x:Bind ViewModel.HasFolderError, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasFolderError, Mode=OneWay}" Message="{x:Bind ViewModel.FolderError, Mode=OneWay}" />
       </StackPanel>
     </ContentDialog>
 

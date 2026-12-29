@@ -33,6 +33,8 @@ public static class SamplePersonalData
     private const string VaultArgument = "--sample-vault=";
     private const string NewVault = "new";
     private const string LockedVault = "locked";
+    private const string WorkFolder = "Work";
+    private const string FabrikamFolder = "Work/Fabrikam";
     #endregion
 
     #region Public Methods
@@ -81,6 +83,10 @@ public static class SamplePersonalData
     #region Private Methods
     private static async Task AddItemsAsync(VaultStore store, DateTimeOffset now, CancellationToken cancellationToken)
     {
+        // Figma: Vault - Folders in the list.
+        store.CreateFolder(string.Empty, "Shopping");
+        store.CreateFolder(string.Empty, "Social media");
+
         using (VaultItem github = NewItem(VaultItemType.Password, "GitHub", now.AddDays(-200), true, "work", "code"))
         {
             Set(github, VaultFieldNames.Username, VaultFieldKind.Text, "alex@contoso.com", now);
@@ -93,6 +99,7 @@ public static class SamplePersonalData
             using MemoryStream codes = new MemoryStream(Encoding.UTF8.GetBytes(new string('x', 900)), false);
             github.Attachments.Add(await store.AddAttachmentAsync(codes, "github-recovery-codes.txt", cancellationToken));
             github.UpdatedAt = now.AddDays(-46);
+            github.Folder = WorkFolder;
             store.Save(github);
         }
 
@@ -105,6 +112,7 @@ public static class SamplePersonalData
             Set(token, VaultFieldNames.Created, VaultFieldKind.Date, now.AddDays(-85).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), now);
             token.ExpiresAt = now.AddDays(6);
             token.Notes = SecretText.FromString("Used by the nightly release pipeline. Create a new one in the Fabrikam DevOps portal before this one expires.");
+            token.Folder = FabrikamFolder;
             store.Save(token);
         }
 
@@ -118,6 +126,7 @@ public static class SamplePersonalData
             certificate.ExpiresAt = now.AddDays(-9);
             using MemoryStream file = new MemoryStream(Encoding.UTF8.GetBytes("sample certificate"), false);
             certificate.Attachments.Add(await store.AddAttachmentAsync(file, "build-signing.pfx", cancellationToken));
+            certificate.Folder = FabrikamFolder;
             store.Save(certificate);
         }
 
@@ -141,6 +150,7 @@ public static class SamplePersonalData
             Set(apiKey, VaultFieldNames.Service, VaultFieldKind.Text, "Northwind", now);
             Set(apiKey, VaultFieldNames.Token, VaultFieldKind.Secret, "nw_" + new string('2', 32), now);
             apiKey.ExpiresAt = now.AddDays(24);
+            apiKey.Folder = WorkFolder;
             store.Save(apiKey);
         }
 
