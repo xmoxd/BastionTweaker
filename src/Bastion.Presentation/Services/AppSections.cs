@@ -5,7 +5,7 @@ namespace Bastion.Presentation.Services;
 /// <summary>
 /// The app's structure: six main navigation items, with pages that belong together shown
 /// as tabs of one item. Clean has Clean up, Large files and Locked files; Apps has
-/// Installed apps and Startup; Optimize has Tweaks, Services and Gaming. Health trends are
+/// Installed apps, Built-in Windows apps and Startup; Optimize has Tweaks, Services and Gaming. Health trends are
 /// on Home, so a link to Health opens Home. Figma: Navigation pane (redesign).
 /// </summary>
 public static class AppSections
@@ -28,7 +28,7 @@ public static class AppSections
         return page switch
         {
             AppPage.Unlock => AppPage.Clean,
-            AppPage.Startup => AppPage.Apps,
+            AppPage.Startup or AppPage.BuiltInApps => AppPage.Apps,
             AppPage.Services or AppPage.Gaming => AppPage.Tweaks,
             AppPage.Health => AppPage.Home,
             _ => page
@@ -43,7 +43,7 @@ public static class AppSections
         return page switch
         {
             AppPage.Clean or AppPage.Unlock => AppSection.Clean,
-            AppPage.Apps or AppPage.Startup => AppSection.Apps,
+            AppPage.Apps or AppPage.BuiltInApps or AppPage.Startup => AppSection.Apps,
             AppPage.Tweaks or AppPage.Services or AppPage.Gaming => AppSection.Optimize,
             _ => AppSection.None
         };

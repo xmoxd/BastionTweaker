@@ -42,7 +42,8 @@ public sealed class LaunchRequest
         ["history"] = AppPage.History,
         ["vault"] = AppPage.Vault,
         ["subscriptions"] = AppPage.Subscriptions,
-        ["settings"] = AppPage.Settings
+        ["settings"] = AppPage.Settings,
+        ["builtinapps"] = AppPage.BuiltInApps
     }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
     #endregion
 

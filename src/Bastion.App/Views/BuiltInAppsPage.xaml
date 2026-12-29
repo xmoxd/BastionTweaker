@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma: Redesign - Apps, Built-in Windows apps. The Built-in Windows apps tab of Apps: search, Remove selected and the count, the came-back banner, a warning InfoBar, then Suggested to remove, Your choice, the other built-in apps, Removed apps and the never-removed note. Rows follow Components / App row with a tick in front. -->
+<Page
+    x:Class="Bastion.App.Views.BuiltInAppsPage"
+    NavigationCacheMode="Required"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Bastion.App.Controls"
+    xmlns:viewModels="using:Bastion.Presentation.ViewModels">
+  <Page.Resources>
+    <DataTemplate x:Key="BuiltInAppTemplate" x:DataType="viewModels:BuiltInAppRowViewModel">
+      <Border
+          Padding="16,12,16,12"
+          MinHeight="64"
+          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1"
+          CornerRadius="{ThemeResource OverlayCornerRadius}">
+        <Grid ColumnSpacing="16">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="24" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="184" />
+            <ColumnDefinition Width="240" />
+            <ColumnDefinition Width="120" />
+          </Grid.ColumnDefinitions>
+          <CheckBox x:Uid="BuiltInAppsSelect" MinWidth="0" VerticalAlignment="Center" IsChecked="{x:Bind IsSelected, Mode=TwoWay}" AutomationProperties.Name="{x:Bind Name}" />
+          <FontIcon Grid.Column="1" Glyph="&#xE71D;" FontSize="16" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="2" VerticalAlignment="Center">
+            <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Name}" />
+            <TextBlock Text="{x:Bind Publisher}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="3" VerticalAlignment="Center">
+            <TextBlock Text="{x:Bind DetailText}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{x:Bind StateText}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Visibility="{x:Bind controls:RecommendationBadge.VisibleWhenText(StateText)}" />
+          </StackPanel>
+          <controls:RecommendationBadge Grid.Column="4" Value="{x:Bind Recommendation}" Label="{x:Bind BadgeText}" Reason="{x:Bind ReasonText}" />
+          <Button x:Uid="BuiltInAppsRemove" AutomationProperties.AutomationId="BuiltInAppRemove" Grid.Column="5" HorizontalAlignment="Stretch" VerticalAlignment="Center" Command="{x:Bind RemoveCommand}" AutomationProperties.Name="{x:Bind Name}" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="RemovedAppTemplate" x:DataType="viewModels:BuiltInAppRowViewModel">
+      <Border
+          Padding="16,12,16,12"
+          MinHeight="64"
+          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1"
+          CornerRadius="{ThemeResource OverlayCornerRadius}">
+        <Grid ColumnSpacing="16">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="24" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="184" />
+            <ColumnDefinition Width="120" />
+          </Grid.ColumnDefinitions>
+          <FontIcon Glyph="&#xE71D;" FontSize="16" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Name}" />
+            <TextBlock Text="{x:Bind Publisher}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <TextBlock Grid.Column="2" Text="{x:Bind DetailText}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+          <Button x:Uid="BuiltInAppsRestore" AutomationProperties.AutomationId="BuiltInAppRestore" Grid.Column="3" HorizontalAlignment="Stretch" VerticalAlignment="Center" Command="{x:Bind RestoreCommand}" AutomationProperties.Name="{x:Bind Name}" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </Page.Resources>
+  <ScrollViewer>
+    <StackPanel Padding="36,32,36,32" Spacing="20">
+      <Grid ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <AutoSuggestBox x:Uid="BuiltInAppsSearch" AutomationProperties.AutomationId="BuiltInAppsSearch" Width="320" QueryIcon="Find" Text="{x:Bind ViewModel.SearchText, Mode=TwoWay}" />
+        <Button x:Uid="BuiltInAppsRemoveSelected" AutomationProperties.AutomationId="BuiltInAppsRemoveSelected" Grid.Column="1" MinWidth="120" Command="{x:Bind ViewModel.RemoveSelectedCommand}" />
+        <ProgressRing Grid.Column="2" Width="20" Height="20" HorizontalAlignment="Left" IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+        <TextBlock Grid.Column="3" Text="{x:Bind ViewModel.CountText, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" VerticalAlignment="Center" />
+      </Grid>
+      <InfoBar
+          x:Uid="BuiltInAppsCameBackBar"
+          Severity="Warning"
+          Title="{x:Bind ViewModel.CameBackTitle, Mode=OneWay}"
+          IsOpen="{x:Bind ViewModel.HasCameBack, Mode=OneWay}"
+          Visibility="{x:Bind ViewModel.HasCameBack, Mode=OneWay}"
+          CloseButtonCommand="{x:Bind ViewModel.DismissCameBackCommand}">
+        <InfoBar.ActionButton>
+          <Button x:Uid="BuiltInAppsRemoveAgainButton" AutomationProperties.AutomationId="BuiltInAppsRemoveAgain" MinWidth="120" Command="{x:Bind ViewModel.RemoveAgainCommand}" />
+        </InfoBar.ActionButton>
+      </InfoBar>
+      <InfoBar
+          Severity="Warning"
+          IsClosable="True"
+          IsOpen="{x:Bind ViewModel.IsMessageOpen, Mode=TwoWay}"
+          Title="{x:Bind ViewModel.MessageTitle, Mode=OneWay}"
+          Message="{x:Bind ViewModel.MessageText, Mode=OneWay}"
+          Visibility="{x:Bind ViewModel.IsMessageOpen, Mode=OneWay}" />
+      <TextBlock Text="{x:Bind ViewModel.EmptyText, Mode=OneWay}" Style="{StaticResource BodyTextBlockStyle}" Visibility="{x:Bind ViewModel.IsListEmpty, Mode=OneWay}" />
+
+      <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.HasSuggested, Mode=OneWay}">
+        <StackPanel Padding="0,0,0,4" Orientation="Horizontal" Spacing="8">
+          <TextBlock x:Uid="BuiltInAppsSuggestedHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+          <TextBlock Text="{x:Bind ViewModel.SuggestedDetailText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Bottom" Margin="0,0,0,1" />
+        </StackPanel>
+        <ItemsRepeater ItemsSource="{x:Bind ViewModel.SuggestedApps}" ItemTemplate="{StaticResource BuiltInAppTemplate}">
+          <ItemsRepeater.Layout>
+            <StackLayout Spacing="4" />
+          </ItemsRepeater.Layout>
+        </ItemsRepeater>
+      </StackPanel>
+
+      <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.HasChoice, Mode=OneWay}">
+        <StackPanel Padding="0,0,0,4" Orientation="Horizontal" Spacing="8">
+          <TextBlock x:Uid="BuiltInAppsChoiceHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+          <TextBlock x:Uid="BuiltInAppsChoiceDetail" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Bottom" Margin="0,0,0,1" />
+        </StackPanel>
+        <ItemsRepeater ItemsSource="{x:Bind ViewModel.ChoiceApps}" ItemTemplate="{StaticResource BuiltInAppTemplate}">
+          <ItemsRepeater.Layout>
+            <StackLayout Spacing="4" />
+          </ItemsRepeater.Layout>
+        </ItemsRepeater>
+      </StackPanel>
+
+      <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.HasOther, Mode=OneWay}">
+        <StackPanel Padding="0,0,0,4" Orientation="Horizontal" Spacing="8">
+          <TextBlock x:Uid="BuiltInAppsOtherHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+          <TextBlock x:Uid="BuiltInAppsOtherDetail" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Bottom" Margin="0,0,0,1" />
+        </StackPanel>
+        <ItemsRepeater ItemsSource="{x:Bind ViewModel.OtherApps}" ItemTemplate="{StaticResource BuiltInAppTemplate}">
+          <ItemsRepeater.Layout>
+            <StackLayout Spacing="4" />
+          </ItemsRepeater.Layout>
+        </ItemsRepeater>
+      </StackPanel>
+
+      <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.HasRemoved, Mode=OneWay}">
+        <StackPanel Padding="0,0,0,4" Orientation="Horizontal" Spacing="8">
+          <TextBlock x:Uid="BuiltInAppsRemovedHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+          <TextBlock x:Uid="BuiltInAppsRemovedDetail" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Bottom" Margin="0,0,0,1" />
+        </StackPanel>
+        <ItemsRepeater ItemsSource="{x:Bind ViewModel.RemovedApps}" ItemTemplate="{StaticResource RemovedAppTemplate}">
+          <ItemsRepeater.Layout>
+            <StackLayout Spacing="4" />
+          </ItemsRepeater.Layout>
+        </ItemsRepeater>
+      </StackPanel>
+
+      <Border
+          Padding="16,12,16,12"
+          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1"
+          CornerRadius="{ThemeResource OverlayCornerRadius}">
+        <Grid ColumnSpacing="12">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <FontIcon Glyph="&#xEA18;" FontSize="16" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.NeverRemovedText}" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

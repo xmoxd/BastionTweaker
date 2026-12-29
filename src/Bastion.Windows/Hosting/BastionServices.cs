@@ -329,7 +329,8 @@ public static class BastionServices
 
     /// <summary>
     /// Installed apps: the Uninstall keys, the current user's packages, last use from
-    /// Prefetch, uninstalling and the journal History reads.
+    /// Prefetch, uninstalling, the built-in Windows apps with restore points, and the
+    /// journal History reads.
     /// </summary>
     public static IServiceCollection AddBastionApps(this IServiceCollection services)
     {
@@ -345,6 +346,9 @@ public static class BastionServices
         services.AddSingleton<IAppUninstaller, WindowsAppUninstaller>();
         services.AddSingleton<IAppJournal, AppJournal>();
         services.AddSingleton<AppManager>();
+        services.AddSingleton<IBuiltInPackageSystem, WindowsBuiltInPackages>();
+        services.AddSingleton<IRestorePointCreator, SystemRestorePoints>();
+        services.AddSingleton<BuiltInAppManager>();
         return services;
     }
 

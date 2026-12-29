@@ -17,7 +17,7 @@ public interface IShellLauncher
     public void OpenWebPage(string address);
 
     /// <summary>
-    /// Opens a Windows settings page (ms-settings:) or a game launcher's own link, such as
+    /// Opens a Windows settings page (ms-settings:), a Microsoft Store page (ms-windows-store:) or a game launcher's own link, such as
     /// steam://open/main, with the desktop user's own rights. Anything else is ignored.
     /// </summary>
     public void OpenAppLink(string address);

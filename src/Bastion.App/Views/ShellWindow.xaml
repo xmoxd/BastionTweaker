@@ -197,6 +197,7 @@
             <TextBlock x:Uid="ShellSectionApps" Style="{StaticResource TitleTextBlockStyle}" />
             <SelectorBar x:Name="AppsTabs" Margin="-12,0,0,0" SelectionChanged="OnSectionTabChanged" AutomationProperties.AutomationId="AppsTabs">
             <SelectorBarItem x:Uid="TabInstalledApps" Tag="Apps" AutomationProperties.AutomationId="TabInstalledApps" />
+            <SelectorBarItem x:Uid="TabBuiltInApps" Tag="BuiltInApps" AutomationProperties.AutomationId="TabBuiltInApps" />
             <SelectorBarItem x:Uid="TabStartup" Tag="Startup" AutomationProperties.AutomationId="NavStartup" />
             </SelectorBar>
           </StackPanel>

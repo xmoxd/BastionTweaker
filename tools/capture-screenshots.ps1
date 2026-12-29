@@ -34,6 +34,7 @@ $pages = [ordered]@{
     'startup'      = 'NavApps,NavStartup'
     'services'     = 'NavOptimize,NavServices'
     'apps'         = 'NavApps,TabInstalledApps'
+    'built-in-apps' = 'NavApps,TabBuiltInApps'
     'tweaks'       = 'NavOptimize,NavTweaks'
     'gaming'       = 'NavOptimize,NavGaming'
     'health'       = 'NavHome'

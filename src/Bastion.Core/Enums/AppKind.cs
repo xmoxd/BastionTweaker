@@ -11,5 +11,10 @@ public enum AppKind
     /// <summary>
     /// A Microsoft Store package, removed for the current account only.
     /// </summary>
-    Store
+    Store,
+
+    /// <summary>
+    /// An app that came with Windows, removed for every account and for new accounts.
+    /// </summary>
+    BuiltIn
 }

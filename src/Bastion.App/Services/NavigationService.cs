@@ -29,7 +29,8 @@ public sealed class NavigationService : INavigationService
         [AppPage.History] = typeof(HistoryPage),
         [AppPage.Vault] = typeof(VaultPage),
         [AppPage.Subscriptions] = typeof(SubscriptionsPage),
-        [AppPage.Settings] = typeof(SettingsPage)
+        [AppPage.Settings] = typeof(SettingsPage),
+        [AppPage.BuiltInApps] = typeof(BuiltInAppsPage)
     };
     #endregion
 

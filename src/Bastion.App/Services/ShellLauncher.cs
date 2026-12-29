@@ -9,7 +9,7 @@ namespace Bastion.App.Services;
 /// Opens File Explorer at an item, selected. When the item is gone, the nearest folder
 /// that still exists is opened instead. Web pages open in the user's browser, and only
 /// addresses that start with https:// or http:// are opened, and app links only for Windows
-/// settings pages and Steam. Bastion runs as administrator, so Explorer is
+/// settings pages, Microsoft Store pages and Steam. Bastion runs as administrator, so Explorer is
 /// started with the signed-in user's own rights; if those cannot be had, Explorer is
 /// started as before and hands the window to the running desktop, which has them.
 /// </summary>
@@ -19,6 +19,7 @@ public sealed class ShellLauncher : IShellLauncher
     private const string ExplorerFileName = "explorer.exe";
     private const string SettingsScheme = "ms-settings";
     private const string SteamScheme = "steam";
+    private const string StoreScheme = "ms-windows-store";
     private const string ConsoleFileName = "mmc.exe";
     private const string HyperVManagerFileName = "virtmgmt.msc";
     #endregion
@@ -82,11 +83,11 @@ public sealed class ShellLauncher : IShellLauncher
     }
 
     /// <summary>
-    /// Only Windows settings pages and Steam's own links are opened.
+    /// Only Windows settings pages, Microsoft Store pages and Steam's own links are opened.
     /// </summary>
     public void OpenAppLink(string address)
     {
-        if (!Uri.TryCreate(address, UriKind.Absolute, out Uri? uri) || (!string.Equals(uri.Scheme, SettingsScheme, StringComparison.OrdinalIgnoreCase) && !string.Equals(uri.Scheme, SteamScheme, StringComparison.OrdinalIgnoreCase)))
+        if (!Uri.TryCreate(address, UriKind.Absolute, out Uri? uri) || (!string.Equals(uri.Scheme, SettingsScheme, StringComparison.OrdinalIgnoreCase) && !string.Equals(uri.Scheme, SteamScheme, StringComparison.OrdinalIgnoreCase) && !string.Equals(uri.Scheme, StoreScheme, StringComparison.OrdinalIgnoreCase)))
             return;
 
         string arguments = $"\"{uri.OriginalString}\"";

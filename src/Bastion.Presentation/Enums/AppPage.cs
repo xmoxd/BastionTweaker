@@ -17,5 +17,6 @@ public enum AppPage
     History,
     Vault,
     Subscriptions,
-    Settings
+    Settings,
+    BuiltInApps
 }
