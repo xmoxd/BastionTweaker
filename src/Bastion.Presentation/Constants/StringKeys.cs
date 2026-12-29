@@ -1350,5 +1350,6 @@ public static class StringKeys
     public const string UpdatesStepDownload = "Updates_StepDownload";
     public const string UpdatesStepCheck = "Updates_StepCheck";
     public const string UpdatesStepInstall = "Updates_StepInstall";
+    public const string HealthTrendsTitle = "Health_TrendsTitle";
     #endregion
 }

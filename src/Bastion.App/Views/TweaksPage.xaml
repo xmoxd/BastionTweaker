@@ -9,7 +9,7 @@
     xmlns:viewModels="using:Bastion.Presentation.ViewModels">
   <ScrollViewer>
     <StackPanel Padding="36,32,36,32" Spacing="20">
-      <TextBlock x:Uid="TweaksTitle" Style="{StaticResource TitleTextBlockStyle}" />
+      <TextBlock x:Uid="TweaksTitle" Style="{StaticResource TitleTextBlockStyle}" Visibility="Collapsed" />
       <InfoBar
           x:Uid="TweaksResetBar"
           Severity="Warning"

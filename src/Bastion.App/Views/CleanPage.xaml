@@ -22,8 +22,8 @@
 
     <!-- A collapsed error bar adds no spacing in a StackPanel. -->
     <StackPanel Padding="36,32,36,0" Spacing="24">
-      <!-- Figma: Clean. "Clean up" and "Large files" beside the title. -->
-      <Grid ColumnSpacing="16">
+      <!-- Figma: Redesign - Clean, more categories. Clean up and Large files are tabs above the page now, so the old title row stays hidden. -->
+      <Grid ColumnSpacing="16" Visibility="Collapsed">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />

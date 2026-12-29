@@ -170,6 +170,58 @@
     <value>This location is inside, or contains, a folder Windows needs. Bastion will not clean it.</value>
     <comment>Explanation for a finding the protected-folder rule blocked.</comment>
   </data>
+  <data name="NavOptimize.Content" xml:space="preserve">
+    <value>Optimize</value>
+    <comment>Navigation item: Tweaks, Services and Gaming as tabs.</comment>
+  </data>
+  <data name="ShellSectionClean.Text" xml:space="preserve">
+    <value>Clean</value>
+    <comment>Title above the Clean tabs.</comment>
+  </data>
+  <data name="ShellSectionApps.Text" xml:space="preserve">
+    <value>Apps</value>
+    <comment>Title above the Apps tabs.</comment>
+  </data>
+  <data name="ShellSectionOptimize.Text" xml:space="preserve">
+    <value>Optimize</value>
+    <comment>Title above the Optimize tabs.</comment>
+  </data>
+  <data name="TabCleanUp.Text" xml:space="preserve">
+    <value>Clean up</value>
+    <comment>Clean tab: the categories to clean.</comment>
+  </data>
+  <data name="TabLargeFiles.Text" xml:space="preserve">
+    <value>Large files</value>
+    <comment>Clean tab: the largest files.</comment>
+  </data>
+  <data name="TabLockedFiles.Text" xml:space="preserve">
+    <value>Locked files</value>
+    <comment>Clean tab: files another program holds open.</comment>
+  </data>
+  <data name="TabInstalledApps.Text" xml:space="preserve">
+    <value>Installed apps</value>
+    <comment>Apps tab.</comment>
+  </data>
+  <data name="TabStartup.Text" xml:space="preserve">
+    <value>Startup</value>
+    <comment>Apps tab: what starts with Windows.</comment>
+  </data>
+  <data name="TabTweaks.Text" xml:space="preserve">
+    <value>Tweaks</value>
+    <comment>Optimize tab.</comment>
+  </data>
+  <data name="TabServices.Text" xml:space="preserve">
+    <value>Services</value>
+    <comment>Optimize tab.</comment>
+  </data>
+  <data name="TabGaming.Text" xml:space="preserve">
+    <value>Gaming</value>
+    <comment>Optimize tab.</comment>
+  </data>
+  <data name="Health_TrendsTitle" xml:space="preserve">
+    <value>Health trends</value>
+    <comment>Heading of the health measures shown on Home.</comment>
+  </data>
   <data name="NavHome.Content" xml:space="preserve">
     <value>Home</value>
     <comment>Navigation pane item for the Home page.</comment>
@@ -267,7 +319,7 @@
     <comment>Home section heading.</comment>
   </data>
   <data name="HomeThisPcHeading.Text" xml:space="preserve">
-    <value>This PC</value>
+    <value>PC health</value>
     <comment>Home section heading.</comment>
   </data>
   <data name="HomeScanNow.Content" xml:space="preserve">

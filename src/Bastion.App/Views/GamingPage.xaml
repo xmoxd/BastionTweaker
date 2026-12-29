@@ -29,7 +29,7 @@
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-        <TextBlock x:Uid="GamingTitle" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Uid="GamingTitle" Style="{StaticResource TitleTextBlockStyle}" Visibility="Collapsed" />
         <toolkit:Segmented Grid.Column="1" VerticalAlignment="Center" AutomationProperties.AutomationId="GamingViews" SelectedIndex="{x:Bind ViewModel.ViewIndex, Mode=TwoWay}">
           <toolkit:SegmentedItem AutomationProperties.AutomationId="GamingViewSession">
             <toolkit:SegmentedItem.Icon>

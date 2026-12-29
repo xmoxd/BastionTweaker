@@ -143,6 +143,9 @@
           </StackPanel>
         </StackPanel>
       </Grid>
+
+      <!-- Figma: Redesign - Home. The health trends are part of Home now, below the rest. -->
+      <Frame x:Name="HealthTrendsFrame" AutomationProperties.AutomationId="HomeHealthTrends" />
     </StackPanel>
   </ScrollViewer>
 </Page>

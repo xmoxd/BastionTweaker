@@ -14,7 +14,7 @@
       <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
-    <TextBlock x:Uid="UnlockTitle" Style="{StaticResource TitleTextBlockStyle}" />
+    <TextBlock x:Uid="UnlockTitle" Style="{StaticResource TitleTextBlockStyle}" Visibility="Collapsed" />
     <TextBlock x:Uid="UnlockSubtitle" Grid.Row="1" Style="{StaticResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     <Grid Grid.Row="2" ColumnSpacing="8">
       <Grid.ColumnDefinitions>

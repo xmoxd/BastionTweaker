@@ -26,7 +26,10 @@ public sealed partial class CleanPage : Page
     {
         base.OnNavigatedTo(e);
 
-        if (e.Parameter is string parameter && string.Equals(parameter, NavigationParameters.StartScan, StringComparison.Ordinal))
+        string? parameter = e.Parameter as string;
+        ViewModel.ViewIndex = string.Equals(parameter, NavigationParameters.LargeFiles, StringComparison.Ordinal) ? 1 : 0;
+
+        if (string.Equals(parameter, NavigationParameters.StartScan, StringComparison.Ordinal))
             ViewModel.StartScanFromNavigation();
     }
     #endregion

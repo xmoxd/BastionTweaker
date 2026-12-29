@@ -27,7 +27,7 @@ public static class HomeSteps
             new E2EStep("home-drives", Area, "Each drive's size, free space and use match the drive", CheckDrives),
             new E2EStep("home-processes", Area, "Running processes match the machine", CheckProcesses),
             new E2EStep("home-last-clean", Area, "Last clean says none before anything was cleaned", CheckLastClean),
-            new E2EStep("home-navigation", Area, "The navigation pane groups the pages under System and Personal", CheckNavigationGroups),
+            new E2EStep("home-navigation", Area, "The navigation pane shows the six main items, then History and Settings", CheckNavigationGroups),
         ];
     }
 
@@ -94,31 +94,24 @@ public static class HomeSteps
     }
 
     /// <summary>
-    /// The two headers show, each above its own pages, in the order of the brief.
+    /// The pane shows the six main items in the order of the redesign, with History at the
+    /// bottom above Settings.
     /// </summary>
     private static Task CheckNavigationGroups(StepContext context)
     {
         BastionApp app = context.StartApp();
-        string systemHeader = context.Text("NavGroupSystem.Content");
 
-        // A narrow window shows the pane folded, without headers, as a person would see it;
-        // the pane button opens it.
-        if (app.TryFindText(systemHeader) == null && app.TryFind("TogglePaneButton") is AutomationElement toggle)
+        // A narrow window shows the pane folded, as a person would see it; the pane button opens it.
+        if (app.TryFind("NavOptimize") == null && app.TryFind("TogglePaneButton") is AutomationElement toggle)
             app.Click(toggle);
 
-        AutomationElement system = app.FindText(systemHeader);
-        AutomationElement personal = app.FindText(context.Text("NavGroupPersonal.Content"));
-        string[] systemPages = ["NavHome", "NavClean", "NavStartup", "NavServices", "NavApps", "NavTweaks", "NavUnlock", "NavHistory"];
-        string[] personalPages = ["NavVault", "NavSubscriptions"];
-        List<int> tops = [system.BoundingRectangle.Top];
-        tops.AddRange(systemPages.Select(id => app.Find(id).BoundingRectangle.Top));
-        tops.Add(personal.BoundingRectangle.Top);
-        tops.AddRange(personalPages.Select(id => app.Find(id).BoundingRectangle.Top));
+        string[] order = ["NavHome", "NavClean", "NavApps", "NavOptimize", "NavVault", "NavSubscriptions", "NavHistory", "SettingsItem"];
+        List<int> tops = [.. order.Select(id => app.Find(id).BoundingRectangle.Top)];
 
         for (int index = 1; index < tops.Count; index++)
-            context.Check(tops[index] > tops[index - 1], $"The navigation pane is not in the order System, {string.Join(", ", systemPages)}, Personal, {string.Join(", ", personalPages)}.");
+            context.Check(tops[index] > tops[index - 1], $"The navigation pane is not in the order {string.Join(", ", order)}.");
 
-        context.Pass("System heads Home to History, and Personal heads Vault and Subscriptions");
+        context.Pass("Home, Clean, Apps, Optimize, Vault and Subscriptions, then History and Settings");
         context.CloseApp();
         return Task.CompletedTask;
     }

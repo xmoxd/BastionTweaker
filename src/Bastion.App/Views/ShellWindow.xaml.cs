@@ -1,6 +1,7 @@
 using System.Collections.Specialized;
 using Bastion.App.Services;
 using Bastion.Core.Enums;
+using Bastion.Presentation.Constants;
 using Bastion.Presentation.Enums;
 using Bastion.Presentation.Services;
 using Bastion.Presentation.ViewModels;
@@ -21,6 +22,7 @@ public sealed partial class ShellWindow : Window
     private const int DesignWidth = 1280;
     private const int DesignHeight = 800;
     private const string IconFile = @"Assets\Bastion.ico";
+    private const char TagSeparator = '|';
     #endregion
 
     #region Fields
@@ -136,8 +138,38 @@ public sealed partial class ShellWindow : Window
         if (page == AppPage.Settings)
             return ShellNavigationView.SettingsItem as NavigationViewItem;
 
+        string tag = AppSections.NavigationItem(page).ToString();
+        return ShellNavigationView.MenuItems.Concat(ShellNavigationView.FooterMenuItems).OfType<NavigationViewItem>().FirstOrDefault(item => string.Equals(item.Tag as string, tag, StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Shows the title and tabs of the item <paramref name="page"/> belongs to, with its tab
+    /// selected. Clean's two first tabs are the same page, told apart by the parameter.
+    /// </summary>
+    private void ShowSection(AppPage page, object? parameter)
+    {
+        AppSection section = AppSections.Section(page);
+        CleanHeader.Visibility = section == AppSection.Clean ? Visibility.Visible : Visibility.Collapsed;
+        AppsHeader.Visibility = section == AppSection.Apps ? Visibility.Visible : Visibility.Collapsed;
+        OptimizeHeader.Visibility = section == AppSection.Optimize ? Visibility.Visible : Visibility.Collapsed;
+
+        SelectorBar? tabs = section switch
+        {
+            AppSection.Clean => CleanTabs,
+            AppSection.Apps => AppsTabs,
+            AppSection.Optimize => OptimizeTabs,
+            _ => null
+        };
+
+        if (tabs == null)
+            return;
+
         string tag = page.ToString();
-        return ShellNavigationView.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(item => string.Equals(item.Tag as string, tag, StringComparison.Ordinal));
+
+        if (page == AppPage.Clean)
+            tag += TagSeparator + (string.Equals(parameter as string, NavigationParameters.LargeFiles, StringComparison.Ordinal) ? NavigationParameters.LargeFiles : NavigationParameters.CleanUp);
+
+        tabs.SelectedItem = tabs.Items.FirstOrDefault(item => string.Equals(item.Tag as string, tag, StringComparison.Ordinal));
     }
     #endregion
 
@@ -197,7 +229,19 @@ public sealed partial class ShellWindow : Window
     {
         isSyncingSelection = true;
         ShellNavigationView.SelectedItem = FindItem(page);
+        ShowSection(page, navigation.CurrentParameter);
         isSyncingSelection = false;
+    }
+
+    private void OnSectionTabChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+    {
+        if (isSyncingSelection || sender.SelectedItem?.Tag is not string tag)
+            return;
+
+        string[] parts = tag.Split(TagSeparator);
+
+        if (Enum.TryParse(parts[0], out AppPage page))
+            navigation.NavigateTo(page, parts.Length > 1 ? parts[1] : null);
     }
     #endregion
 }

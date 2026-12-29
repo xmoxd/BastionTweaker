@@ -1,3 +1,4 @@
+using Bastion.Presentation.Constants;
 using Bastion.Presentation.ViewModels;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Controls;
@@ -7,7 +8,8 @@ namespace Bastion.App.Views;
 
 /// <summary>
 /// Home: drives, running processes, the last clean, suggestions, and the subscriptions and
-/// vault items that are due or expiring soon, refreshed while the page is open.
+/// vault items that are due or expiring soon, refreshed while the page is open. The health
+/// trends are shown below them, from the Health page.
 /// </summary>
 public sealed partial class HomePage : Page
 {
@@ -43,6 +45,15 @@ public sealed partial class HomePage : Page
         _ = ViewModel.RefreshSuggestionsAsync();
         _ = Personal.RefreshAsync();
         liveTimer.Start();
+
+        if (HealthTrendsFrame.Content is HealthPage health)
+        {
+            _ = health.ViewModel.LoadAsync(CancellationToken.None);
+        }
+        else
+        {
+            HealthTrendsFrame.Navigate(typeof(HealthPage), NavigationParameters.Embedded);
+        }
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)

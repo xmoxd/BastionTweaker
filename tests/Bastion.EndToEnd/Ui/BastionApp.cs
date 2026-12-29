@@ -57,6 +57,25 @@ public sealed class BastionApp : IDisposable
     private const int ReadAttempts = 5;
     #endregion
 
+    #region Static Fields
+    /// <summary>
+    /// Pages that are tabs now, with the navigation item they are under. Health is part of
+    /// Home.
+    /// </summary>
+    private static readonly Dictionary<string, string> tabItems = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["TabCleanUp"] = "NavClean",
+        ["TabLargeFiles"] = "NavClean",
+        ["NavUnlock"] = "NavClean",
+        ["TabInstalledApps"] = "NavApps",
+        ["TabBuiltInApps"] = "NavApps",
+        ["NavStartup"] = "NavApps",
+        ["NavTweaks"] = "NavOptimize",
+        ["NavServices"] = "NavOptimize",
+        ["NavGaming"] = "NavOptimize"
+    };
+    #endregion
+
     #region Fields
     private readonly Application application;
     private readonly UIA3Automation automation;
@@ -311,6 +330,16 @@ public sealed class BastionApp : IDisposable
     public void Navigate(string navigationId)
     {
         log.Write($"open page {navigationId}");
+
+        if (string.Equals(navigationId, "NavHealth", StringComparison.Ordinal))
+            navigationId = "NavHome";
+
+        if (tabItems.TryGetValue(navigationId, out string? item))
+        {
+            Click(Find(item));
+            pace.Read();
+        }
+
         Click(Find(navigationId));
         pace.Read();
     }

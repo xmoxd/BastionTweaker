@@ -51,9 +51,9 @@
     </DataTemplate>
   </Page.Resources>
 
-  <ScrollViewer>
-    <StackPanel Padding="36,32,36,32" Spacing="16">
-      <TextBlock x:Uid="HealthTitle" Style="{StaticResource TitleTextBlockStyle}" />
+  <ScrollViewer x:Name="HealthScroll">
+    <StackPanel x:Name="HealthContent" Padding="36,32,36,32" Spacing="16">
+      <TextBlock x:Name="HealthTitle" x:Uid="HealthTitle" Style="{StaticResource TitleTextBlockStyle}" />
 
       <InfoBar x:Uid="HealthLoadFailed" Severity="Warning" IsClosable="False" IsOpen="{x:Bind ViewModel.LoadFailed, Mode=OneWay}" Visibility="{x:Bind ViewModel.LoadFailed, Mode=OneWay}" AutomationProperties.AutomationId="HealthLoadFailed" />
 

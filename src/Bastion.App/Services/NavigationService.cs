@@ -1,6 +1,7 @@
 using Bastion.App.Views;
 using Bastion.Presentation.Enums;
 using Bastion.Presentation.Interfaces;
+using Bastion.Presentation.Services;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
@@ -38,6 +39,12 @@ public sealed class NavigationService : INavigationService
 
     #region Properties
     public AppPage? CurrentPage { get; private set; }
+
+    /// <summary>
+    /// The parameter the page on display was opened with, so the shell can select the
+    /// matching tab.
+    /// </summary>
+    public object? CurrentParameter { get; private set; }
     #endregion
 
     #region Events
@@ -56,10 +63,12 @@ public sealed class NavigationService : INavigationService
         if (frame == null)
             return false;
 
-        if (CurrentPage == page && parameter == null)
+        AppPage destination = AppSections.Destination(page);
+
+        if (CurrentPage == destination && parameter == null)
             return true;
 
-        return frame.Navigate(pageTypes[page], parameter, new EntranceNavigationTransitionInfo());
+        return frame.Navigate(pageTypes[destination], parameter, new EntranceNavigationTransitionInfo());
     }
     #endregion
 
@@ -68,6 +77,7 @@ public sealed class NavigationService : INavigationService
     {
         AppPage page = pageTypes.First(pair => pair.Value == e.SourcePageType).Key;
         CurrentPage = page;
+        CurrentParameter = e.Parameter;
         Navigated?.Invoke(this, page);
     }
     #endregion

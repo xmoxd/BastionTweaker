@@ -102,7 +102,8 @@
       </TitleBar.RightHeader>
     </TitleBar>
 
-    <!-- Figma: Navigation pane (kit Side Nav List Items): "System" with Home, Clean, Startup, Services, Apps, Tweaks, Locked files and History, then "Personal" with Vault and Subscriptions; Settings at the bottom. The automation ids are used by the screenshot capture and the end-to-end tests. -->
+    <!-- Figma: Navigation pane (redesign): Home, Clean, Apps and Optimize, then Vault and Subscriptions; History and Settings at the bottom.
+         Pages that belong together are tabs of one item, shown above the page. The automation ids are used by the screenshot capture and the end-to-end tests. -->
     <NavigationView
         x:Name="ShellNavigationView"
         x:Uid="ShellNavigationView"
@@ -114,7 +115,6 @@
         IsSettingsVisible="True"
         SelectionChanged="OnNavigationSelectionChanged">
       <NavigationView.MenuItems>
-        <NavigationViewItemHeader x:Uid="NavGroupSystem" />
         <NavigationViewItem x:Uid="NavHome" Tag="Home" AutomationProperties.AutomationId="NavHome">
           <NavigationViewItem.Icon>
             <FontIcon Glyph="&#xE80F;" />
@@ -125,22 +125,12 @@
             <FontIcon Glyph="&#xEA99;" />
           </NavigationViewItem.Icon>
         </NavigationViewItem>
-        <NavigationViewItem x:Uid="NavStartup" Tag="Startup" AutomationProperties.AutomationId="NavStartup">
-          <NavigationViewItem.Icon>
-            <FontIcon Glyph="&#xE945;" />
-          </NavigationViewItem.Icon>
-        </NavigationViewItem>
-        <NavigationViewItem x:Uid="NavServices" Tag="Services" AutomationProperties.AutomationId="NavServices">
-          <NavigationViewItem.Icon>
-            <FontIcon Glyph="&#xE9F5;" />
-          </NavigationViewItem.Icon>
-        </NavigationViewItem>
         <NavigationViewItem x:Uid="NavApps" Tag="Apps" AutomationProperties.AutomationId="NavApps">
           <NavigationViewItem.Icon>
             <FontIcon Glyph="&#xE71D;" />
           </NavigationViewItem.Icon>
         </NavigationViewItem>
-        <NavigationViewItem x:Uid="NavTweaks" Tag="Tweaks" AutomationProperties.AutomationId="NavTweaks">
+        <NavigationViewItem x:Uid="NavOptimize" Tag="Tweaks" AutomationProperties.AutomationId="NavOptimize">
           <NavigationViewItem.Icon>
             <FontIcon Glyph="&#xE9E9;" />
           </NavigationViewItem.Icon>
@@ -149,27 +139,7 @@
             <InfoBadge Value="{x:Bind ViewModel.ResetTweakCount, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasResetTweaks, Mode=OneWay}" />
           </NavigationViewItem.InfoBadge>
         </NavigationViewItem>
-        <NavigationViewItem x:Uid="NavGaming" Tag="Gaming" AutomationProperties.AutomationId="NavGaming">
-          <NavigationViewItem.Icon>
-            <FontIcon Glyph="&#xE7FC;" />
-          </NavigationViewItem.Icon>
-        </NavigationViewItem>
-        <NavigationViewItem x:Uid="NavHealth" Tag="Health" AutomationProperties.AutomationId="NavHealth">
-          <NavigationViewItem.Icon>
-            <FontIcon Glyph="&#xE9D9;" />
-          </NavigationViewItem.Icon>
-        </NavigationViewItem>
-        <NavigationViewItem x:Uid="NavUnlock" Tag="Unlock" AutomationProperties.AutomationId="NavUnlock">
-          <NavigationViewItem.Icon>
-            <FontIcon Glyph="&#xE785;" />
-          </NavigationViewItem.Icon>
-        </NavigationViewItem>
-        <NavigationViewItem x:Uid="NavHistory" Tag="History" AutomationProperties.AutomationId="NavHistory">
-          <NavigationViewItem.Icon>
-            <FontIcon Glyph="&#xE81C;" />
-          </NavigationViewItem.Icon>
-        </NavigationViewItem>
-        <NavigationViewItemHeader x:Uid="NavGroupPersonal" />
+        <NavigationViewItemSeparator />
         <NavigationViewItem x:Uid="NavVault" Tag="Vault" AutomationProperties.AutomationId="NavVault">
           <NavigationViewItem.Icon>
             <FontIcon Glyph="&#xE72E;" />
@@ -181,8 +151,16 @@
           </NavigationViewItem.Icon>
         </NavigationViewItem>
       </NavigationView.MenuItems>
+      <NavigationView.FooterMenuItems>
+        <NavigationViewItem x:Uid="NavHistory" Tag="History" AutomationProperties.AutomationId="NavHistory">
+          <NavigationViewItem.Icon>
+            <FontIcon Glyph="&#xE81C;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+      </NavigationView.FooterMenuItems>
       <Grid>
         <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
           <RowDefinition Height="Auto" />
           <RowDefinition Height="*" />
         </Grid.RowDefinitions>
@@ -204,7 +182,34 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <Frame x:Name="ContentFrame" Grid.Row="1" />
+        <!-- Figma: Redesign - Clean, more categories; Redesign - Apps, Built-in Windows apps; Redesign - Optimize.
+             The item's title and its tabs, above the tab's page. A tag is the page, then the parameter it is opened with. -->
+        <Grid Grid.Row="1">
+          <StackPanel x:Name="CleanHeader" Margin="36,32,36,-16" Spacing="8" Visibility="Collapsed">
+            <TextBlock x:Uid="ShellSectionClean" Style="{StaticResource TitleTextBlockStyle}" />
+            <SelectorBar x:Name="CleanTabs" Margin="-12,0,0,0" SelectionChanged="OnSectionTabChanged" AutomationProperties.AutomationId="CleanTabs">
+            <SelectorBarItem x:Uid="TabCleanUp" Tag="Clean|CleanUp" AutomationProperties.AutomationId="TabCleanUp" />
+            <SelectorBarItem x:Uid="TabLargeFiles" Tag="Clean|LargeFiles" AutomationProperties.AutomationId="TabLargeFiles" />
+            <SelectorBarItem x:Uid="TabLockedFiles" Tag="Unlock" AutomationProperties.AutomationId="NavUnlock" />
+            </SelectorBar>
+          </StackPanel>
+          <StackPanel x:Name="AppsHeader" Margin="36,32,36,-16" Spacing="8" Visibility="Collapsed">
+            <TextBlock x:Uid="ShellSectionApps" Style="{StaticResource TitleTextBlockStyle}" />
+            <SelectorBar x:Name="AppsTabs" Margin="-12,0,0,0" SelectionChanged="OnSectionTabChanged" AutomationProperties.AutomationId="AppsTabs">
+            <SelectorBarItem x:Uid="TabInstalledApps" Tag="Apps" AutomationProperties.AutomationId="TabInstalledApps" />
+            <SelectorBarItem x:Uid="TabStartup" Tag="Startup" AutomationProperties.AutomationId="NavStartup" />
+            </SelectorBar>
+          </StackPanel>
+          <StackPanel x:Name="OptimizeHeader" Margin="36,32,36,-16" Spacing="8" Visibility="Collapsed">
+            <TextBlock x:Uid="ShellSectionOptimize" Style="{StaticResource TitleTextBlockStyle}" />
+            <SelectorBar x:Name="OptimizeTabs" Margin="-12,0,0,0" SelectionChanged="OnSectionTabChanged" AutomationProperties.AutomationId="OptimizeTabs">
+            <SelectorBarItem x:Uid="TabTweaks" Tag="Tweaks" AutomationProperties.AutomationId="NavTweaks" />
+            <SelectorBarItem x:Uid="TabServices" Tag="Services" AutomationProperties.AutomationId="NavServices" />
+            <SelectorBarItem x:Uid="TabGaming" Tag="Gaming" AutomationProperties.AutomationId="NavGaming" />
+            </SelectorBar>
+          </StackPanel>
+        </Grid>
+        <Frame x:Name="ContentFrame" Grid.Row="2" />
       </Grid>
     </NavigationView>
   </Grid>

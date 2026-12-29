@@ -14,7 +14,7 @@
     </Grid.RowDefinitions>
     <ScrollViewer>
       <StackPanel Padding="36,32,36,32" Spacing="20">
-        <TextBlock x:Uid="ServicesTitle" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Uid="ServicesTitle" Style="{StaticResource TitleTextBlockStyle}" Visibility="Collapsed" />
         <Grid ColumnSpacing="16">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />

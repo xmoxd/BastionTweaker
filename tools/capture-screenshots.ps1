@@ -26,17 +26,18 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# The page names are the picture names; the README block lists the same pages.
+# The page names are the picture names; the README block lists the same pages. A tab is
+# reached through its navigation item first, so a value lists the ids to press in order.
 $pages = [ordered]@{
     'home'         = 'NavHome'
-    'clean'        = 'NavClean'
-    'startup'      = 'NavStartup'
-    'services'     = 'NavServices'
-    'apps'         = 'NavApps'
-    'tweaks'       = 'NavTweaks'
-    'gaming'       = 'NavGaming'
-    'health'       = 'NavHealth'
-    'locked-files' = 'NavUnlock'
+    'clean'        = 'NavClean,TabCleanUp'
+    'startup'      = 'NavApps,NavStartup'
+    'services'     = 'NavOptimize,NavServices'
+    'apps'         = 'NavApps,TabInstalledApps'
+    'tweaks'       = 'NavOptimize,NavTweaks'
+    'gaming'       = 'NavOptimize,NavGaming'
+    'health'       = 'NavHome'
+    'locked-files' = 'NavClean,NavUnlock'
     'history'      = 'NavHistory'
     'vault'        = 'NavVault'
     'subscriptions' = 'NavSubscriptions'
@@ -144,8 +145,10 @@ try {
         Start-Sleep -Milliseconds $pageSettleMilliseconds
 
         foreach ($page in $pages.Keys) {
-            Invoke-Element (Find-ById $root $pages[$page])
-            Start-Sleep -Milliseconds $pageSettleMilliseconds
+            foreach ($id in ($pages[$page] -split ',')) {
+                Invoke-Element (Find-ById $root $id)
+                Start-Sleep -Milliseconds $pageSettleMilliseconds
+            }
 
             # Clean shows its results only after a scan of the fictional PC. "Clean now" is
             # waited for, never pressed.
