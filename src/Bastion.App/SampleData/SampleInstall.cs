@@ -7,10 +7,11 @@ namespace Bastion.App.SampleData;
 /// Automatic scans on the fictional PC: Bastion is not installed, and scheduled tasks
 /// live in memory.
 /// </summary>
-public sealed class SampleInstall : IInstallLocation, IAutoScanScheduler
+public sealed class SampleInstall : IInstallLocation, IAutoScanScheduler, ISignInStart
 {
     #region Fields
     private readonly HashSet<AutoScanTrigger> registered = [];
+    private bool startsAtSignIn;
     #endregion
 
     #region Properties
@@ -56,6 +57,31 @@ public sealed class SampleInstall : IInstallLocation, IAutoScanScheduler
 
     public void RunNow(AutoScanTrigger trigger)
     {
+    }
+
+    public bool CanChange()
+    {
+        return false;
+    }
+
+    public bool IsOn()
+    {
+        return startsAtSignIn;
+    }
+
+    public void TurnOn()
+    {
+        startsAtSignIn = true;
+    }
+
+    public void TurnOff()
+    {
+        startsAtSignIn = false;
+    }
+
+    public void RemoveForEveryone()
+    {
+        startsAtSignIn = false;
     }
     #endregion
 }

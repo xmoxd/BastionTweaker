@@ -59,6 +59,36 @@ public static class ToastNotifier
             """;
     }
 
+    /// <summary>
+    /// A notification with one button that opens <paramref name="link"/>, a
+    /// bastion-tweaker: link to a page, as clicking the notification itself opens Bastion.
+    /// </summary>
+    public static string BuildXml(string title, string body, string buttonText, string link)
+    {
+        string open = InstallIdentity.Protocol + ":open";
+
+        return $"""
+            <toast launch="{open}" activationType="protocol">
+              <visual>
+                <binding template="ToastGeneric">
+                  <text>{SecurityElement.Escape(title)}</text>
+                  <text>{SecurityElement.Escape(body)}</text>
+                </binding>
+              </visual>
+              <actions>
+                <action content="{SecurityElement.Escape(buttonText)}" activationType="protocol" arguments="{SecurityElement.Escape(link)}" />
+              </actions>
+            </toast>
+            """;
+    }
+
+    public static void Show(string title, string body, string buttonText, string link)
+    {
+        XmlDocument document = new XmlDocument();
+        document.LoadXml(BuildXml(title, body, buttonText, link));
+        ToastNotificationManager.CreateToastNotifier(InstallIdentity.AppUserModelId).Show(new ToastNotification(document));
+    }
+
     public static void Show(string title, string body)
     {
         XmlDocument document = new XmlDocument();

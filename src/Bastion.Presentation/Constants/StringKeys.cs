@@ -1276,5 +1276,17 @@ public static class StringKeys
     public const string FeatureHealthSnapshots = "Feature_HealthSnapshots";
     public const string FeatureAutomaticScans = "Feature_AutomaticScans";
     public const string FeatureTweakChecks = "Feature_TweakChecks";
+    public const string TrayTip = "Tray_Tip";
+    public const string TrayOpen = "Tray_Open";
+    public const string TrayLockVault = "Tray_LockVault";
+    public const string TrayScanNow = "Tray_ScanNow";
+    public const string TraySettings = "Tray_Settings";
+    public const string TrayQuit = "Tray_Quit";
+    public const string BackgroundNoticeTitle = "Background_NoticeTitle";
+    public const string BackgroundNoticeText = "Background_NoticeText";
+    public const string BackgroundNoticeButton = "Background_NoticeButton";
+    public const string SettingsStartAtSignInDetail = "Settings_StartAtSignInDetail";
+    public const string SettingsStartAtSignInNeedsInstall = "Settings_StartAtSignInNeedsInstall";
+    public const string SettingsStartAtSignInFailed = "Settings_StartAtSignInFailed";
     #endregion
 }

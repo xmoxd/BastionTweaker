@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
+using Bastion.App.Enums;
 using Bastion.App.SampleData;
 using Bastion.App.Services;
 using Bastion.App.Views;
@@ -7,13 +9,16 @@ using Bastion.Core.Enums;
 using Bastion.Core.Interfaces;
 using Bastion.Core.Services;
 using Bastion.Presentation.Constants;
+using Bastion.Presentation.Enums;
 using Bastion.Presentation.Interfaces;
 using Bastion.Presentation.Services;
 using Bastion.Presentation.ViewModels;
 using Bastion.Vault.Crypto;
+using Bastion.Vault.Enums;
 using Bastion.Vault.Interfaces;
 using Bastion.Vault.Services;
 using Bastion.Windows.Apps;
+using Bastion.Windows.AutoScan;
 using Bastion.Windows.Diagnostics;
 using Bastion.Windows.Hosting;
 using Bastion.Windows.Install;
@@ -23,7 +28,10 @@ using Bastion.Windows.Security;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Dispatching;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.Windows.AppLifecycle;
+using Windows.ApplicationModel.Activation;
 
 namespace Bastion.App;
 
@@ -33,6 +41,17 @@ namespace Bastion.App;
 /// </summary>
 public partial class App : Application
 {
+    #region Constants
+    /// <summary>
+    /// One copy of Bastion runs at a time; a second one hands its launch to the first. Sample
+    /// data mode has its own key, so it never reaches a real copy.
+    /// </summary>
+    private const string InstanceKey = "BastionTweaker";
+    private const string SampleInstanceKey = "BastionTweaker-Sample";
+    private const string TrayIconFile = @"Assets\Bastion.ico";
+    private const string SettingsLink = LaunchRequest.Scheme + "settings";
+    #endregion
+
     #region Static Fields
     private static ServiceProvider? services;
     /// <summary>
@@ -54,6 +73,7 @@ public partial class App : Application
     private ShellWindow? shellWindow;
     private DispatcherQueueTimer? vaultTimer;
     private CloseSignal? closeSignal;
+    private NotifyIcon? trayIcon;
     #endregion
 
     public App()
@@ -162,6 +182,7 @@ public partial class App : Application
         collection.AddSingleton<PersonalSummaryViewModel>();
         collection.AddSingleton<SettingsViewModel>();
         collection.AddSingleton(launch);
+        collection.AddSingleton(provider => new BackgroundMode(provider.GetRequiredService<ISettingsStore>(), !isSampleData));
         collection.AddSingleton<ShellWindow>();
 
         if (isSampleData)
@@ -188,11 +209,115 @@ public partial class App : Application
         vaultTimer.Start();
         window.Closed += OnShellClosed;
     }
+
+    /// <summary>
+    /// Takes the single-copy key, or hands this launch to the copy that has it and returns
+    /// false. The running copy may then bring its window forward.
+    /// </summary>
+    private static bool TakeMainInstance()
+    {
+        AppInstance main = AppInstance.FindOrRegisterForKey(isSampleData ? SampleInstanceKey : InstanceKey);
+
+        if (main.IsCurrent)
+        {
+            main.Activated += OnRedirected;
+            return true;
+        }
+
+        AppActivationArguments arguments = AppInstance.GetCurrent().GetActivatedEventArgs();
+        ForegroundRights.Allow(main.ProcessId);
+        // Waited for off the UI thread, which the hand-over must not block.
+        Task.Run(async () => await main.RedirectActivationToAsync(arguments)).GetAwaiter().GetResult();
+        return false;
+    }
+
+    /// <summary>
+    /// The icon by the clock. Without it closing the window quits, as there would be no
+    /// way back to a hidden window.
+    /// </summary>
+    private void StartTray()
+    {
+        if (!GetService<BackgroundMode>().IsAvailable)
+            return;
+
+        try
+        {
+            trayIcon = NotifyIcon.Create(Path.Join(AppContext.BaseDirectory, TrayIconFile), GetService<ILocalizedStrings>().GetString(StringKeys.TrayTip), TrayMenu, OnTrayChosen);
+            trayIcon.Opened += OnTrayOpened;
+            trayIcon.Show();
+        }
+        catch (InvalidOperationException)
+        {
+            trayIcon = null;
+        }
+    }
+
+    private IReadOnlyList<TrayMenuItem> TrayMenu()
+    {
+        ILocalizedStrings strings = GetService<ILocalizedStrings>();
+        bool isUnlocked = GetService<VaultViewModel>().IsUnlocked;
+
+        return
+        [
+            new TrayMenuItem((int)TrayCommand.Open, strings.GetString(StringKeys.TrayOpen), true, true),
+            TrayMenuItem.Separator,
+            new TrayMenuItem((int)TrayCommand.LockVault, strings.GetString(StringKeys.TrayLockVault), isUnlocked, false),
+            new TrayMenuItem((int)TrayCommand.ScanNow, strings.GetString(StringKeys.TrayScanNow), true, false),
+            TrayMenuItem.Separator,
+            new TrayMenuItem((int)TrayCommand.Settings, strings.GetString(StringKeys.TraySettings), true, false),
+            new TrayMenuItem((int)TrayCommand.Quit, strings.GetString(StringKeys.TrayQuit), true, false)
+        ];
+    }
+
+    /// <summary>
+    /// The window goes to the notification area: the vault locks when that is chosen, and
+    /// the first time the person is told Bastion is still running.
+    /// </summary>
+    private void HideToTray()
+    {
+        BackgroundMode mode = GetService<BackgroundMode>();
+        shellWindow?.HideToTray();
+
+        if (mode.LocksVaultWhenHidden())
+            GetService<VaultViewModel>().LockFor(VaultLockReason.Hidden);
+
+        if (mode.TakeFirstHideNotice())
+            ShowStillRunningNotice();
+    }
+
+    /// <summary>
+    /// A plain Windows notification. A copy that is not installed may have no notification
+    /// identity, and then nothing shows.
+    /// </summary>
+    private static void ShowStillRunningNotice()
+    {
+        ILocalizedStrings strings = GetService<ILocalizedStrings>();
+
+        try
+        {
+            ToastNotifier.Show(strings.GetString(StringKeys.BackgroundNoticeTitle), strings.GetString(StringKeys.BackgroundNoticeText), strings.GetString(StringKeys.BackgroundNoticeButton), SettingsLink);
+        }
+        catch (Exception exception) when (exception is COMException or ArgumentException or InvalidOperationException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    private void Quit()
+    {
+        GetService<BackgroundMode>().Quit();
+        shellWindow?.Close();
+    }
     #endregion
 
     #region Override Methods
-    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
+        if (!TakeMainInstance())
+        {
+            Exit();
+            return;
+        }
+
         if (!CheckTrustedData())
         {
             Exit();
@@ -219,6 +344,8 @@ public partial class App : Application
             accent.Attach(root);
 
         StartVault(shellWindow);
+        StartTray();
+        shellWindow.AppWindow.Closing += OnShellClosing;
         // Each optional part starts on its own: one that fails is recorded and shown at the
         // top of the window, and the rest of Bastion carries on without it.
         // After the sample changes, which are not changes of this PC.
@@ -237,7 +364,9 @@ public partial class App : Application
         if (!isSampleData)
             closeSignal = CloseSignal.Listen(OnCloseRequested);
 
-        shellWindow.Activate();
+        // The sign-in task starts Bastion in the notification area, without the window.
+        if (!launch.StartsHidden || trayIcon == null)
+            shellWindow.Activate();
     }
     #endregion
 
@@ -253,6 +382,8 @@ public partial class App : Application
     /// </summary>
     private void OnShellClosed(object sender, WindowEventArgs args)
     {
+        ((IDisposable?)trayIcon)?.Dispose();
+        trayIcon = null;
         ((IDisposable?)closeSignal)?.Dispose();
         vaultTimer?.Stop();
         GetService<DispatcherUiDispatcher>().Detach();
@@ -267,7 +398,66 @@ public partial class App : Application
     private void OnCloseRequested()
     {
         ShellWindow? window = shellWindow;
-        window?.DispatcherQueue.TryEnqueue(window.Close);
+        window?.DispatcherQueue.TryEnqueue(Quit);
+    }
+
+    /// <summary>
+    /// The person closed the window: it hides to the notification area unless they chose
+    /// Quit Bastion, Keep running in the notification area is off, or there is no icon.
+    /// </summary>
+    private void OnShellClosing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        if (trayIcon == null || GetService<BackgroundMode>().Decide() == WindowCloseAction.Quit)
+            return;
+
+        args.Cancel = true;
+        HideToTray();
+    }
+
+    private void OnTrayOpened(object? sender, EventArgs e)
+    {
+        shellWindow?.Bring(null, null);
+    }
+
+    private void OnTrayChosen(int id)
+    {
+        switch ((TrayCommand)id)
+        {
+            case TrayCommand.Open:
+                shellWindow?.Bring(null, null);
+                break;
+            case TrayCommand.LockVault:
+                GetService<VaultViewModel>().LockFor(VaultLockReason.LockNow);
+                break;
+            case TrayCommand.ScanNow:
+                shellWindow?.Bring(AppPage.Clean, NavigationParameters.StartScan);
+                break;
+            case TrayCommand.Settings:
+                shellWindow?.Bring(AppPage.Settings, null);
+                break;
+            case TrayCommand.Quit:
+                Quit();
+                break;
+        }
+    }
+
+    /// <summary>
+    /// A second copy handed over its launch, on a pool thread. Its command line is read as
+    /// a first launch's is; the sign-in task's start changes nothing while Bastion runs.
+    /// </summary>
+    private static void OnRedirected(object? sender, AppActivationArguments args)
+    {
+        LaunchRequest request = args.Data switch
+        {
+            IProtocolActivatedEventArgs protocol => LaunchRequest.Parse([LaunchRequest.LinkSwitch, protocol.Uri.OriginalString]),
+            ILaunchActivatedEventArgs launched => LaunchRequest.ParseCommandLine(launched.Arguments),
+            _ => LaunchRequest.Parse([])
+        };
+
+        if (request.StartsHidden || Current is not App app || app.shellWindow is not ShellWindow window)
+            return;
+
+        window.DispatcherQueue.TryEnqueue(() => window.Bring(request.Page, null));
     }
 
     private static void OnSampleWindowClosed(object sender, WindowEventArgs args)

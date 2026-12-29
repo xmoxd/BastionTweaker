@@ -33,5 +33,20 @@ public sealed record AppSettings
     public bool RemindersAtSignIn { get; init; }
 
     public GameSessionSettings Gaming { get; init; } = new GameSessionSettings();
+
+    /// <summary>
+    /// Closing the window leaves Bastion running in the notification area. On by default.
+    /// </summary>
+    public bool KeepRunningInBackground { get; init; } = true;
+
+    /// <summary>
+    /// Locks the vault as soon as the window closes to the notification area. On by default.
+    /// </summary>
+    public bool LockVaultWhenHidden { get; init; } = true;
+
+    /// <summary>
+    /// Set once the person has been told that closing the window keeps Bastion running.
+    /// </summary>
+    public bool BackgroundNoticeShown { get; init; }
     #endregion
 }

@@ -13,7 +13,8 @@ using CommunityToolkit.Mvvm.Input;
 namespace Bastion.Presentation.ViewModels;
 
 /// <summary>
-/// The Settings page: exclusions, build folders, automatic scans, theme and About.
+/// The Settings page: exclusions, build folders, automatic scans, running in the
+/// background, theme and About.
 ///
 /// Exclusions are the same list the agent's "exclude" command keeps, with Bastion's own
 /// repository shown beside them because it is always excluded. Build folders are where
@@ -103,8 +104,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
     #endregion
 
-    public SettingsViewModel(IExclusionStore exclusionStore, IEnumerable<IAutomaticExclusionSource> automaticExclusions, ISettingsStore settingsStore, IStorageLocationsProvider locationsProvider, IFolderPicker folderPicker, IThemeService themeService, AutoScanManager autoScans, IInstallLocation installLocation, IShellLauncher shell, ILocalizedStrings strings)
+    public SettingsViewModel(IExclusionStore exclusionStore, IEnumerable<IAutomaticExclusionSource> automaticExclusions, ISettingsStore settingsStore, IStorageLocationsProvider locationsProvider, IFolderPicker folderPicker, IThemeService themeService, AutoScanManager autoScans, IInstallLocation installLocation, IShellLauncher shell, ISignInStart signInStart, ILocalizedStrings strings)
     {
+        this.signInStart = signInStart;
         this.autoScans = autoScans;
         this.installLocation = installLocation;
         this.shell = shell;
@@ -126,6 +128,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         AppSettings settings = settingsStore.Load();
         ThemeIndex = Math.Max(0, Array.IndexOf(themes, settings.Theme));
         ShowAutoScans();
+        ShowBackground(settings);
         isLoading = false;
 
         ShowBuildFolders(settings);

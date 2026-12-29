@@ -24,6 +24,11 @@ public enum VaultLockReason
     Exit,
 
     /// <summary>
+    /// The window closed to the notification area.
+    /// </summary>
+    Hidden,
+
+    /// <summary>
     /// The vault was replaced, restored or its password changed.
     /// </summary>
     Changed

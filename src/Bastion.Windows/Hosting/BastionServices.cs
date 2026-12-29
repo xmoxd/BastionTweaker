@@ -377,6 +377,7 @@ public static class BastionServices
         services.AddTrustedData();
         services.TryAddSingleton<IInstallLocation, InstallLocation>();
         services.TryAddSingleton<IAutoScanScheduler, WindowsAutoScanScheduler>();
+        services.TryAddSingleton<ISignInStart, WindowsSignInStart>();
         services.TryAddSingleton<IAutoScanSummaryStore, AutoScanSummaryStore>();
         services.TryAddSingleton<IActiveSessionStore, ActiveSessionStore>();
         services.TryAddSingleton<IScanPause, SessionScanPause>();

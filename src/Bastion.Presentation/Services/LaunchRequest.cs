@@ -16,6 +16,11 @@ public sealed class LaunchRequest
 {
     #region Constants
     public const string LinkSwitch = "--link";
+
+    /// <summary>
+    /// The sign-in task's one word: start in the notification area without the window.
+    /// </summary>
+    public const string BackgroundSwitch = "--background";
     public const string Scheme = "bastion-tweaker:";
     public const int MaxLinkLength = 64;
     private const string Authority = "//";
@@ -52,6 +57,11 @@ public sealed class LaunchRequest
     /// </summary>
     public AppPage? Page { get; }
 
+    /// <summary>
+    /// True when started with --background alone, as the sign-in task starts Bastion.
+    /// </summary>
+    public bool StartsHidden { get; }
+
     public static IReadOnlyCollection<string> PageNames
     {
         get
@@ -61,10 +71,11 @@ public sealed class LaunchRequest
     }
     #endregion
 
-    private LaunchRequest(bool isLink, AppPage? page)
+    private LaunchRequest(bool isLink, AppPage? page, bool startsHidden)
     {
         IsLink = isLink;
         Page = page;
+        StartsHidden = startsHidden;
     }
 
     #region Static Methods
@@ -85,14 +96,69 @@ public sealed class LaunchRequest
         }
 
         if (index < 0)
-            return new LaunchRequest(false, null);
+            return new LaunchRequest(false, null, arguments.Count == 1 && string.Equals(arguments[0], BackgroundSwitch, StringComparison.OrdinalIgnoreCase));
 
         // Windows passes exactly the switch and the quoted link. More arguments mean the
         // link broke out of its quotes, so none of it is trusted.
         if (index != 0 || arguments.Count != 2)
-            return new LaunchRequest(true, null);
+            return new LaunchRequest(true, null, false);
 
-        return new LaunchRequest(true, ReadPage(arguments[1]));
+        return new LaunchRequest(true, ReadPage(arguments[1]), false);
+    }
+
+    /// <summary>
+    /// Reads a whole command line, as a second copy of Bastion passes it to the one already
+    /// running. A first word that is not a switch is the program's own path and is left
+    /// out; the rest is read as <see cref="Parse"/> reads it.
+    /// </summary>
+    public static LaunchRequest ParseCommandLine(string? commandLine)
+    {
+        List<string> words = SplitCommandLine(commandLine ?? string.Empty);
+
+        if (words.Count > 0 && !words[0].StartsWith("--", StringComparison.Ordinal))
+            words.RemoveAt(0);
+
+        return Parse(words);
+    }
+
+    /// <summary>
+    /// Splits at spaces outside double quotes and drops the quotes. Nothing Bastion reads
+    /// needs more of Windows' rules than that: a link with a quote in it is refused anyway.
+    /// </summary>
+    public static List<string> SplitCommandLine(string commandLine)
+    {
+        List<string> words = [];
+        System.Text.StringBuilder word = new System.Text.StringBuilder();
+        bool isQuoted = false;
+        bool hasWord = false;
+
+        foreach (char character in commandLine)
+        {
+            if (character == '"')
+            {
+                isQuoted = !isQuoted;
+                hasWord = true;
+                continue;
+            }
+
+            if (char.IsWhiteSpace(character) && !isQuoted)
+            {
+                if (hasWord)
+                    words.Add(word.ToString());
+
+                word.Clear();
+                hasWord = false;
+                continue;
+            }
+
+            word.Append(character);
+            hasWord = true;
+        }
+
+        if (hasWord)
+            words.Add(word.ToString());
+
+        return words;
     }
 
     /// <summary>

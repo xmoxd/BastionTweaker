@@ -32,6 +32,8 @@ public sealed class BastionApp : IDisposable
     private static readonly TimeSpan StartLimit = TimeSpan.FromSeconds(90);
     private static readonly TimeSpan DefaultWait = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(200);
+    private static readonly TimeSpan HideGrace = TimeSpan.FromSeconds(3);
+    private const string CloseRequestName = @"Global\BastionTweaker-Close";
     private const string DialogClass = "ContentDialog";
     private const string PrimaryButtonId = "PrimaryButton";
     private const int MaxWheelTurns = 40;
@@ -722,7 +724,9 @@ public sealed class BastionApp : IDisposable
     }
 
     /// <summary>
-    /// Closes the window as a person would and waits for Bastion to exit.
+    /// Closes the window as a person would and waits for Bastion to exit. Closing the window
+    /// leaves Bastion in the notification area, so when it is still running a moment later
+    /// it is asked to quit as the setup program asks, through its close request.
     /// </summary>
     public void Close()
     {
@@ -742,10 +746,20 @@ public sealed class BastionApp : IDisposable
 
         Stopwatch watch = Stopwatch.StartNew();
 
+        while (!application.HasExited && watch.Elapsed < HideGrace)
+        {
+            Thread.Sleep(PollInterval);
+        }
+
+        bool asked = !application.HasExited && SendCloseRequest(true);
+
         while (!application.HasExited && watch.Elapsed < TimeSpan.FromSeconds(20))
         {
             Thread.Sleep(PollInterval);
         }
+
+        if (asked)
+            SendCloseRequest(false);
 
         if (!application.HasExited)
         {
@@ -972,6 +986,24 @@ public sealed class BastionApp : IDisposable
     #endregion
 
     #region Static Methods
+    /// <summary>
+    /// Sets or clears Bastion's close request, as the setup program does: set to ask it to
+    /// quit, cleared afterwards so the next start is not asked to close. False when there is
+    /// no request to set, as with an older build that quits when its window closes.
+    /// </summary>
+    private static bool SendCloseRequest(bool set)
+    {
+        try
+        {
+            using EventWaitHandle request = EventWaitHandle.OpenExisting(CloseRequestName);
+            return set ? request.Set() : request.Reset();
+        }
+        catch (Exception exception) when (exception is WaitHandleCannotBeOpenedException or UnauthorizedAccessException or IOException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>
     /// Starts Bastion with the given arguments and waits for its window.
     /// </summary>

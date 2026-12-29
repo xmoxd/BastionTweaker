@@ -90,6 +90,7 @@ public static class SampleDataMode
         services.AddSingleton<SampleInstall>();
         ReplaceWith<IInstallLocation, SampleInstall>(services);
         ReplaceWith<IAutoScanScheduler, SampleInstall>(services);
+        ReplaceWith<ISignInStart, SampleInstall>(services);
         Replace<IGraphicsInventorySource>(services, new SampleGraphics());
         services.AddSingleton<SampleGameMachine>();
         ReplaceWith<IGameProcessSystem, SampleGameMachine>(services);

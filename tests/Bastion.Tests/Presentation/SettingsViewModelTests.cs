@@ -27,6 +27,7 @@ public sealed class SettingsViewModelTests : IDisposable
     private readonly FakeAutoScanScheduler scheduler = new FakeAutoScanScheduler();
     private readonly FakeUnlockMachine install = new FakeUnlockMachine();
     private readonly RecordingShellLauncher shell = new RecordingShellLauncher();
+    private readonly FakeSignInStart signInStart = new FakeSignInStart();
     private readonly string repository;
     private readonly string defaultSource;
     #endregion
@@ -177,13 +178,66 @@ public sealed class SettingsViewModelTests : IDisposable
 
         Assert.Equal(["https://github.com/xmoxd/BastionTweaker/releases/latest"], shell.WebPages);
     }
+
+    [Fact]
+    public async Task RunningInTheBackgroundStartsOnWithTheVaultLockingAndNoSignInStart()
+    {
+        SettingsViewModel viewModel = await LoadAsync();
+
+        Assert.True(viewModel.KeepRunningInBackground);
+        Assert.True(viewModel.LockVaultWhenHidden);
+        Assert.False(viewModel.StartAtSignIn);
+        Assert.True(viewModel.CanChangeStartAtSignIn);
+        Assert.Equal("Opens Bastion in the notification area after you sign in.", viewModel.StartAtSignInDetail);
+        Assert.Empty(signInStart.Calls);
+    }
+
+    [Fact]
+    public async Task TurningOffKeepRunningSavesItAndTurnsOffStartAtSignIn()
+    {
+        SettingsViewModel viewModel = await LoadAsync();
+        viewModel.StartAtSignIn = true;
+        viewModel.LockVaultWhenHidden = false;
+
+        viewModel.KeepRunningInBackground = false;
+
+        Assert.Equal(["on", "off"], signInStart.Calls);
+        Assert.False(viewModel.StartAtSignIn);
+        Assert.False(viewModel.CanChangeStartAtSignIn);
+        Assert.False(settings.Load().KeepRunningInBackground);
+        Assert.False(settings.Load().LockVaultWhenHidden);
+    }
+
+    [Fact]
+    public async Task APortableCopyCannotTurnOnStartAtSignIn()
+    {
+        signInStart.Available = false;
+        signInStart.On = true;
+        SettingsViewModel viewModel = await LoadAsync();
+
+        Assert.False(viewModel.StartAtSignIn);
+        Assert.False(viewModel.CanChangeStartAtSignIn);
+        Assert.Equal("Opens Bastion in the notification area after you sign in. Only the installed copy can do this.", viewModel.StartAtSignInDetail);
+    }
+
+    [Fact]
+    public async Task ASignInTaskThatCannotBeMadePutsTheSwitchBack()
+    {
+        signInStart.Refuses = true;
+        SettingsViewModel viewModel = await LoadAsync();
+
+        viewModel.StartAtSignIn = true;
+
+        Assert.False(viewModel.StartAtSignIn);
+        Assert.Equal("Start when I sign in couldn't be changed. Try again, or restart Bastion.", viewModel.MessageText);
+    }
     #endregion
 
     #region Private Methods
     private async Task<SettingsViewModel> LoadAsync()
     {
         StorageLocations locations = new StorageLocations { SystemDrive = "C:", WindowsDirectory = @"C:\Windows", ProgramFiles = @"C:\Program Files", ProgramFilesX86 = @"C:\Program Files (x86)", ProgramData = @"C:\ProgramData", BuildRoots = [defaultSource] };
-        SettingsViewModel viewModel = new SettingsViewModel(exclusions, [new FixedAutomaticExclusions([repository])], settings, new FixedLocationsProvider(locations), picker, themes, new AutoScanManager(settings, scheduler, install, new PendingDeleteStore(new FixedAppDataFolder(folder.CreateFolder("PendingDeletes")), TestResets.SetAside())), install, shell, new ResourceFileStrings());
+        SettingsViewModel viewModel = new SettingsViewModel(exclusions, [new FixedAutomaticExclusions([repository])], settings, new FixedLocationsProvider(locations), picker, themes, new AutoScanManager(settings, scheduler, install, new PendingDeleteStore(new FixedAppDataFolder(folder.CreateFolder("PendingDeletes")), TestResets.SetAside())), install, shell, signInStart, new ResourceFileStrings());
         await viewModel.LoadAsync(TestContext.Current.CancellationToken);
         return viewModel;
     }

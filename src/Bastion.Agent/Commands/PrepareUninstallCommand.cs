@@ -7,7 +7,8 @@ namespace Bastion.Agent.Commands;
 
 /// <summary>
 /// "prepare-uninstall": what the uninstaller runs before it removes the files. Removes the
-/// scheduled tasks and turns automatic scans and Automatic game sessions off. The data in
+/// scheduled tasks, everyone's Start when I sign in task among them, and turns automatic
+/// scans and Automatic game sessions off. The data in
 /// %ProgramData%\Bastion Tweaker is left to the uninstaller's question.
 /// </summary>
 public sealed class PrepareUninstallCommand : IAgentCommand
@@ -21,6 +22,7 @@ public sealed class PrepareUninstallCommand : IAgentCommand
     #region Fields
     private readonly IInstallLocation installLocation;
     private readonly AutoScanManager autoScanManager;
+    private readonly ISignInStart signInStart;
     private readonly IAgentConsole console;
     #endregion
 
@@ -50,10 +52,11 @@ public sealed class PrepareUninstallCommand : IAgentCommand
     }
     #endregion
 
-    public PrepareUninstallCommand(IInstallLocation installLocation, AutoScanManager autoScanManager, IAgentConsole console)
+    public PrepareUninstallCommand(IInstallLocation installLocation, AutoScanManager autoScanManager, ISignInStart signInStart, IAgentConsole console)
     {
         this.installLocation = installLocation;
         this.autoScanManager = autoScanManager;
+        this.signInStart = signInStart;
         this.console = console;
     }
 
@@ -73,6 +76,7 @@ public sealed class PrepareUninstallCommand : IAgentCommand
         }
 
         autoScanManager.RemoveAll();
+        signInStart.RemoveForEveryone();
         console.Output.WriteLine(DoneMessage);
         return Task.FromResult(AgentExitCode.Success);
     }

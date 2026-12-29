@@ -89,7 +89,7 @@ public sealed class VaultLock : IDisposable
 
     public void Lock(VaultLockReason reason)
     {
-        bool keep = HelloEnabled && reason is VaultLockReason.LockNow or VaultLockReason.Idle;
+        bool keep = HelloEnabled && reason is VaultLockReason.LockNow or VaultLockReason.Idle or VaultLockReason.Hidden;
 
         if (!keep)
             Forget();

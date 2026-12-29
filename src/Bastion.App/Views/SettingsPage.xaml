@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Figma: Screens / Settings. Cleaning (exclusions, build folders), Automatic scans, Appearance (theme) and About, as CommunityToolkit settings cards. -->
+<!-- Figma: Screens / Settings. Cleaning (exclusions, build folders), Automatic scans, Running in the background, Appearance (theme) and About, as CommunityToolkit settings cards. -->
 <Page
     x:Class="Bastion.App.Views.SettingsPage"
     NavigationCacheMode="Required"
@@ -72,6 +72,29 @@
             <FontIcon Glyph="&#xEA99;" />
           </toolkit:SettingsCard.HeaderIcon>
           <ToggleSwitch AutomationProperties.AutomationId="SettingsCleanSafeItems" IsOn="{x:Bind ViewModel.CleanSafeItems, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.CanChangeAutoScans, Mode=OneWay}" />
+        </toolkit:SettingsCard>
+      </StackPanel>
+
+      <!-- Figma: Settings - Background, notifications and updates. -->
+      <StackPanel Spacing="4">
+        <TextBlock x:Uid="SettingsSectionBackground" Style="{StaticResource BodyStrongTextBlockStyle}" />
+        <toolkit:SettingsCard x:Uid="SettingsKeepRunning">
+          <toolkit:SettingsCard.HeaderIcon>
+            <FontIcon Glyph="&#xE7E8;" />
+          </toolkit:SettingsCard.HeaderIcon>
+          <ToggleSwitch AutomationProperties.AutomationId="SettingsKeepRunning" IsOn="{x:Bind ViewModel.KeepRunningInBackground, Mode=TwoWay}" />
+        </toolkit:SettingsCard>
+        <toolkit:SettingsCard x:Uid="SettingsStartAtSignIn" Description="{x:Bind ViewModel.StartAtSignInDetail, Mode=OneWay}">
+          <toolkit:SettingsCard.HeaderIcon>
+            <FontIcon Glyph="&#xE7E8;" />
+          </toolkit:SettingsCard.HeaderIcon>
+          <ToggleSwitch AutomationProperties.AutomationId="SettingsStartAtSignIn" IsOn="{x:Bind ViewModel.StartAtSignIn, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.CanChangeStartAtSignIn, Mode=OneWay}" />
+        </toolkit:SettingsCard>
+        <toolkit:SettingsCard x:Uid="SettingsLockWhenHidden">
+          <toolkit:SettingsCard.HeaderIcon>
+            <FontIcon Glyph="&#xE72E;" />
+          </toolkit:SettingsCard.HeaderIcon>
+          <ToggleSwitch AutomationProperties.AutomationId="SettingsLockWhenHidden" IsOn="{x:Bind ViewModel.LockVaultWhenHidden, Mode=TwoWay}" IsEnabled="{x:Bind ViewModel.KeepRunningInBackground, Mode=OneWay}" />
         </toolkit:SettingsCard>
       </StackPanel>
 

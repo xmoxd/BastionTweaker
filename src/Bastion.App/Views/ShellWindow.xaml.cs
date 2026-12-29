@@ -28,6 +28,9 @@ public sealed partial class ShellWindow : Window
     private readonly OptionalFeatureRunner features;
     private readonly LaunchRequest launch;
     private bool isSyncingSelection;
+    private bool isLoaded;
+    private AppPage? pendingPage;
+    private object? pendingParameter;
     #endregion
 
     #region Properties
@@ -56,6 +59,40 @@ public sealed partial class ShellWindow : Window
         RootGrid.Loaded += OnRootLoaded;
         notices.Notices.CollectionChanged += OnNoticesChanged;
     }
+
+    #region Public Methods
+    /// <summary>
+    /// Shows the window again from the notification area or a second copy's launch, in
+    /// front, at <paramref name="page"/> when one is given. Before the window has loaded,
+    /// the page waits for it.
+    /// </summary>
+    public void Bring(AppPage? page, object? parameter)
+    {
+        if (!isLoaded)
+        {
+            pendingPage = page ?? pendingPage;
+            pendingParameter = parameter;
+        }
+
+        AppWindow.Show();
+
+        if (AppWindow.Presenter is OverlappedPresenter presenter && presenter.State == OverlappedPresenterState.Minimized)
+            presenter.Restore();
+
+        Activate();
+
+        if (isLoaded && page != null)
+            navigation.NavigateTo(page.Value, parameter);
+    }
+
+    /// <summary>
+    /// Hides the window: Bastion keeps running in the notification area.
+    /// </summary>
+    public void HideToTray()
+    {
+        AppWindow.Hide();
+    }
+    #endregion
 
     #region Private Methods
     private void SizeToDesign()
@@ -92,7 +129,9 @@ public sealed partial class ShellWindow : Window
     {
         RootGrid.Loaded -= OnRootLoaded;
         SizeToDesign();
-        navigation.NavigateTo(launch.Page ?? AppPage.Home, null);
+        isLoaded = true;
+        navigation.NavigateTo(pendingPage ?? launch.Page ?? AppPage.Home, pendingParameter);
+        pendingParameter = null;
         Notices.Start();
         _ = CheckTweaksAsync();
     }

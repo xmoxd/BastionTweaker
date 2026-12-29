@@ -6954,4 +6954,76 @@ This key opens your vault if you forget your master password. Keep it somewhere 
   <data name="VaultSettingsUnreadable.Message" xml:space="preserve">
     <value>Bastion uses the usual settings for now: lock after 5 minutes and when Windows locks. The file is left as it is, and your vault is untouched.</value>
   </data>
+  <data name="Tray_Tip" xml:space="preserve">
+    <value>Bastion Tweaker</value>
+    <comment>Shown when the pointer rests on the notification area icon.</comment>
+  </data>
+  <data name="Tray_Open" xml:space="preserve">
+    <value>Open Bastion</value>
+    <comment>Notification area menu: shows the window.</comment>
+  </data>
+  <data name="Tray_LockVault" xml:space="preserve">
+    <value>Lock vault</value>
+    <comment>Notification area menu.</comment>
+  </data>
+  <data name="Tray_ScanNow" xml:space="preserve">
+    <value>Scan now</value>
+    <comment>Notification area menu: opens Clean and scans.</comment>
+  </data>
+  <data name="Tray_Settings" xml:space="preserve">
+    <value>Settings</value>
+    <comment>Notification area menu.</comment>
+  </data>
+  <data name="Tray_Quit" xml:space="preserve">
+    <value>Quit Bastion</value>
+    <comment>Notification area menu: ends Bastion.</comment>
+  </data>
+  <data name="Background_NoticeTitle" xml:space="preserve">
+    <value>Bastion is still running</value>
+    <comment>Windows notification the first time the window closes to the notification area.</comment>
+  </data>
+  <data name="Background_NoticeText" xml:space="preserve">
+    <value>It keeps working by the clock. To quit, right-click its icon and choose Quit Bastion.</value>
+    <comment>Windows notification text.</comment>
+  </data>
+  <data name="Background_NoticeButton" xml:space="preserve">
+    <value>Change in Settings</value>
+    <comment>Windows notification button: opens Settings.</comment>
+  </data>
+  <data name="Settings_StartAtSignInDetail" xml:space="preserve">
+    <value>Opens Bastion in the notification area after you sign in.</value>
+    <comment>Setting description.</comment>
+  </data>
+  <data name="Settings_StartAtSignInNeedsInstall" xml:space="preserve">
+    <value>Opens Bastion in the notification area after you sign in. Only the installed copy can do this.</value>
+    <comment>Setting description on a copy that is not the installed one.</comment>
+  </data>
+  <data name="Settings_StartAtSignInFailed" xml:space="preserve">
+    <value>Start when I sign in couldn't be changed. Try again, or restart Bastion.</value>
+    <comment>Settings message.</comment>
+  </data>
+  <data name="SettingsSectionBackground.Text" xml:space="preserve">
+    <value>Running in the background</value>
+    <comment>Settings section heading.</comment>
+  </data>
+  <data name="SettingsKeepRunning.Header" xml:space="preserve">
+    <value>Keep running in the notification area</value>
+    <comment>Setting.</comment>
+  </data>
+  <data name="SettingsKeepRunning.Description" xml:space="preserve">
+    <value>Closing the window leaves Bastion running by the clock, so scans and updates still happen.</value>
+    <comment>Setting description.</comment>
+  </data>
+  <data name="SettingsStartAtSignIn.Header" xml:space="preserve">
+    <value>Start when I sign in</value>
+    <comment>Setting.</comment>
+  </data>
+  <data name="SettingsLockWhenHidden.Header" xml:space="preserve">
+    <value>Lock the vault when Bastion is hidden</value>
+    <comment>Setting.</comment>
+  </data>
+  <data name="SettingsLockWhenHidden.Description" xml:space="preserve">
+    <value>Locks the vault as soon as the window closes to the notification area.</value>
+    <comment>Setting description.</comment>
+  </data>
 </root>
