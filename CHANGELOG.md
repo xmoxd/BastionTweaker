@@ -2,6 +2,18 @@
 
 All notable changes to Bastion Tweaker. Versions follow Semantic Versioning, and each release lists what is new, improved and fixed.
 
+## 0.11.0 - 2026-12-30
+
+Bastion Tweaker 0.11.0: a new Home dashboard and subscription totals in one currency.
+### New
+- Home shows storage, memory, processes and startup apps as tiles you can open.
+- Recommended lists what to do next, each with its own button.
+- Coming up shows the monthly total, the next renewals and vault items that expire soon.
+- Quick actions and one Health trends chart with a selector replace the long text on Home.
+### Improved
+- Subscription totals use your Windows region's currency, such as AED.
+- Official fixed rates, such as 1 USD = 3.6725 AED, are filled in for you.
+
 ## 0.10.0 - 2026-12-30
 
 Bastion Tweaker 0.10.0: a preview before subscriptions are imported, and readable colours.
