@@ -286,6 +286,51 @@ public sealed class SubscriptionWorkflowTests
     }
 
     [Fact]
+    public void DraftsAcceptAnEmptyAmountOrDueDateAndNameEveryOtherMistake()
+    {
+        string csv = "Name,Amount,Currency,Cycle,Next due\r\nContoso Stream,12.99,USD,month,2027-01-15\r\nNorthwind Cloud,4.99,USD,month,\r\nFabrikam Fitness,,EUR,year,2027-03-01\r\nWoodgrove Domain,15,dollars,year,2027-05-01\r\n\r\n";
+
+        CsvDraftResult result = SubscriptionCsv.ReadDrafts(csv);
+
+        Assert.Null(result.Problem);
+        Assert.Equal(["Contoso Stream", "Northwind Cloud", "Fabrikam Fitness", "Woodgrove Domain"], result.Drafts.Select(draft => draft.Subscription.Name));
+        Assert.Equal([(false, false), (false, true), (true, false), (false, false)], result.Drafts.Select(draft => (draft.NeedsAmount, draft.NeedsNextDue)));
+        Assert.Equal([null, null, null, "The currency must be a three-letter code such as EUR or USD."], result.Drafts.Select(draft => draft.Problem));
+        Assert.Equal(5, result.Drafts[3].Line);
+        Assert.Equal(new DateOnly(2027, 1, 15), result.Drafts[0].Subscription.NextDue);
+        Assert.NotNull(SubscriptionCsv.ReadDrafts("Name,Amount\r\nA,1\r\n").Problem);
+        Assert.NotNull(SubscriptionCsv.ReadDrafts("Name,Currency\r\n").Problem);
+    }
+
+    [Fact]
+    public void RowsCopiedFromASpreadsheetAreReadWithTabs()
+    {
+        string pasted = "Name\tAmount\tCurrency\tNext due\r\nAdatum News, daily\t8.50\tUSD\t2027-02-03\r\nLitware VPN\t\tUSD\t\r\n";
+
+        CsvDraftResult drafts = SubscriptionCsv.ReadDrafts(pasted);
+        CsvImportResult strict = SubscriptionCsv.Import(pasted);
+
+        Assert.Equal(["Adatum News, daily", "Litware VPN"], drafts.Drafts.Select(draft => draft.Subscription.Name));
+        Assert.Equal(8.50m, drafts.Drafts[0].Subscription.Amount);
+        Assert.True(drafts.Drafts[1].NeedsAmount && drafts.Drafts[1].NeedsNextDue);
+        Assert.Equal("Adatum News, daily", Assert.Single(strict.Subscriptions).Name);
+        Assert.Equal(3, Assert.Single(strict.Problems).Line);
+    }
+
+    [Fact]
+    public void TheTemplateImportsAsItsOneExampleRow()
+    {
+        string template = SubscriptionCsv.Template();
+
+        CsvImportResult result = SubscriptionCsv.Import(template);
+
+        Assert.StartsWith("Name,Amount,Currency,Cycle,Every,NextDue,", template, StringComparison.Ordinal);
+        Assert.Empty(result.Problems);
+        Subscription example = Assert.Single(result.Subscriptions);
+        Assert.Equal(("Contoso Stream", 9.99m, "USD", new DateOnly(2027, 1, 31)), (example.Name, example.Amount, example.Currency, example.NextDue));
+    }
+
+    [Fact]
     public void TheStoredFileRoundTripsAndAChangedOrHostileFileIsRefusedWhole()
     {
         SubscriptionBook book = new SubscriptionBook { HomeCurrency = "EUR", Rates = new Dictionary<string, decimal> { ["GBP"] = 1.18m }, Subscriptions = [SubscriptionLedger.MarkPaid(Music(), today)] };

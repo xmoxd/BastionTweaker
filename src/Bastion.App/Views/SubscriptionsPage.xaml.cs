@@ -9,7 +9,7 @@ namespace Bastion.App.Views;
 
 /// <summary>
 /// The Subscriptions page: the overview with its three views, the form, the detail, and
-/// the cancel and home currency dialogs.
+/// the cancel, home currency and import dialogs.
 /// </summary>
 public sealed partial class SubscriptionsPage : Page
 {
@@ -89,7 +89,30 @@ public sealed partial class SubscriptionsPage : Page
 
     private async void OnImportCsvClick(object sender, RoutedEventArgs e)
     {
-        await ViewModel.ImportCsvAsync();
+        ViewModel.StartImport();
+        await ShowDialogAsync(ImportDialog);
+    }
+
+    private async void OnImportChooseClick(object sender, RoutedEventArgs e)
+    {
+        await ViewModel.ChooseImportFileAsync();
+    }
+
+    private async void OnImportPasteClick(object sender, RoutedEventArgs e)
+    {
+        await ViewModel.PasteImportRowsAsync();
+    }
+
+    private async void OnImportTemplateClick(object sender, RoutedEventArgs e)
+    {
+        await ViewModel.SaveTemplateAsync();
+    }
+
+    private async void OnImportPrimary(ContentDialog sender, ContentDialogButtonClickEventArgs args)
+    {
+        ContentDialogButtonClickDeferral deferral = args.GetDeferral();
+        args.Cancel = !await ViewModel.FinishImportAsync();
+        deferral.Complete();
     }
 
     private async void OnExportCsvClick(object sender, RoutedEventArgs e)

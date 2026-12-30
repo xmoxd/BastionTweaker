@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Bastion.Presentation.Interfaces;
 using Bastion.Vault.Interfaces;
 using Bastion.Windows.Secrets;
@@ -47,6 +48,24 @@ public sealed class WindowsClipboard : IClipboardAccess, ITextClipboard
         DataPackage package = new DataPackage();
         package.SetText(text);
         Clipboard.SetContent(package);
+    }
+
+    public async Task<string?> GetTextAsync()
+    {
+        try
+        {
+            DataPackageView content = Clipboard.GetContent();
+
+            if (!content.Contains(StandardDataFormats.Text))
+                return null;
+
+            return await content.GetTextAsync();
+        }
+        catch (COMException)
+        {
+            // Another program holds the clipboard.
+            return null;
+        }
     }
 
     public uint SequenceNumber()

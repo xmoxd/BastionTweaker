@@ -4438,17 +4438,89 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <value>Nothing was imported from {0}.</value>
     <comment>CSV import. {0} is a file name.</comment>
   </data>
-  <data name="Subscriptions_ImportSkipped_One" xml:space="preserve">
-    <value>Skipped 1 row: {1}</value>
-    <comment>CSV import. {1} is the problem.</comment>
+  <data name="Subscriptions_ImportPasted" xml:space="preserve">
+    <value>the pasted rows</value>
+    <comment>Import dialog. Stands for a file name in "Read from {0}".</comment>
   </data>
-  <data name="Subscriptions_ImportSkipped" xml:space="preserve">
-    <value>Skipped {0} rows: {1}</value>
-    <comment>CSV import. {0} is a number, {1} the problems.</comment>
+  <data name="Subscriptions_ImportNothingPasted" xml:space="preserve">
+    <value>There are no rows on the clipboard. Copy them in Excel or Google Sheets, with the row of column names, then paste again.</value>
+    <comment>Import dialog error.</comment>
   </data>
-  <data name="Subscriptions_ImportProblem" xml:space="preserve">
-    <value>line {0}: {1}</value>
-    <comment>CSV import problem. {0} is a line number.</comment>
+  <data name="Subscriptions_ImportRead" xml:space="preserve">
+    <value>Read from {0}: {1}. {2}.</value>
+    <comment>Import dialog. {0} is a file name, {1} "6 rows", {2} "3 ready, 2 need details and 1 can't be read".</comment>
+  </data>
+  <data name="Subscriptions_ImportRows_One" xml:space="preserve">
+    <value>1 row</value>
+    <comment>Import dialog count.</comment>
+  </data>
+  <data name="Subscriptions_ImportRows" xml:space="preserve">
+    <value>{0} rows</value>
+    <comment>Import dialog count. {0} is a number.</comment>
+  </data>
+  <data name="Subscriptions_ImportReady" xml:space="preserve">
+    <value>{0} ready</value>
+    <comment>Import dialog. {0} is a number of rows.</comment>
+  </data>
+  <data name="Subscriptions_ImportNeeds_One" xml:space="preserve">
+    <value>1 needs details</value>
+    <comment>Import dialog.</comment>
+  </data>
+  <data name="Subscriptions_ImportNeeds" xml:space="preserve">
+    <value>{0} need details</value>
+    <comment>Import dialog. {0} is a number of rows.</comment>
+  </data>
+  <data name="Subscriptions_ImportUnreadable" xml:space="preserve">
+    <value>{0} can't be read</value>
+    <comment>Import dialog. {0} is a number of rows.</comment>
+  </data>
+  <data name="Subscriptions_ImportFill_One" xml:space="preserve">
+    <value>Fill in or untick the row that needs details.</value>
+    <comment>Import dialog hint.</comment>
+  </data>
+  <data name="Subscriptions_ImportFill" xml:space="preserve">
+    <value>Fill in or untick the {0} rows that need details.</value>
+    <comment>Import dialog hint. {0} is a number.</comment>
+  </data>
+  <data name="Subscriptions_ImportKeeps" xml:space="preserve">
+    <value>Subscriptions you already have stay as they are.</value>
+    <comment>Import dialog hint.</comment>
+  </data>
+  <data name="Subscriptions_ImportButton" xml:space="preserve">
+    <value>Import {0}</value>
+    <comment>Import dialog button. {0} is "5 subscriptions".</comment>
+  </data>
+  <data name="Subscriptions_ImportButtonNone" xml:space="preserve">
+    <value>Import</value>
+    <comment>Import dialog button when no row is ready.</comment>
+  </data>
+  <data name="Subscriptions_ImportRowReady" xml:space="preserve">
+    <value>Ready</value>
+    <comment>Import dialog row note.</comment>
+  </data>
+  <data name="Subscriptions_ImportRowNeedsAmount" xml:space="preserve">
+    <value>Needs the amount</value>
+    <comment>Import dialog row note.</comment>
+  </data>
+  <data name="Subscriptions_ImportRowNeedsDue" xml:space="preserve">
+    <value>Needs the next due date</value>
+    <comment>Import dialog row note.</comment>
+  </data>
+  <data name="Subscriptions_ImportRowNeedsBoth" xml:space="preserve">
+    <value>Needs the amount and the next due date</value>
+    <comment>Import dialog row note.</comment>
+  </data>
+  <data name="Subscriptions_ImportRowProblem" xml:space="preserve">
+    <value>Line {0}: {1}</value>
+    <comment>Import dialog row note. {0} is a line number, {1} the mistake.</comment>
+  </data>
+  <data name="Subscriptions_TemplateFileName" xml:space="preserve">
+    <value>subscriptions-template</value>
+    <comment>Suggested file name for the import template.</comment>
+  </data>
+  <data name="Subscriptions_TemplateSaved" xml:space="preserve">
+    <value>Saved the template to {0}. Fill it in, then import it.</value>
+    <comment>{0} is a file name.</comment>
   </data>
   <data name="Subscriptions_ImportFailed" xml:space="preserve">
     <value>Bastion couldn't read {0}. {1}</value>
@@ -5319,7 +5391,7 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <comment>Button that adds a subscription.</comment>
   </data>
   <data name="SubsImportText.Text" xml:space="preserve">
-    <value>Import from CSV</value>
+    <value>Import subscriptions</value>
     <comment>Button on the empty page that imports a CSV file.</comment>
   </data>
   <data name="SubsViewList.Content" xml:space="preserve">
@@ -5339,8 +5411,72 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <comment>Accessible name of the More button.</comment>
   </data>
   <data name="SubsImportCsv.Text" xml:space="preserve">
-    <value>Import from CSV…</value>
+    <value>Import subscriptions…</value>
     <comment>More menu entry.</comment>
+  </data>
+  <data name="SubsImportDialog.Title" xml:space="preserve">
+    <value>Import subscriptions</value>
+    <comment>Import dialog title.</comment>
+  </data>
+  <data name="SubsImportDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Import dialog button.</comment>
+  </data>
+  <data name="SubsImportIntro.Text" xml:space="preserve">
+    <value>Choose a CSV file, or copy the rows in Excel or Google Sheets and paste them here. The first row names the columns; only Name, Amount, Currency and Next due are needed.</value>
+    <comment>Import dialog text.</comment>
+  </data>
+  <data name="SubsImportChooseText.Text" xml:space="preserve">
+    <value>Choose a file…</value>
+    <comment>Import dialog button.</comment>
+  </data>
+  <data name="SubsImportPasteText.Text" xml:space="preserve">
+    <value>Paste rows</value>
+    <comment>Import dialog button: reads rows copied from a spreadsheet.</comment>
+  </data>
+  <data name="SubsImportTemplateText.Text" xml:space="preserve">
+    <value>Download template</value>
+    <comment>Import dialog button: saves a CSV to fill in.</comment>
+  </data>
+  <data name="SubsDownloadTemplate.Text" xml:space="preserve">
+    <value>Download template</value>
+    <comment>More menu entry: saves a CSV to fill in.</comment>
+  </data>
+  <data name="SubsImportHeadName.Text" xml:space="preserve">
+    <value>Name</value>
+    <comment>Import table column.</comment>
+  </data>
+  <data name="SubsImportHeadAmount.Text" xml:space="preserve">
+    <value>Amount</value>
+    <comment>Import table column.</comment>
+  </data>
+  <data name="SubsImportHeadCurrency.Text" xml:space="preserve">
+    <value>Currency</value>
+    <comment>Import table column.</comment>
+  </data>
+  <data name="SubsImportHeadRepeats.Text" xml:space="preserve">
+    <value>Repeats</value>
+    <comment>Import table column.</comment>
+  </data>
+  <data name="SubsImportHeadDue.Text" xml:space="preserve">
+    <value>Next due</value>
+    <comment>Import table column.</comment>
+  </data>
+  <data name="SubsImportAmount.PlaceholderText" xml:space="preserve">
+    <value>0.00</value>
+    <comment>Import table amount box placeholder.</comment>
+  </data>
+  <data name="SubsImportAmount.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Amount</value>
+    <comment>Import table amount box, for screen readers.</comment>
+  </data>
+  <data name="SubsImportDue.PlaceholderText" xml:space="preserve">
+    <value>Pick a date</value>
+    <comment>Import table next due date placeholder.</comment>
+  </data>
+  <data name="SubsImportDue.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Next due</value>
+    <comment>Import table date picker, for screen readers.</comment>
   </data>
   <data name="SubsExportCsv.Text" xml:space="preserve">
     <value>Export to CSV…</value>

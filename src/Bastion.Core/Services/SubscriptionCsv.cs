@@ -11,6 +11,10 @@ namespace Bastion.Core.Services;
 /// with =, +, -, @, a tab or a carriage return) is written with a leading apostrophe and
 /// read back without it. Reading is strict: each line is checked by
 /// <see cref="SubscriptionRules"/> and a line that fails is reported, not guessed at.
+///
+/// Column names are matched without regard to case, spaces, hyphens or underscores, so
+/// "Next due" finds NextDue. Text whose first row holds a tab is read as rows copied from a
+/// spreadsheet, with tabs between the fields.
 /// </summary>
 public static class SubscriptionCsv
 {
@@ -22,6 +26,13 @@ public static class SubscriptionCsv
     #region Static Fields
     private static readonly string[] columns = ["Name", "Amount", "Currency", "Cycle", "Every", "NextDue", "StartDate", "Status", "TrialEnds", "Category", "PaymentMethod", "RenewsAutomatically", "Reminders", "ManageUrl", "Notes"];
     private static readonly string[] required = ["Name", "Amount", "Currency", "NextDue"];
+    private static readonly string[] draftRequired = ["Name", "Currency"];
+
+    /// <summary>
+    /// The next due date a draft carries until the person picks one. It is inside the years
+    /// <see cref="SubscriptionRules"/> accepts, so the other checks still run on the row.
+    /// </summary>
+    private static readonly DateOnly placeholderDue = new DateOnly(2000, 1, 1);
     private static readonly char[] formulaStarts = ['=', '+', '-', '@', '\t', '\r'];
     #endregion
 
@@ -58,6 +69,92 @@ public static class SubscriptionCsv
         return builder.ToString();
     }
 
+    /// <summary>
+    /// A file to start from: the column names and one example row.
+    /// </summary>
+    public static string Template()
+    {
+        Subscription example = new Subscription
+        {
+            Name = "Contoso Stream",
+            Amount = 9.99m,
+            Currency = "USD",
+            Cycle = BillingCycle.Monthly,
+            NextDue = new DateOnly(2027, 1, 31),
+            AnchorDay = 31,
+            Category = "Streaming",
+            PaymentMethod = "Visa ending 4242",
+            Reminders = [3],
+            ManageUrl = "https://www.contoso.com/account"
+        };
+
+        return Export([example]);
+    }
+
+    /// <summary>
+    /// Reads every row for the import preview. Only Name and Currency must be named in the
+    /// first row; an empty amount or next due date makes a draft that needs it, and any
+    /// other mistake makes a draft with its <see cref="SubscriptionDraft.Problem"/>.
+    /// </summary>
+    public static CsvDraftResult ReadDrafts(string text)
+    {
+        List<SubscriptionDraft> drafts = [];
+
+        if (text.Length > MaximumCharacters)
+            return new CsvDraftResult(drafts, "The text is larger than Bastion reads.");
+
+        List<(int Line, List<string> Fields)> rows;
+
+        try
+        {
+            rows = Parse(text, DelimiterOf(text));
+        }
+        catch (FormatException exception)
+        {
+            return new CsvDraftResult(drafts, exception.Message);
+        }
+
+        if (rows.Count < 2)
+            return new CsvDraftResult(drafts, "There are no rows under the column names.");
+
+        Dictionary<string, int> positions = Positions(rows[0].Fields);
+        string[] missing = [.. draftRequired.Where(name => !positions.ContainsKey(name))];
+
+        if (missing.Length > 0)
+            return new CsvDraftResult(drafts, $"The first row must name the columns; missing: {string.Join(", ", missing)}.");
+
+        foreach ((int line, List<string> fields) in rows.Skip(1))
+        {
+            if (fields.All(string.IsNullOrWhiteSpace))
+                continue;
+
+            if (drafts.Count >= SubscriptionRules.MaximumSubscriptions)
+                break;
+
+            string Field(string name)
+            {
+                return positions.TryGetValue(name, out int index) && index < fields.Count ? Unquote(fields[index]).Trim() : string.Empty;
+            }
+
+            string? problem = TryRead(Field, true, out Subscription? subscription, out bool needsAmount, out bool needsNextDue);
+
+            if (subscription == null)
+            {
+                Subscription named = new Subscription { Name = Field("Name"), Currency = Field("Currency").ToUpperInvariant() };
+                drafts.Add(new SubscriptionDraft(line, named, false, false, problem));
+                continue;
+            }
+
+            List<string> rules = SubscriptionRules.Problems(subscription);
+            drafts.Add(new SubscriptionDraft(line, subscription, needsAmount, needsNextDue, rules.Count > 0 ? rules[0] : null));
+        }
+
+        if (drafts.Count == 0)
+            return new CsvDraftResult(drafts, "There are no rows under the column names.");
+
+        return new CsvDraftResult(drafts, null);
+    }
+
     public static CsvImportResult Import(string text)
     {
         List<Subscription> subscriptions = [];
@@ -70,7 +167,7 @@ public static class SubscriptionCsv
 
         try
         {
-            rows = Parse(text);
+            rows = Parse(text, DelimiterOf(text));
         }
         catch (FormatException exception)
         {
@@ -80,11 +177,7 @@ public static class SubscriptionCsv
         if (rows.Count == 0)
             return new CsvImportResult(subscriptions, [(0, "The file is empty.")]);
 
-        Dictionary<string, int> positions = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-
-        for (int index = 0; index < rows[0].Fields.Count; index++)
-            positions.TryAdd(rows[0].Fields[index].Trim(), index);
-
+        Dictionary<string, int> positions = Positions(rows[0].Fields);
         string[] missing = [.. required.Where(name => !positions.ContainsKey(name))];
 
         if (missing.Length > 0)
@@ -106,7 +199,7 @@ public static class SubscriptionCsv
                 return positions.TryGetValue(name, out int index) && index < fields.Count ? Unquote(fields[index]).Trim() : string.Empty;
             }
 
-            string? problem = TryRead(Field, out Subscription? subscription);
+            string? problem = TryRead(Field, false, out Subscription? subscription, out _, out _);
 
             if (subscription == null)
             {
@@ -125,14 +218,24 @@ public static class SubscriptionCsv
         return new CsvImportResult(subscriptions, problems);
     }
 
-    private static string? TryRead(Func<string, string> field, out Subscription? subscription)
+    /// <summary>
+    /// Reads one row. With <paramref name="allowMissing"/> an empty amount reads as zero and
+    /// an empty next due date as <see cref="placeholderDue"/>, and the flags say so.
+    /// </summary>
+    private static string? TryRead(Func<string, string> field, bool allowMissing, out Subscription? subscription, out bool needsAmount, out bool needsNextDue)
     {
         subscription = null;
+        string amountText = field("Amount");
+        string dueText = field("NextDue");
+        needsAmount = allowMissing && amountText.Length == 0;
+        needsNextDue = allowMissing && dueText.Length == 0;
+        decimal amount = 0;
+        DateOnly nextDue = placeholderDue;
 
-        if (!decimal.TryParse(field("Amount"), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal amount))
+        if (!needsAmount && !decimal.TryParse(amountText, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out amount))
             return "The amount is not a number such as 9.99.";
 
-        if (!DateOnly.TryParseExact(field("NextDue"), DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly nextDue))
+        if (!needsNextDue && !DateOnly.TryParseExact(dueText, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out nextDue))
             return "The next due date must look like 2027-01-31.";
 
         CycleUnit unit = CycleUnit.Month;
@@ -189,6 +292,31 @@ public static class SubscriptionCsv
         return null;
     }
 
+    private static Dictionary<string, int> Positions(List<string> header)
+    {
+        Dictionary<string, int> positions = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        for (int index = 0; index < header.Count; index++)
+            positions.TryAdd(ColumnKey(header[index]), index);
+
+        return positions;
+    }
+
+    private static string ColumnKey(string name)
+    {
+        return new string([.. name.Where(character => !char.IsWhiteSpace(character) && character != '-' && character != '_')]);
+    }
+
+    /// <summary>
+    /// A tab in the first row means the rows were copied from a spreadsheet.
+    /// </summary>
+    private static char DelimiterOf(string text)
+    {
+        int end = text.IndexOf('\n', StringComparison.Ordinal);
+        string first = end < 0 ? text : text[..end];
+        return first.Contains('\t', StringComparison.Ordinal) ? '\t' : ',';
+    }
+
     private static bool TryParseCycle(string text, out CycleUnit unit)
     {
         string singular = text.TrimEnd('s', 'S');
@@ -233,9 +361,10 @@ public static class SubscriptionCsv
     }
 
     /// <summary>
-    /// The rows of an RFC 4180 file, each with the line it started on.
+    /// The rows of an RFC 4180 file, each with the line it started on. The
+    /// <paramref name="delimiter"/> is a comma, or a tab for rows copied from a spreadsheet.
     /// </summary>
-    private static List<(int Line, List<string> Fields)> Parse(string text)
+    private static List<(int Line, List<string> Fields)> Parse(string text, char delimiter)
     {
         List<(int Line, List<string> Fields)> rows = [];
         List<string> fields = [];
@@ -275,16 +404,19 @@ public static class SubscriptionCsv
                 continue;
             }
 
+            if (character == delimiter)
+            {
+                fields.Add(field.ToString());
+                field.Clear();
+                fieldStarted = false;
+                continue;
+            }
+
             switch (character)
             {
                 case '"' when !fieldStarted:
                     quoted = true;
                     fieldStarted = true;
-                    break;
-                case ',':
-                    fields.Add(field.ToString());
-                    field.Clear();
-                    fieldStarted = false;
                     break;
                 case '\r':
                     break;

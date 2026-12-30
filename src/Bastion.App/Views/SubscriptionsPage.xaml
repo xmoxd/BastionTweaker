@@ -157,6 +157,11 @@
                   <FontIcon Glyph="&#xE8B5;" />
                 </MenuFlyoutItem.Icon>
               </MenuFlyoutItem>
+              <MenuFlyoutItem x:Uid="SubsDownloadTemplate" AutomationProperties.AutomationId="SubsDownloadTemplate" Click="OnImportTemplateClick">
+                <MenuFlyoutItem.Icon>
+                  <FontIcon Glyph="&#xE896;" />
+                </MenuFlyoutItem.Icon>
+              </MenuFlyoutItem>
               <MenuFlyoutItem x:Uid="SubsExportCsv" AutomationProperties.AutomationId="SubsExportCsv" Click="OnExportCsvClick">
                 <MenuFlyoutItem.Icon>
                   <FontIcon Glyph="&#xEDE1;" />
@@ -838,6 +843,96 @@
         </ItemsRepeater>
         <TextBlock Text="{x:Bind ViewModel.HomeNote, Mode=OneWay}" Style="{StaticResource SubsHintStyle}" />
         <InfoBar Severity="Error" IsClosable="False" IsOpen="{x:Bind ViewModel.HasHomeError, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasHomeError, Mode=OneWay}" Message="{x:Bind ViewModel.HomeError, Mode=OneWay}" AutomationProperties.AutomationId="SubsHomeError" />
+      </StackPanel>
+    </ContentDialog>
+    <!-- Figma: Subscriptions - Import preview. -->
+    <ContentDialog x:Name="ImportDialog" x:Uid="SubsImportDialog" DefaultButton="Primary" PrimaryButtonText="{x:Bind ViewModel.Import.ImportText, Mode=OneWay}" IsPrimaryButtonEnabled="{x:Bind ViewModel.Import.CanImport, Mode=OneWay}" PrimaryButtonClick="OnImportPrimary">
+      <ContentDialog.Resources>
+        <x:Double x:Key="ContentDialogMaxWidth">880</x:Double>
+      </ContentDialog.Resources>
+      <StackPanel Width="794" Spacing="12">
+        <TextBlock x:Uid="SubsImportIntro" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button AutomationProperties.AutomationId="SubsImportChoose" Click="OnImportChooseClick">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon Glyph="&#xE8E5;" FontSize="14" />
+              <TextBlock x:Uid="SubsImportChooseText" />
+            </StackPanel>
+          </Button>
+          <Button AutomationProperties.AutomationId="SubsImportPaste" Click="OnImportPasteClick">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon Glyph="&#xE77F;" FontSize="14" />
+              <TextBlock x:Uid="SubsImportPasteText" />
+            </StackPanel>
+          </Button>
+          <Button Style="{StaticResource SubtleButtonStyle}" AutomationProperties.AutomationId="SubsImportTemplate" Click="OnImportTemplateClick">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <FontIcon Glyph="&#xE896;" FontSize="14" />
+              <TextBlock x:Uid="SubsImportTemplateText" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <InfoBar Severity="Error" IsClosable="False" IsOpen="{x:Bind ViewModel.Import.HasError, Mode=OneWay}" Visibility="{x:Bind ViewModel.Import.HasError, Mode=OneWay}" Message="{x:Bind ViewModel.Import.Error, Mode=OneWay}" AutomationProperties.AutomationId="SubsImportError" />
+        <InfoBar Severity="Success" IsClosable="False" IsOpen="{x:Bind ViewModel.Import.HasMessage, Mode=OneWay}" Visibility="{x:Bind ViewModel.Import.HasMessage, Mode=OneWay}" Message="{x:Bind ViewModel.Import.Message, Mode=OneWay}" AutomationProperties.AutomationId="SubsImportMessage" />
+        <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.Import.HasRows, Mode=OneWay}">
+          <TextBlock Text="{x:Bind ViewModel.Import.Summary, Mode=OneWay}" Style="{StaticResource SubsHintStyle}" TextWrapping="Wrap" AutomationProperties.AutomationId="SubsImportSummary" />
+          <Border BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="{StaticResource ControlCornerRadius}">
+            <StackPanel>
+              <Grid Padding="12,8" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="32" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="104" />
+                  <ColumnDefinition Width="64" />
+                  <ColumnDefinition Width="96" />
+                  <ColumnDefinition Width="156" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Uid="SubsImportHeadName" Grid.Column="1" Style="{StaticResource SubsHintStyle}" />
+                <TextBlock x:Uid="SubsImportHeadAmount" Grid.Column="2" Style="{StaticResource SubsHintStyle}" />
+                <TextBlock x:Uid="SubsImportHeadCurrency" Grid.Column="3" Style="{StaticResource SubsHintStyle}" />
+                <TextBlock x:Uid="SubsImportHeadRepeats" Grid.Column="4" Style="{StaticResource SubsHintStyle}" />
+                <TextBlock x:Uid="SubsImportHeadDue" Grid.Column="5" Style="{StaticResource SubsHintStyle}" />
+              </Grid>
+              <ScrollViewer MaxHeight="340" VerticalScrollBarVisibility="Auto">
+                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Import.Rows}">
+                  <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SubscriptionImportRowViewModel">
+                      <Grid Padding="12,6" ColumnSpacing="12" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="32" />
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="104" />
+                          <ColumnDefinition Width="64" />
+                          <ColumnDefinition Width="96" />
+                          <ColumnDefinition Width="156" />
+                        </Grid.ColumnDefinitions>
+                        <CheckBox MinWidth="0" VerticalAlignment="Center" IsChecked="{x:Bind IsIncluded, Mode=TwoWay}" IsEnabled="{x:Bind IsEnabled}" AutomationProperties.Name="{x:Bind Name}" AutomationProperties.AutomationId="SubsImportInclude" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                          <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                          <Grid ColumnSpacing="4">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto" />
+                              <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Glyph="&#xE73E;" FontSize="12" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind IsReady, Mode=OneWay}" />
+                            <FontIcon Glyph="&#xE7BA;" FontSize="12" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind NeedsDetails, Mode=OneWay}" />
+                            <FontIcon Glyph="&#xEA39;" FontSize="12" VerticalAlignment="Top" Margin="0,2,0,0" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind IsError}" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind Note, Mode=OneWay}" Style="{StaticResource SubsHintStyle}" TextWrapping="Wrap" AutomationProperties.AutomationId="SubsImportNote" />
+                          </Grid>
+                        </StackPanel>
+                        <TextBox x:Uid="SubsImportAmount" Grid.Column="2" VerticalAlignment="Center" Text="{x:Bind AmountText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{x:Bind IsEnabled}" AutomationProperties.AutomationId="SubsImportAmount" />
+                        <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="{x:Bind Currency}" />
+                        <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="{x:Bind Repeats}" TextTrimming="CharacterEllipsis" />
+                        <CalendarDatePicker x:Uid="SubsImportDue" Grid.Column="5" HorizontalAlignment="Stretch" VerticalAlignment="Center" DateFormat="{}{day.integer} {month.abbreviated} {year.full}" Date="{x:Bind NextDue, Mode=TwoWay}" IsEnabled="{x:Bind IsEnabled}" AutomationProperties.AutomationId="SubsImportDue" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+              </ScrollViewer>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <TextBlock Text="{x:Bind ViewModel.Import.Hint, Mode=OneWay}" Style="{StaticResource SubsHintStyle}" TextWrapping="Wrap" Visibility="{x:Bind ViewModel.Import.HasRows, Mode=OneWay}" AutomationProperties.AutomationId="SubsImportHint" />
       </StackPanel>
     </ContentDialog>
   </Grid>

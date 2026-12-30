@@ -50,7 +50,7 @@ public sealed class PersonalSummaryTests : IDisposable
         AutoScanManager autoScan = new AutoScanManager(new SettingsStore(appData, TestResets.SetAside()), new FakeAutoScanScheduler(), new FakeUnlockMachine(), new PendingDeleteStore(appData, TestResets.SetAside()));
         ReminderPublisher reminders = new ReminderPublisher(subscriptionStore, vaultStorage, autoScan, new ResourceFileStrings(), time);
         vaultStore = new VaultStore(vaultStorage, time, () => KdfParameters.Minimum);
-        subscriptions = new SubscriptionsViewModel(subscriptionStore, reminders, journal, new RecordingShellLauncher(), new ScriptedFolderPicker(), new ScriptedDialogService(), vaultStore, new ResourceFileStrings(), time);
+        subscriptions = new SubscriptionsViewModel(subscriptionStore, reminders, journal, new RecordingShellLauncher(), new ScriptedFolderPicker(), new MemoryTextClipboard(), new ScriptedDialogService(), vaultStore, new ResourceFileStrings(), time);
         vault = new VaultViewModel(vaultStore, new VaultLock(vaultStore, new FakeHelloSigner()), new ClipboardClearer(new FakeClipboard(), time), new FakeVaultPlatform(), new ScriptedFolderPicker(), new ScriptedDialogService(), new RecordingShellLauncher(), journal, new FakeScanSource(), reminders, new ResourceFileStrings(), time);
         summary = new PersonalSummaryViewModel(subscriptions, vault, navigation, new ResourceFileStrings(), time);
     }

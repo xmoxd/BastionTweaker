@@ -39,6 +39,7 @@ public sealed class SubscriptionsPageTests : IDisposable
     private readonly ScriptedFolderPicker picker = new ScriptedFolderPicker();
     private readonly ScriptedDialogService dialogs = new ScriptedDialogService();
     private readonly RecordingShellLauncher shell = new RecordingShellLauncher();
+    private readonly MemoryTextClipboard clipboard = new MemoryTextClipboard();
     private readonly IDataResetLog resets = TestResets.SetAside();
     private readonly ProtectedSubscriptionStore store;
     private readonly ProtectedPersonalJournal journal;
@@ -258,13 +259,63 @@ public sealed class SubscriptionsPageTests : IDisposable
         File.Delete(Path.Join(store.Folder, "subscriptions.dat"));
         SubscriptionsViewModel fresh = Page();
         await fresh.LoadAsync();
+        fresh.StartImport();
         picker.Files.Enqueue(path);
-        await fresh.ImportCsvAsync();
+        await fresh.ChooseImportFileAsync();
 
-        Assert.Equal("Imported 2 subscriptions from subscriptions.csv. Skipped 1 row: line 4: The amount is not a number such as 9.99.", fresh.StatusMessage);
+        Assert.Equal(["Ready", "Ready", "Line 4: The amount is not a number such as 9.99."], fresh.Import.Rows.Select(row => row.Note));
+        Assert.Equal([true, true, false], fresh.Import.Rows.Select(row => row.IsIncluded));
+        Assert.Equal("Read from subscriptions.csv: 3 rows. 2 ready and 1 can't be read.", fresh.Import.Summary);
+        Assert.Equal("Import 2 subscriptions", fresh.Import.ImportText);
+        Assert.True(await fresh.FinishImportAsync());
+        Assert.Equal("Imported 2 subscriptions from subscriptions.csv.", fresh.StatusMessage);
         Assert.Equal(["Contoso Stream", "Adatum News"], fresh.Rows.Select(row => row.Name));
         Assert.Equal(SubscriptionsScreen.Overview, fresh.Screen);
         Assert.Equal(2, store.Load(out _)!.Subscriptions.Count);
+    }
+
+    [Fact]
+    public async Task PastedRowsWaitForTheMissingDetailsBeforeTheyAreAddedAsync()
+    {
+        Seed(Contoso());
+        SubscriptionsViewModel page = await LoadedAsync();
+        page.StartImport();
+        await page.PasteImportRowsAsync();
+        Assert.True(page.Import.HasError);
+
+        clipboard.Text = "Name\tAmount\tCurrency\tCycle\tNext due\r\nNorthwind Cloud\t4.99\tUSD\tmonth\t\r\nFabrikam Fitness\t\tEUR\tyear\t2027-03-01\r\nLitware VPN\t6\tUSD\tmonth\t2027-01-05\r\n";
+        await page.PasteImportRowsAsync();
+
+        Assert.False(page.Import.HasError);
+        Assert.Equal(["Needs the next due date", "Needs the amount", "Ready"], page.Import.Rows.Select(row => row.Note));
+        Assert.Equal("Read from the pasted rows: 3 rows. 1 ready and 2 need details.", page.Import.Summary);
+        Assert.Equal("Fill in or untick the 2 rows that need details. Subscriptions you already have stay as they are.", page.Import.Hint);
+        Assert.False(page.Import.CanImport);
+        Assert.False(await page.FinishImportAsync());
+
+        page.Import.Rows[0].NextDue = new DateTimeOffset(2027, 1, 20, 0, 0, 0, TimeSpan.Zero);
+        page.Import.Rows[1].IsIncluded = false;
+
+        Assert.True(page.Import.CanImport);
+        Assert.Equal("Import 2 subscriptions", page.Import.ImportText);
+        Assert.True(await page.FinishImportAsync());
+        Assert.Equal(["Contoso Stream", "Litware VPN", "Northwind Cloud"], page.Rows.Select(row => row.Name).Order());
+        Subscription northwind = store.Load(out _)!.Subscriptions.Single(subscription => subscription.Name == "Northwind Cloud");
+        Assert.Equal((4.99m, new DateOnly(2027, 1, 20), 20), (northwind.Amount, northwind.NextDue, northwind.AnchorDay));
+    }
+
+    [Fact]
+    public async Task TheTemplateIsSavedWhereThePersonPicksAsync()
+    {
+        SubscriptionsViewModel page = await LoadedAsync();
+        string path = folder.PathOf("subscriptions-template.csv");
+        picker.SaveFiles.Enqueue(path);
+
+        await page.SaveTemplateAsync();
+
+        Assert.Equal(("subscriptions-template", ".csv"), Assert.Single(picker.SaveRequests));
+        Assert.Equal(SubscriptionCsv.Template(), File.ReadAllText(path));
+        Assert.Equal("Saved the template to subscriptions-template.csv. Fill it in, then import it.", page.Import.Message);
     }
 
     [Fact]
@@ -362,7 +413,7 @@ public sealed class SubscriptionsPageTests : IDisposable
     #region Private Methods
     private SubscriptionsViewModel Page()
     {
-        return new SubscriptionsViewModel(store, reminders, journal, shell, picker, dialogs, vault, new ResourceFileStrings(), time);
+        return new SubscriptionsViewModel(store, reminders, journal, shell, picker, clipboard, dialogs, vault, new ResourceFileStrings(), time);
     }
 
     private async Task<SubscriptionsViewModel> LoadedAsync()

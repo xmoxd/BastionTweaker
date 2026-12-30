@@ -495,7 +495,10 @@ public static class SubscriptionSteps
         {
             app = Open(context);
             app.ClickId("SubsEmptyImport", PageWait);
+            app.ClickId("SubsImportChoose", PageWait);
             FilePicker.Choose(app, csv);
+            app.Find("SubsImportSummary", PageWait);
+            app.ClickId("PrimaryButton", PageWait);
             context.Eventually(() => RowNames(app).Count == before.Count, PageWait, "the imported subscriptions");
             context.Check(before.All(name => RowNames(app).Contains(name, StringComparer.Ordinal)), "An exported subscription is missing after the import.");
             context.Pass($"the {before.Count} subscriptions came back from the CSV");

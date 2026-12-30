@@ -32,7 +32,6 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
     private const int DueSoonDays = 7;
     private const int TimelineDays = 30;
     private const int ChipsPerDay = 2;
-    private const int ProblemsShown = 3;
     private const decimal MaximumRate = 1_000_000m;
     private const string CsvExtension = ".csv";
     #endregion
@@ -43,6 +42,7 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
     private readonly IPersonalJournal journal;
     private readonly IShellLauncher shell;
     private readonly IFolderPicker files;
+    private readonly ITextClipboard clipboard;
     private readonly IDialogService dialogs;
     private readonly VaultStore vault;
     private readonly TimeProvider timeProvider;
@@ -176,6 +176,11 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
     #region Properties
     public ObservableCollection<SubscriptionRowViewModel> Rows { get; } = [];
 
+    /// <summary>
+    /// The import dialog, with the rows read before they are added.
+    /// </summary>
+    public SubscriptionImportViewModel Import { get; }
+
     public ObservableCollection<string> Categories { get; } = [];
 
     public ObservableCollection<CalendarDayViewModel> CalendarDays { get; } = [];
@@ -302,18 +307,20 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
     }
     #endregion
 
-    public SubscriptionsViewModel(ISubscriptionStore store, ReminderPublisher reminders, IPersonalJournal journal, IShellLauncher shell, IFolderPicker files, IDialogService dialogs, VaultStore vault, ILocalizedStrings strings, TimeProvider timeProvider)
+    public SubscriptionsViewModel(ISubscriptionStore store, ReminderPublisher reminders, IPersonalJournal journal, IShellLauncher shell, IFolderPicker files, ITextClipboard clipboard, IDialogService dialogs, VaultStore vault, ILocalizedStrings strings, TimeProvider timeProvider)
     {
         this.store = store;
         this.reminders = reminders;
         this.journal = journal;
         this.shell = shell;
         this.files = files;
+        this.clipboard = clipboard;
         this.dialogs = dialogs;
         this.vault = vault;
         this.timeProvider = timeProvider;
         formatter = new DisplayFormatter(strings);
         text = new SubscriptionText(formatter);
+        Import = new SubscriptionImportViewModel(formatter, text);
         SortChoices = [formatter.GetString(StringKeys.SubscriptionsSortDue), formatter.GetString(StringKeys.SubscriptionsSortAmount), formatter.GetString(StringKeys.SubscriptionsSortName)];
         StatusChoices = [formatter.GetString(StringKeys.SubscriptionsAllStatuses), .. Enum.GetValues<SubscriptionStatus>().Select(text.Status)];
         ViewChoices = [formatter.GetString(StringKeys.SubscriptionsViewList), formatter.GetString(StringKeys.SubscriptionsViewCalendar), formatter.GetString(StringKeys.SubscriptionsViewInsights)];
@@ -450,10 +457,17 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Imports subscriptions from a CSV file the user picks. Rows that cannot be read are
-    /// skipped and named; the rest are added to the list.
+    /// Opens the import dialog empty, ready for a file or pasted rows.
     /// </summary>
-    public async Task ImportCsvAsync()
+    public void StartImport()
+    {
+        Import.Clear();
+    }
+
+    /// <summary>
+    /// Reads a CSV file the user picks into the import dialog. Nothing is added yet.
+    /// </summary>
+    public async Task ChooseImportFileAsync()
     {
         string? path = await files.PickFileAsync();
 
@@ -461,49 +475,105 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
             return;
 
         string fileName = Path.GetFileName(path);
-        CsvImportResult result;
+        CsvDraftResult result;
 
         try
         {
-            result = await Task.Run(() => SubscriptionCsv.Import(store.ReadTextFile(path, SubscriptionCsv.MaximumCharacters)));
+            result = await Task.Run(() => SubscriptionCsv.ReadDrafts(store.ReadTextFile(path, SubscriptionCsv.MaximumCharacters)));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            ShowStatus(formatter.Format(StringKeys.SubscriptionsImportFailed, fileName, exception.Message));
+            Import.Clear();
+            Import.ShowError(formatter.Format(StringKeys.SubscriptionsImportFailed, fileName, exception.Message));
             return;
         }
+
+        Import.Load(result, fileName);
+    }
+
+    /// <summary>
+    /// Reads rows copied from Excel or Google Sheets, or CSV text, into the import dialog.
+    /// </summary>
+    public async Task PasteImportRowsAsync()
+    {
+        string? pasted = await clipboard.GetTextAsync();
+
+        if (string.IsNullOrWhiteSpace(pasted))
+        {
+            Import.Clear();
+            Import.ShowError(formatter.GetString(StringKeys.SubscriptionsImportNothingPasted));
+            return;
+        }
+
+        Import.Load(SubscriptionCsv.ReadDrafts(pasted), formatter.GetString(StringKeys.SubscriptionsImportPasted));
+    }
+
+    /// <summary>
+    /// Saves a CSV with the column names and one example row, to fill in and import.
+    /// </summary>
+    public async Task SaveTemplateAsync()
+    {
+        string? path = await files.PickSaveFileAsync(formatter.GetString(StringKeys.SubscriptionsTemplateFileName), CsvExtension);
+
+        if (path == null)
+            return;
+
+        string fileName = Path.GetFileName(path);
+        string message;
+
+        try
+        {
+            await Task.Run(() => store.WriteTextFile(path, SubscriptionCsv.Template()));
+            message = formatter.Format(StringKeys.SubscriptionsTemplateSaved, fileName);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            message = formatter.Format(StringKeys.SubscriptionsExportFailed, fileName, exception.Message);
+        }
+
+        Import.ShowMessage(message);
+        ShowStatus(message);
+    }
+
+    /// <summary>
+    /// Adds the ticked rows that are ready. Subscriptions already in the list stay as they
+    /// are. Returns false when nothing was added, so the dialog stays open.
+    /// </summary>
+    public async Task<bool> FinishImportAsync()
+    {
+        List<Subscription> ready = Import.ReadySubscriptions();
+
+        if (ready.Count == 0 || !Import.CanImport)
+            return false;
 
         int room = Math.Max(0, SubscriptionRules.MaximumSubscriptions - book.Subscriptions.Count);
         HashSet<Guid> taken = [.. book.Subscriptions.Select(subscription => subscription.Id)];
         List<Subscription> added = [];
 
-        foreach (Subscription subscription in result.Subscriptions.Take(room))
+        foreach (Subscription subscription in ready.Take(room))
         {
             Subscription fresh = taken.Contains(subscription.Id) ? subscription with { Id = Guid.NewGuid() } : subscription;
             taken.Add(fresh.Id);
             added.Add(fresh);
         }
 
-        string message = added.Count == 0 ? formatter.Format(StringKeys.SubscriptionsImportedNone, fileName) : formatter.Format(StringKeys.SubscriptionsImported, formatter.FormatCount(added.Count, StringKeys.SubscriptionsCountOne, StringKeys.SubscriptionsCount), fileName);
+        string source = Import.Source;
 
-        if (result.Problems.Count > 0)
+        if (added.Count == 0)
         {
-            string problems = text.JoinAnd([.. result.Problems.Take(ProblemsShown).Select(problem => formatter.Format(StringKeys.SubscriptionsImportProblem, problem.Line, problem.Problem))]);
-            message += " " + formatter.FormatPlural(result.Problems.Count, StringKeys.SubscriptionsImportSkippedOne, StringKeys.SubscriptionsImportSkipped, result.Problems.Count, problems);
+            ShowStatus(formatter.Format(StringKeys.SubscriptionsImportedNone, source));
+            return true;
         }
 
-        if (added.Count > 0)
-        {
-            List<Subscription> merged = [.. SubscriptionLedger.RefreshAll([.. book.Subscriptions, .. added], Today())];
+        List<Subscription> merged = [.. SubscriptionLedger.RefreshAll([.. book.Subscriptions, .. added], Today())];
 
-            if (!await SaveAsync(book with { Subscriptions = merged }))
-                return;
+        if (!await SaveAsync(book with { Subscriptions = merged }))
+            return true;
 
-            Record(PersonalAction.Imported, fileName);
-            ShowOverview();
-        }
-
-        ShowStatus(message);
+        Record(PersonalAction.Imported, source);
+        ShowOverview();
+        ShowStatus(formatter.Format(StringKeys.SubscriptionsImported, formatter.FormatCount(added.Count, StringKeys.SubscriptionsCountOne, StringKeys.SubscriptionsCount), source));
+        return true;
     }
 
     /// <summary>
