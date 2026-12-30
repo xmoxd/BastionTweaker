@@ -41,5 +41,31 @@ public enum CleanItemKind
     /// cannot confirm it is build output. A review item that is only ever cleaned when ticked
     /// by hand in Custom mode, and only while git says nothing in it is tracked.
     /// </summary>
-    UnverifiedBuildOutput
+    UnverifiedBuildOutput,
+
+    /// <summary>
+    /// One of Windows' own Disk Cleanup handlers, Update Cleanup or Delivery Optimization
+    /// Files, run by Windows. Bastion never deletes the files itself. It runs after every
+    /// deletion, before the component store's cleanup.
+    /// </summary>
+    WindowsCleanupHandler,
+
+    /// <summary>
+    /// An entry directly inside an error report or crash dump folder, or a thumbcache_*.db
+    /// file of the thumbnail cache. Windows makes these again when it needs them.
+    /// </summary>
+    DisposableEntry,
+
+    /// <summary>
+    /// Emptying the Recycle Bin. A review item that is only ever cleaned when ticked by hand
+    /// in Custom mode.
+    /// </summary>
+    RecycleBinContents,
+
+    /// <summary>
+    /// One cache folder of a browser profile, such as Default\Cache. A review item that is
+    /// only ever cleaned when ticked by hand in Custom mode, and only while that browser is
+    /// closed.
+    /// </summary>
+    BrowserCacheFolder
 }

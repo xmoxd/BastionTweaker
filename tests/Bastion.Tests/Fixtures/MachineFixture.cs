@@ -40,6 +40,27 @@ public sealed class MachineFixture : IDisposable
     /// </summary>
     public RecordingComponentStoreCleaner ComponentStoreCleaner { get; } = new RecordingComponentStoreCleaner();
 
+    /// <summary>
+    /// The Recycle Bin every host and detector built from this machine uses; empty unless a
+    /// test fills it. The real one is never read or emptied by a test.
+    /// </summary>
+    public FakeRecycleBin RecycleBin { get; } = new FakeRecycleBin();
+
+    /// <summary>
+    /// The processes that count as running; none unless a test adds one.
+    /// </summary>
+    public FixedRunningProcesses RunningProcesses { get; } = new FixedRunningProcesses();
+
+    /// <summary>
+    /// Windows' Disk Cleanup handlers; the real cleanmgr is never run by a test.
+    /// </summary>
+    public RecordingWindowsCleanupRunner WindowsCleanupRunner { get; } = new RecordingWindowsCleanupRunner();
+
+    /// <summary>
+    /// Deleting at restart; no test ever schedules a real one.
+    /// </summary>
+    public RecordingRestartDeleter RestartDeleter { get; } = new RecordingRestartDeleter();
+
     public TemporaryFolder Folder
     {
         get
@@ -114,7 +135,13 @@ public sealed class MachineFixture : IDisposable
             new SystemFileDetector(CreateSystemFileSettings(), diskMap),
             new VirtualMachineDetector(CreateVirtualMachineInventory(), diskMap),
             new GameInstallDetector(MachineFixture.CreateGameSources(), measurer, SmallGameThreshold),
-            new ProtectedFolderDetector(measurer)
+            new ProtectedFolderDetector(measurer),
+            new WindowsUpdateLeftoversDetector(measurer),
+            new DeliveryOptimizationDetector(measurer),
+            new ErrorReportsDetector(measurer),
+            new ThumbnailCacheDetector(diskMap),
+            new RecycleBinDetector(RecycleBin),
+            new BrowserCacheDetector(measurer, RunningProcesses)
         ];
     }
 
@@ -128,6 +155,10 @@ public sealed class MachineFixture : IDisposable
         services.Replace(ServiceDescriptor.Singleton<INuGetLocator>(CreateNuGetLocator()));
         services.Replace(ServiceDescriptor.Singleton<IComponentStoreAnalyzer>(new DismComponentStoreAnalyzer(new RecordedProcessRunner(0, DismSamples.AnalyzeComponentStore))));
         services.Replace(ServiceDescriptor.Singleton<IComponentStoreCleaner>(ComponentStoreCleaner));
+        services.Replace(ServiceDescriptor.Singleton<IRecycleBin>(RecycleBin));
+        services.Replace(ServiceDescriptor.Singleton<IRunningProcesses>(RunningProcesses));
+        services.Replace(ServiceDescriptor.Singleton<IWindowsCleanupRunner>(WindowsCleanupRunner));
+        services.Replace(ServiceDescriptor.Singleton<IRestartDeleter>(RestartDeleter));
         services.Replace(ServiceDescriptor.Singleton<ISystemFileSettings>(CreateSystemFileSettings()));
         services.Replace(ServiceDescriptor.Singleton<IVirtualMachineInventory>(CreateVirtualMachineInventory()));
         services.RemoveAll<IInstalledGameSource>();

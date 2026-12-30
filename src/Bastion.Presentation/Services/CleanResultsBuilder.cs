@@ -22,6 +22,12 @@ namespace Bastion.Presentation.Services;
 /// planner suggests them, and build output without restore files, never ticked for the
 /// person. Protected findings are not listed. Groups are ordered by size, largest first, and
 /// so are rows.
+///
+/// Windows Update leftovers, Delivery Optimization files, error reports and crash dumps and
+/// the thumbnail cache are safe groups (Figma: Redesign - Clean, more categories). The
+/// Recycle Bin and browser caches are review groups, listed only when the scan found them;
+/// their rows are never ticked for the person, and a cache whose browser is open says to
+/// close it and cannot be ticked.
 /// </summary>
 public sealed class CleanResultsBuilder
 {
@@ -40,6 +46,10 @@ public sealed class CleanResultsBuilder
     private const string AccessDeniedGlyph = "\uE8D7";
     private const string RecentGlyph = "\uE823";
     private const string SkippedGlyph = "\uE946";
+    private const string RecycleBinGlyph = "\uE74D";
+    private const string BrowserGlyph = "\uE774";
+    private const string RestartGlyph = "\uE777";
+    private const string BrowserFact = "browser";
     private const string HypervisorFact = "hypervisor";
     private const string HyperV = "Hyper-V";
     private const string VMware = "VMware";
@@ -52,7 +62,7 @@ public sealed class CleanResultsBuilder
     #endregion
 
     #region Static Fields
-    private static readonly StorageCategory[] safeCategories = [StorageCategory.BuildOutput, StorageCategory.NuGetCache, StorageCategory.TemporaryFiles, StorageCategory.WindowsTemporaryFiles, StorageCategory.OtherUsersTemporaryFiles];
+    private static readonly StorageCategory[] safeCategories = [StorageCategory.BuildOutput, StorageCategory.NuGetCache, StorageCategory.TemporaryFiles, StorageCategory.WindowsTemporaryFiles, StorageCategory.OtherUsersTemporaryFiles, StorageCategory.WindowsUpdateLeftovers, StorageCategory.DeliveryOptimizationFiles, StorageCategory.ErrorReports, StorageCategory.ThumbnailCache];
 
     private static readonly Dictionary<StorageCategory, string> categoryNames = new Dictionary<StorageCategory, string>
     {
@@ -67,7 +77,13 @@ public sealed class CleanResultsBuilder
         [StorageCategory.GameInstall] = StringKeys.CleanCategoryGameInstall,
         [StorageCategory.ProtectedFolder] = StringKeys.CleanCategoryProtectedFolder,
         [StorageCategory.WindowsTemporaryFiles] = StringKeys.CleanCategoryWindowsTemporaryFiles,
-        [StorageCategory.OtherUsersTemporaryFiles] = StringKeys.CleanCategoryOtherUsersTemporaryFiles
+        [StorageCategory.OtherUsersTemporaryFiles] = StringKeys.CleanCategoryOtherUsersTemporaryFiles,
+        [StorageCategory.WindowsUpdateLeftovers] = StringKeys.CleanCategoryWindowsUpdateLeftovers,
+        [StorageCategory.DeliveryOptimizationFiles] = StringKeys.CleanCategoryDeliveryOptimizationFiles,
+        [StorageCategory.ErrorReports] = StringKeys.CleanCategoryErrorReports,
+        [StorageCategory.ThumbnailCache] = StringKeys.CleanCategoryThumbnailCache,
+        [StorageCategory.RecycleBin] = StringKeys.CleanCategoryRecycleBin,
+        [StorageCategory.BrowserCache] = StringKeys.CleanCategoryBrowserCache
     };
 
     private static readonly Dictionary<string, string> reviewReasons = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -94,7 +110,13 @@ public sealed class CleanResultsBuilder
         [StorageExplanationKeys.PageFile] = StringKeys.CleanReasonPageFile,
         [StorageExplanationKeys.HibernationFile] = StringKeys.CleanReasonHibernationFile,
         [StorageExplanationKeys.VirtualCheckpoint] = StringKeys.CleanReasonVirtualCheckpoint,
-        [StorageExplanationKeys.GameInstall] = StringKeys.CleanReasonGameInstall
+        [StorageExplanationKeys.GameInstall] = StringKeys.CleanReasonGameInstall,
+        [StorageExplanationKeys.WindowsUpdateLeftovers] = StringKeys.CleanReasonWindowsCleanup,
+        [StorageExplanationKeys.DeliveryOptimization] = StringKeys.CleanReasonWindowsCleanup,
+        [StorageExplanationKeys.ErrorReports] = StringKeys.CleanReasonErrorReportEntry,
+        [StorageExplanationKeys.CrashDumps] = StringKeys.CleanReasonErrorReportEntry,
+        [StorageExplanationKeys.ThumbnailCache] = StringKeys.CleanReasonThumbnailCacheFile,
+        [StorageExplanationKeys.RecycleBin] = StringKeys.CleanReasonRecycleBin
     };
 
     private static readonly Dictionary<CleanSkipReason, string> skipReasons = new Dictionary<CleanSkipReason, string>
@@ -111,7 +133,8 @@ public sealed class CleanResultsBuilder
         [CleanSkipReason.NoBuildEvidence] = StringKeys.CleanSkipNoBuildEvidence,
         [CleanSkipReason.SpecialFile] = StringKeys.CleanSkipSpecialFile,
         [CleanSkipReason.Changed] = StringKeys.CleanSkipChanged,
-        [CleanSkipReason.Failed] = StringKeys.CleanSkipFailed
+        [CleanSkipReason.Failed] = StringKeys.CleanSkipFailed,
+        [CleanSkipReason.RemovedAtRestart] = StringKeys.CleanSkipRemovedAtRestart
     };
 
     private static readonly Dictionary<CleanSkipReason, string> skipPhrases = new Dictionary<CleanSkipReason, string>
@@ -128,7 +151,8 @@ public sealed class CleanResultsBuilder
         [CleanSkipReason.NoBuildEvidence] = StringKeys.CleanSkippedBecauseNoBuildEvidence,
         [CleanSkipReason.SpecialFile] = StringKeys.CleanSkippedBecauseSpecialFile,
         [CleanSkipReason.Changed] = StringKeys.CleanSkippedBecauseChanged,
-        [CleanSkipReason.Failed] = StringKeys.CleanSkippedBecauseFailed
+        [CleanSkipReason.Failed] = StringKeys.CleanSkippedBecauseFailed,
+        [CleanSkipReason.RemovedAtRestart] = StringKeys.CleanSkippedBecauseRemovedAtRestart
     };
     #endregion
 
@@ -178,6 +202,10 @@ public sealed class CleanResultsBuilder
                 StorageCategory.NuGetCache => CreateGroup(NuGetGlyph, StringKeys.CleanGroupNuGetCache, formatter.FormatPlural(rows.Count, StringKeys.CleanGroupNuGetCacheCountOne, StringKeys.CleanGroupNuGetCacheCount, DisplayFormatter.FormatNumber(rows.Count)), StringKeys.CleanShowAllItems, rows),
                 StorageCategory.WindowsTemporaryFiles => CreateGroup(TemporaryGlyph, StringKeys.CleanGroupWindowsTemp, formatter.FormatPlural(fileCount, StringKeys.CleanGroupWindowsTempCountOne, StringKeys.CleanGroupWindowsTempCount, DisplayFormatter.FormatNumber(fileCount)), StringKeys.CleanShowAllItems, rows),
                 StorageCategory.OtherUsersTemporaryFiles => CreateGroup(TemporaryGlyph, StringKeys.CleanGroupOtherUsersTemp, formatter.FormatPlural(fileCount, StringKeys.CleanGroupOtherUsersTempCountOne, StringKeys.CleanGroupOtherUsersTempCount, DisplayFormatter.FormatNumber(fileCount)), StringKeys.CleanShowAllItems, rows),
+                StorageCategory.WindowsUpdateLeftovers => CreateGroup(TemporaryGlyph, StringKeys.CleanGroupWindowsUpdate, formatter.GetString(StringKeys.CleanGroupWindowsUpdateCaption), StringKeys.CleanShowAllItems, rows),
+                StorageCategory.DeliveryOptimizationFiles => CreateGroup(TemporaryGlyph, StringKeys.CleanGroupDeliveryOptimization, formatter.GetString(StringKeys.CleanGroupDeliveryOptimizationCaption), StringKeys.CleanShowAllItems, rows),
+                StorageCategory.ErrorReports => CreateGroup(TemporaryGlyph, StringKeys.CleanGroupErrorReports, formatter.GetString(StringKeys.CleanGroupErrorReportsCaption), StringKeys.CleanShowAllItems, rows),
+                StorageCategory.ThumbnailCache => CreateGroup(TemporaryGlyph, StringKeys.CleanGroupThumbnailCache, formatter.GetString(StringKeys.CleanGroupThumbnailCacheCaption), StringKeys.CleanShowAllItems, rows),
                 _ => CreateGroup(TemporaryGlyph, StringKeys.CleanGroupTemporaryFiles, formatter.FormatPlural(rows.Count, StringKeys.CleanGroupTemporaryFilesCountOne, StringKeys.CleanGroupTemporaryFilesCount, DisplayFormatter.FormatNumber(rows.Count)), StringKeys.CleanShowAllItems, rows)
             });
         }
@@ -209,6 +237,8 @@ public sealed class CleanResultsBuilder
         List<StorageFinding> kits = Take(findings, StorageCategory.DeveloperKit);
         List<StorageFinding> buildOutput = Take(findings, StorageCategory.BuildOutput);
         List<StorageFinding> games = Take(findings, StorageCategory.GameInstall);
+        List<StorageFinding> recycleBin = Take(findings, StorageCategory.RecycleBin);
+        List<StorageFinding> browserCaches = Take(findings, StorageCategory.BrowserCache);
         int devices = android.Count(finding => string.Equals(finding.ExplanationKey, StorageExplanationKeys.AndroidDevice, StringComparison.Ordinal));
 
         // The package versions stand for the global packages folder they were found in, so
@@ -231,6 +261,18 @@ public sealed class CleanResultsBuilder
             buildOutputGroup,
             CreateReviewGroup(GameGlyph, StringKeys.CleanGroupGames, formatter.FormatPlural(games.Count, StringKeys.CleanGroupGamesCountOne, StringKeys.CleanGroupGamesCount, DisplayFormatter.FormatNumber(games.Count)), games)
         ];
+
+        Dictionary<string, CleanPlanItem> reviewItems = new Dictionary<string, CleanPlanItem>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (CleanPlanItem item in scan.Plan.Items.Where(item => item.Kind is CleanItemKind.RecycleBinContents or CleanItemKind.BrowserCacheFolder))
+            reviewItems.TryAdd(Trim(item.Path), item);
+
+        // The Recycle Bin and browser caches are listed only when the scan found them.
+        if (recycleBin.Count > 0)
+            groups.Add(CreateReviewGroup(RecycleBinGlyph, StringKeys.CleanGroupRecycleBin, formatter.GetString(StringKeys.CleanGroupRecycleBinCaption), recycleBin.Select(finding => CreateTickableRow(finding, reviewItems, GetReasonText(finding))).ToList(), StringKeys.CleanShowAllItems));
+
+        if (browserCaches.Count > 0)
+            groups.Add(CreateReviewGroup(BrowserGlyph, StringKeys.CleanGroupBrowserCaches, formatter.GetString(StringKeys.CleanGroupBrowserCachesCaption), browserCaches.Select(finding => CreateTickableRow(finding, reviewItems, GetBrowserReason(finding))).ToList(), StringKeys.CleanShowAllFolders));
 
         // What is left belongs to no designed group, such as a component store DISM could not
         // size. It is listed only when there is some.
@@ -289,7 +331,9 @@ public sealed class CleanResultsBuilder
             List<CleanPlanItem> chosen = selected.Items.Where(item => item.Category == category && !CleanRules.IsReviewKind(item.Kind)).ToList();
             string name = formatter.GetString(GetSafeGroupKey(category));
 
-            if (chosen.Count > 0)
+            if (chosen.Count > 0 && chosen.All(item => item.Kind == CleanItemKind.WindowsCleanupHandler))
+                lines.Add(new ConfirmLine(formatter.GetString(StringKeys.CleanConfirmRun), formatter.Format(StringKeys.CleanConfirmWindowsCleanup, name), formatter.FormatTotalSize(chosen.Sum(item => item.SizeOnDisk)), false));
+            else if (chosen.Count > 0)
                 lines.Add(new ConfirmLine(delete, formatter.Format(StringKeys.CleanConfirmLine, name, FormatCount(category, chosen)), formatter.FormatTotalSize(chosen.Sum(item => item.SizeOnDisk)), false));
             else if (offered.Count > 0 && mode == CleanSelectionMode.Custom)
                 lines.Add(new ConfirmLine(skip, formatter.Format(StringKeys.CleanConfirmSkipUnticked, name), string.Empty, true));
@@ -312,6 +356,23 @@ public sealed class CleanResultsBuilder
             lines.Add(new ConfirmLine(delete, formatter.Format(StringKeys.CleanConfirmUnverified, count), formatter.FormatTotalSize(unverified.Sum(item => item.SizeOnDisk)), false));
         }
 
+        List<CleanPlanItem> recycleBin = selected.Items.Where(item => item.Kind == CleanItemKind.RecycleBinContents).ToList();
+
+        if (recycleBin.Count > 0)
+        {
+            long count = recycleBin.Sum(item => item.FileCount);
+            string items = formatter.FormatPlural(count, StringKeys.CleanCountItemsOne, StringKeys.CleanCountItems, DisplayFormatter.FormatNumber(count));
+            lines.Add(new ConfirmLine(formatter.GetString(StringKeys.CleanConfirmEmpty), formatter.Format(StringKeys.CleanConfirmLine, formatter.GetString(StringKeys.CleanGroupRecycleBin), items), formatter.FormatTotalSize(recycleBin.Sum(item => item.SizeOnDisk)), false));
+        }
+
+        List<CleanPlanItem> browserCaches = selected.Items.Where(item => item.Kind == CleanItemKind.BrowserCacheFolder).ToList();
+
+        if (browserCaches.Count > 0)
+        {
+            string count = formatter.FormatPlural(browserCaches.Count, StringKeys.CleanCountFoldersOne, StringKeys.CleanCountFolders, DisplayFormatter.FormatNumber(browserCaches.Count));
+            lines.Add(new ConfirmLine(delete, formatter.Format(StringKeys.CleanConfirmLine, formatter.GetString(StringKeys.CleanGroupBrowserCaches), count), formatter.FormatTotalSize(browserCaches.Sum(item => item.SizeOnDisk)), false));
+        }
+
         if (componentStore.IsSelected)
             lines.Add(new ConfirmLine(formatter.GetString(StringKeys.CleanConfirmRun), formatter.GetString(StringKeys.CleanConfirmComponentStoreLine), formatter.FormatTotalSize(componentStore.SizeOnDisk), false));
         else if (componentStore.CanSelect)
@@ -326,7 +387,7 @@ public sealed class CleanResultsBuilder
     /// </summary>
     public IReadOnlyList<CategoryGroupViewModel> BuildSkippedGroups(CleanRun run)
     {
-        return GroupSkipped(run)
+        return GroupSkipped(run, true)
             .Select(group =>
             {
                 List<FindingRowViewModel> rows = group.Items
@@ -346,7 +407,24 @@ public sealed class CleanResultsBuilder
     /// </summary>
     public string BuildSkippedSentence(CleanRun run)
     {
-        List<SkippedGroup> groups = GroupSkipped(run);
+        string sentence = BuildLeftAloneSentence(run);
+        SkippedGroup? atRestart = GroupSkipped(run, true).FirstOrDefault(group => group.Reason == CleanSkipReason.RemovedAtRestart);
+
+        if (atRestart == null)
+            return sentence;
+
+        return sentence + " " + formatter.Format(StringKeys.CleanFinishedRemovedAtRestart, FormatSkippedCount(atRestart.Items.Count, atRestart.Kind));
+    }
+    #endregion
+
+    #region Private Methods
+    /// <summary>
+    /// The sentence on what a clean left alone, leaving out the files in use that Windows
+    /// removes at the next restart.
+    /// </summary>
+    private string BuildLeftAloneSentence(CleanRun run)
+    {
+        List<SkippedGroup> groups = GroupSkipped(run, false);
 
         if (groups.Count == 0)
             return formatter.GetString(StringKeys.CleanFinishedNoneSkipped);
@@ -363,9 +441,6 @@ public sealed class CleanResultsBuilder
         SkippedItemKind kind = groups.All(group => group.Kind == groups[0].Kind) ? groups[0].Kind : SkippedItemKind.Item;
         return formatter.Format(StringKeys.CleanFinishedSkippedReasons, FormatSkippedCount(total, kind), list);
     }
-    #endregion
-
-    #region Private Methods
     private string FormatPhrase(SkippedGroup group)
     {
         string key = skipPhrases[group.Reason];
@@ -389,6 +464,9 @@ public sealed class CleanResultsBuilder
         {
             CleanItemKind.BuildOutputFolder => StringKeys.CleanReasonBuildOutputItem,
             CleanItemKind.CacheEntry => StringKeys.CleanReasonCacheEntry,
+            CleanItemKind.WindowsCleanupHandler => StringKeys.CleanReasonWindowsCleanup,
+            CleanItemKind.DisposableEntry when item.Category == StorageCategory.ThumbnailCache => StringKeys.CleanReasonThumbnailCacheFile,
+            CleanItemKind.DisposableEntry => StringKeys.CleanReasonErrorReportEntry,
             _ => StringKeys.CleanReasonTemporaryEntry
         };
 
@@ -413,6 +491,36 @@ public sealed class CleanResultsBuilder
 
         FindingRowViewModel row = new FindingRowViewModel(GetName(finding.Path, true), finding.Path, formatter.GetString(StringKeys.CleanReasonUnverifiedItem), formatter.FormatItemSize(item.SizeOnDisk), item.SizeOnDisk, openFolder);
         return row.Tickable(item.Path, item.FileCount, false);
+    }
+
+    /// <summary>
+    /// A Recycle Bin or browser cache row, which can be ticked when the plan offers it and
+    /// is never ticked for the person; otherwise it keeps its reason and cannot be.
+    /// </summary>
+    private FindingRowViewModel CreateTickableRow(StorageFinding finding, Dictionary<string, CleanPlanItem> reviewItems, string reason)
+    {
+        bool isBrowserCache = finding.Category == StorageCategory.BrowserCache;
+        FindingRowViewModel row = new FindingRowViewModel(GetName(finding.Path, isBrowserCache), finding.Path, reason, formatter.FormatItemSize(finding.SizeOnDisk), finding.SizeOnDisk, openFolder);
+
+        if (!reviewItems.TryGetValue(Trim(finding.Path), out CleanPlanItem? item))
+            return row;
+
+        return row.Tickable(item.Path, item.FileCount, false);
+    }
+
+    /// <summary>
+    /// A browser cache row names its browser, and says to close it while it is open.
+    /// </summary>
+    private string GetBrowserReason(StorageFinding finding)
+    {
+        string browser = finding.Facts.GetValueOrDefault(BrowserFact) ?? string.Empty;
+        string key = string.Equals(finding.ExplanationKey, StorageExplanationKeys.BrowserCacheBrowserOpen, StringComparison.Ordinal) ? StringKeys.CleanReasonBrowserOpen : StringKeys.CleanReasonBrowserCache;
+        return formatter.Format(key, browser);
+    }
+
+    private string GetReasonText(StorageFinding finding)
+    {
+        return formatter.GetString(GetReasonKey(finding));
     }
 
     private string FormatUnverifiedCount(int count)
@@ -538,7 +646,7 @@ public sealed class CleanResultsBuilder
     /// Groups the skipped items by reason, with the size the plan measured for each, largest
     /// group first.
     /// </summary>
-    private static List<SkippedGroup> GroupSkipped(CleanRun run)
+    private static List<SkippedGroup> GroupSkipped(CleanRun run, bool includeRemovedAtRestart)
     {
         Dictionary<string, CleanPlanItem> planned = new Dictionary<string, CleanPlanItem>(StringComparer.OrdinalIgnoreCase);
 
@@ -546,6 +654,7 @@ public sealed class CleanResultsBuilder
             planned.TryAdd(Trim(item.Path), item);
 
         return run.Skipped
+            .Where(skip => includeRemovedAtRestart || skip.Reason != CleanSkipReason.RemovedAtRestart)
             .Select(skip =>
             {
                 CleanPlanItem? item = planned.GetValueOrDefault(Trim(skip.Path));
@@ -571,6 +680,10 @@ public sealed class CleanResultsBuilder
             StorageCategory.NuGetCache => StringKeys.CleanGroupNuGetCache,
             StorageCategory.WindowsTemporaryFiles => StringKeys.CleanGroupWindowsTemp,
             StorageCategory.OtherUsersTemporaryFiles => StringKeys.CleanGroupOtherUsersTemp,
+            StorageCategory.WindowsUpdateLeftovers => StringKeys.CleanGroupWindowsUpdate,
+            StorageCategory.DeliveryOptimizationFiles => StringKeys.CleanGroupDeliveryOptimization,
+            StorageCategory.ErrorReports => StringKeys.CleanGroupErrorReports,
+            StorageCategory.ThumbnailCache => StringKeys.CleanGroupThumbnailCache,
             _ => StringKeys.CleanGroupTemporaryFiles
         };
     }
@@ -594,6 +707,7 @@ public sealed class CleanResultsBuilder
             CleanSkipReason.Changed => ChangedGlyph,
             CleanSkipReason.AccessDenied => AccessDeniedGlyph,
             CleanSkipReason.TooRecent => RecentGlyph,
+            CleanSkipReason.RemovedAtRestart => RestartGlyph,
             _ => SkippedGlyph
         };
     }

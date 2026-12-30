@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Bastion.Core.Enums;
+using Bastion.Core.Interfaces;
 using Bastion.Core.Models;
 using Bastion.Core.Services;
 using Bastion.Windows.Storage;
@@ -25,6 +26,11 @@ namespace Bastion.Windows.Cleaning;
 /// Protected folders (Windows\Installer, ProgramData\Package Cache, the component store)
 /// and excluded paths are checked here too, by the path as listed and by the final path,
 /// so nothing inside one is deleted whatever plan or target the deleter is handed.
+///
+/// A temporary file another program has open can be handed to Windows to delete at the
+/// next restart. It is opened again with only the right to read its attributes and must
+/// pass the same rules (a plain file, strictly inside the root, not protected, not
+/// excluded, old enough) before it is; it is then recorded as removed at restart.
 /// </summary>
 public sealed unsafe class HandleDeleter
 {
@@ -43,14 +49,24 @@ public sealed unsafe class HandleDeleter
     #region Fields
     private readonly List<string> protectedPaths = [];
     private readonly ExclusionList exclusions;
+    private readonly IRestartDeleter? restartDeleter;
     #endregion
 
     /// <summary>
     /// Creates a deleter that refuses everything inside the protected folders and the
     /// excluded paths, each both as named and as Windows resolves it.
     /// </summary>
-    public HandleDeleter(IEnumerable<ProtectedFolder> protectedFolders, ExclusionList exclusions)
+    public HandleDeleter(IEnumerable<ProtectedFolder> protectedFolders, ExclusionList exclusions) : this(protectedFolders, exclusions, null)
     {
+    }
+
+    /// <summary>
+    /// Like the other constructor; with <paramref name="restartDeleter"/>, files in use of a
+    /// target that allows it are handed to Windows to delete at the next restart.
+    /// </summary>
+    public HandleDeleter(IEnumerable<ProtectedFolder> protectedFolders, ExclusionList exclusions, IRestartDeleter? restartDeleter)
+    {
+        this.restartDeleter = restartDeleter;
         this.exclusions = new ExclusionList(exclusions.Paths.Concat(exclusions.Paths.Select(FinalPath.TryResolve)));
 
         foreach (ProtectedFolder folder in protectedFolders)
@@ -120,7 +136,12 @@ public sealed unsafe class HandleDeleter
             if (IsMissing(error) && !isItem)
                 return true;
 
-            run.Skip(path, ToSkipReason(error), new Win32Exception(error).Message);
+            CleanSkipReason reason = ToSkipReason(error);
+
+            if (reason == CleanSkipReason.InUse && TryRemoveAtRestart(run, path))
+                return false;
+
+            run.Skip(path, reason, new Win32Exception(error).Message);
             return false;
         }
 
@@ -229,6 +250,45 @@ public sealed unsafe class HandleDeleter
             return false;
 
         run.FolderCount++;
+        return true;
+    }
+
+    /// <summary>
+    /// Hands a file in use to Windows to delete at the next restart, when the target allows
+    /// it and the file passes every rule a deletion would. Returns true, with the file
+    /// recorded as removed at restart, when it was handed over.
+    /// </summary>
+    private bool TryRemoveAtRestart(DeleteRun run, string path)
+    {
+        if (restartDeleter == null || !run.Target.RemoveAtRestartWhenInUse)
+            return false;
+
+        using SafeFileHandle handle = PInvoke.CreateFile(NativeDirectoryReader.ToExtendedPath(path), ReadAttributesAccess | SynchronizeAccess, FILE_SHARE_MODE.FILE_SHARE_READ | FILE_SHARE_MODE.FILE_SHARE_WRITE | FILE_SHARE_MODE.FILE_SHARE_DELETE, null, FILE_CREATION_DISPOSITION.OPEN_EXISTING, FILE_FLAGS_AND_ATTRIBUTES.FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAGS_AND_ATTRIBUTES.FILE_FLAG_OPEN_REPARSE_POINT, null);
+
+        if (handle.IsInvalid)
+            return false;
+
+        EntryInformation information;
+
+        try
+        {
+            information = ReadInformation(handle);
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+
+        if (information.IsDirectory || information.IsReparsePoint || !IsOldEnough(run, information))
+            return false;
+
+        if (FindProtectedFolder(information.FinalPath) != null || exclusions.FindExcluding(information.FinalPath) != null || !IsStrictlyInside(information.FinalPath, run.Target.ResolvedRoot))
+            return false;
+
+        if (!restartDeleter.ScheduleDelete(information.FinalPath))
+            return false;
+
+        run.Skip(path, CleanSkipReason.RemovedAtRestart, null);
         return true;
     }
 

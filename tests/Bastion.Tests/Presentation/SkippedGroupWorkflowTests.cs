@@ -77,6 +77,17 @@ public sealed class SkippedGroupWorkflowTests : IDisposable
         Assert.Equal("5 folders", groups[1].CountText);
         Assert.Equal("828 items were left alone: 823 temporary files were in use and 5 folders had changed since the scan. Nothing marked for review was touched.", builder.BuildSkippedSentence(run));
     }
+
+    [Fact]
+    public void FilesRemovedAtRestartAreSaidApartFromWhatWasLeftAlone()
+    {
+        CleanResultsBuilder builder = CreateBuilder();
+        CleanRun inUse = CreateRun(2, 0);
+        CleanRun run = new CleanRun { Id = inUse.Id, Mode = inUse.Mode, Outcome = inUse.Outcome, PlanId = inUse.PlanId, Plan = inUse.Plan, Skipped = [inUse.Skipped[0], new CleanSkip { Path = inUse.Skipped[1].Path, Reason = CleanSkipReason.RemovedAtRestart }] };
+
+        Assert.Equal("1 temporary file was in use and was left alone. Nothing marked for review was touched. 1 temporary file in use will be removed when Windows restarts.", builder.BuildSkippedSentence(run));
+        Assert.Equal(["In use by another program", "Will be removed when Windows restarts"], builder.BuildSkippedGroups(run).Select(group => group.Name).Order(StringComparer.Ordinal));
+    }
     #endregion
 
     #region Private Methods

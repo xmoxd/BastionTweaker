@@ -109,7 +109,7 @@ public sealed class AndroidEmulatorDetector : IStorageDetector
             LogicalSize = node.LogicalSize,
             Safety = StorageSafety.Review,
             ExplanationKey = explanationKey,
-            Action = StorageAction.Delete,
+            Action = StorageAction.None,
             LastUsed = lastUsed,
             UnreadableFolderCount = measurement.UnreadableFolderCount,
             Facts = facts

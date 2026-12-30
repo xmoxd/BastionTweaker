@@ -1,3 +1,4 @@
+using System.Globalization;
 using Bastion.Core.Constants;
 using Bastion.Core.Enums;
 using Bastion.Core.Interfaces;
@@ -20,7 +21,11 @@ namespace Bastion.Windows.Cleaning;
 ///   top-level entry holding something neither created nor written in the last 24 hours,
 ///   counting only those files;
 /// - the component store, only when the request asks for it: one item for Windows'
-///   standard component cleanup, sized by DISM's estimate.
+///   standard component cleanup, sized by DISM's estimate;
+/// - Windows Update leftovers and Delivery Optimization files: one item each for Windows'
+///   own Disk Cleanup handler, sized by measuring the folder it cleans;
+/// - an error report or crash dump folder: each top-level entry, whatever its age;
+/// - the thumbnail cache: each thumbcache_*.db file directly in its folder.
 /// Every other finding is left out, and so is any item that is, lies inside or holds an
 /// excluded path.
 ///
@@ -31,7 +36,9 @@ namespace Bastion.Windows.Cleaning;
 ///   refers to it and every file in it was created and written more than 90 days ago.
 ///   Last-access times are never read;
 /// - each bin or obj folder without restore evidence, which git says holds nothing
-///   tracked. It is never suggested: only a person can tick it, in Custom mode.
+///   tracked. It is never suggested: only a person can tick it, in Custom mode;
+/// - emptying the Recycle Bin, and each browser cache folder whose browser was closed at
+///   the scan. Neither is ever suggested: only a person can tick them, in Custom mode.
 /// </summary>
 public sealed class CleanPlanner : ICleanPlanner
 {
@@ -39,10 +46,11 @@ public sealed class CleanPlanner : ICleanPlanner
     private const int ListingBufferSize = 64 * 1024;
     private const string ObjFolderName = "obj";
     private const string AssetsFileName = "project.assets.json";
+    private const string RecycleBinItemCountFact = "itemCount";
     #endregion
 
     #region Static Fields
-    private static readonly StorageCategory[] cleanableCategories = [StorageCategory.BuildOutput, StorageCategory.NuGetCache, StorageCategory.TemporaryFiles, StorageCategory.WindowsTemporaryFiles, StorageCategory.OtherUsersTemporaryFiles, StorageCategory.ComponentStore];
+    private static readonly StorageCategory[] cleanableCategories = [StorageCategory.BuildOutput, StorageCategory.NuGetCache, StorageCategory.TemporaryFiles, StorageCategory.WindowsTemporaryFiles, StorageCategory.OtherUsersTemporaryFiles, StorageCategory.ComponentStore, StorageCategory.WindowsUpdateLeftovers, StorageCategory.DeliveryOptimizationFiles, StorageCategory.ErrorReports, StorageCategory.ThumbnailCache, StorageCategory.RecycleBin, StorageCategory.BrowserCache];
     #endregion
 
     #region Fields
@@ -79,6 +87,7 @@ public sealed class CleanPlanner : ICleanPlanner
         DateTimeOffset now = timeProvider.GetUtcNow();
         StorageLocations locations = locationsProvider.GetLocations(request);
         HashSet<string> temporaryFolders = GetTemporaryFolders(locations);
+        HashSet<string> errorReportFolders = new HashSet<string>(CleanRules.GetErrorReportFolders(locations).Concat(CleanRules.GetCrashDumpFolders(locations)), StringComparer.OrdinalIgnoreCase);
         List<CleanPlanItem> items = [];
 
         foreach (StorageFinding finding in report.Findings.Where(IsCleanable))
@@ -105,12 +114,29 @@ public sealed class CleanPlanner : ICleanPlanner
                 if (item != null)
                     items.Add(item);
             }
+            else if (CleanRules.GetWindowsCleanupHandler(finding.Category) != null)
+            {
+                CleanPlanItem? item = CreateWindowsCleanupItem(finding, locations);
+
+                if (item != null)
+                    items.Add(item);
+            }
+            else if (finding.Category == StorageCategory.ErrorReports && errorReportFolders.Contains(StoragePath.Normalize(finding.Path)))
+            {
+                items.AddRange(await ExpandAsync(finding, CleanItemKind.DisposableEntry, null, cancellationToken));
+            }
+            else if (finding.Category == StorageCategory.ThumbnailCache && string.Equals(StoragePath.Normalize(finding.Path), CleanRules.GetThumbnailCacheFolder(locations), StringComparison.OrdinalIgnoreCase))
+            {
+                items.AddRange(CreateThumbnailCacheItems(finding));
+            }
         }
 
         if (request.IncludeReviewCandidates)
         {
             items.AddRange(await CreatePackageVersionItemsAsync(report, now, cancellationToken));
             items.AddRange(await CreateUnverifiedBuildOutputItemsAsync(report, cancellationToken));
+            items.AddRange(CreateRecycleBinItems(report, locations));
+            items.AddRange(await CreateBrowserCacheItemsAsync(report, locations, cancellationToken));
         }
 
         ExclusionList exclusions = new ExclusionList(request.Exclusions);
@@ -257,6 +283,45 @@ public sealed class CleanPlanner : ICleanPlanner
     }
 
     /// <summary>
+    /// One item per browser cache folder the scan found while its browser was closed, as
+    /// long as it is still a cache folder of one of the account's browser profiles. Never
+    /// suggested.
+    /// </summary>
+    private async Task<List<CleanPlanItem>> CreateBrowserCacheItemsAsync(StorageScanReport report, StorageLocations locations, CancellationToken cancellationToken)
+    {
+        List<CleanPlanItem> items = [];
+        string? localAppData = CleanRules.GetCurrentUserLocalAppData(locations);
+
+        if (localAppData == null)
+            return items;
+
+        foreach (StorageFinding finding in report.Findings.Where(finding => finding.Category == StorageCategory.BrowserCache && finding.Safety == StorageSafety.Review && finding.Action == StorageAction.Delete))
+        {
+            BrowserProfile? profile = BrowserCacheRules.FindProfile(finding.Path, localAppData);
+            string? resolvedProfile = profile != null ? FinalPath.TryResolve(profile.Path) : null;
+
+            if (profile == null || resolvedProfile == null)
+                continue;
+
+            DiskMapResult map = await diskMap.MapAsync(finding.Path, new DiskMapOptions { MaxDepth = 0 }, null, cancellationToken);
+
+            items.Add(new CleanPlanItem
+            {
+                Kind = CleanItemKind.BrowserCacheFolder,
+                Category = StorageCategory.BrowserCache,
+                Path = StoragePath.Normalize(finding.Path),
+                AllowedRoot = profile.Path,
+                ResolvedAllowedRoot = resolvedProfile,
+                IsFolder = true,
+                SizeOnDisk = map.Root.AllocatedSize,
+                FileCount = map.Root.FileCount
+            });
+        }
+
+        return items;
+    }
+
+    /// <summary>
     /// Turns a folder into one item per top-level entry. When <paramref name="now"/> is
     /// given, only files old enough to delete are counted, and an entry with none is left
     /// out; a folder with no files at all counts by its own age.
@@ -338,7 +403,7 @@ public sealed class CleanPlanner : ICleanPlanner
         if (finding.Safety != StorageSafety.Safe)
             return false;
 
-        if (finding.Category == StorageCategory.ComponentStore)
+        if (finding.Category == StorageCategory.ComponentStore || CleanRules.GetWindowsCleanupHandler(finding.Category) != null)
             return finding.Action == StorageAction.Compact;
 
         return finding.Action == StorageAction.Delete;
@@ -397,6 +462,94 @@ public sealed class CleanPlanner : ICleanPlanner
             SizeOnDisk = finding.SizeOnDisk,
             FileCount = 0
         };
+    }
+
+    /// <summary>
+    /// Windows' own cleanup handler for Windows Update leftovers or Delivery Optimization
+    /// files as one item: the folder it cleans, inside its parent, sized by the scan. Bastion
+    /// never deletes the folder; the handler cleans it.
+    /// </summary>
+    private static CleanPlanItem? CreateWindowsCleanupItem(StorageFinding finding, StorageLocations locations)
+    {
+        string? folder = CleanRules.GetWindowsCleanupFolder(finding.Category, locations);
+        string? parent = folder != null ? Path.GetDirectoryName(folder) : null;
+        string? resolvedParent = parent != null ? FinalPath.TryResolve(parent) : null;
+
+        if (folder == null || parent == null || resolvedParent == null || finding.SizeOnDisk <= 0 || !string.Equals(StoragePath.Normalize(finding.Path), folder, StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        return new CleanPlanItem
+        {
+            Kind = CleanItemKind.WindowsCleanupHandler,
+            Category = finding.Category,
+            Path = folder,
+            AllowedRoot = parent,
+            ResolvedAllowedRoot = resolvedParent,
+            IsFolder = true,
+            SizeOnDisk = finding.SizeOnDisk,
+            FileCount = 0
+        };
+    }
+
+    /// <summary>
+    /// One item per thumbcache_*.db file directly in the thumbnail cache folder, leaving out
+    /// links and every other file.
+    /// </summary>
+    private static List<CleanPlanItem> CreateThumbnailCacheItems(StorageFinding finding)
+    {
+        string root = StoragePath.Normalize(finding.Path);
+        string? resolvedRoot = FinalPath.TryResolve(root);
+        List<NativeDirectoryEntry> entries = [];
+
+        if (resolvedRoot == null || NativeDirectoryReader.ReadEntries(root, entries, new byte[ListingBufferSize]) != 0)
+            return [];
+
+        return entries
+            .Where(entry => !entry.IsDirectory && !entry.IsReparsePoint && CleanRules.IsThumbnailCacheFile(entry.Name))
+            .Select(entry => new CleanPlanItem
+            {
+                Kind = CleanItemKind.DisposableEntry,
+                Category = StorageCategory.ThumbnailCache,
+                Path = Path.Join(root, entry.Name),
+                AllowedRoot = root,
+                ResolvedAllowedRoot = resolvedRoot,
+                SizeOnDisk = entry.AllocatedSize,
+                FileCount = 1
+            })
+            .ToList();
+    }
+
+    /// <summary>
+    /// Emptying the Recycle Bin as one item, when the scan found something in it. It stands
+    /// at the $Recycle.Bin folder of the system drive but is emptied through Windows. Never
+    /// suggested.
+    /// </summary>
+    private static List<CleanPlanItem> CreateRecycleBinItems(StorageScanReport report, StorageLocations locations)
+    {
+        string path = CleanRules.GetRecycleBinPath(locations);
+        StorageFinding? finding = report.Findings.FirstOrDefault(candidate => candidate.Category == StorageCategory.RecycleBin && candidate.Safety == StorageSafety.Review && candidate.Action == StorageAction.Delete && string.Equals(StoragePath.Normalize(candidate.Path), path, StringComparison.OrdinalIgnoreCase));
+        string root = StoragePath.Normalize(locations.SystemDrive);
+        string? resolvedRoot = FinalPath.TryResolve(root);
+
+        if (finding == null || resolvedRoot == null)
+            return [];
+
+        long itemCount = long.TryParse(finding.Facts.GetValueOrDefault(RecycleBinItemCountFact), NumberStyles.None, CultureInfo.InvariantCulture, out long count) ? count : 0;
+
+        return
+        [
+            new CleanPlanItem
+            {
+                Kind = CleanItemKind.RecycleBinContents,
+                Category = StorageCategory.RecycleBin,
+                Path = path,
+                AllowedRoot = root,
+                ResolvedAllowedRoot = resolvedRoot,
+                IsFolder = true,
+                SizeOnDisk = finding.SizeOnDisk,
+                FileCount = itemCount
+            }
+        ];
     }
 
     /// <summary>
