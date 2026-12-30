@@ -225,6 +225,7 @@ public sealed class StorageScanWorkflowTests : IDisposable
     {
         List<StorageFinding> findings = FindingsOf(report, StorageCategory.AndroidEmulator);
         Assert.Equal(3, findings.Count);
+        Assert.All(findings, finding => Assert.Equal(StorageAction.None, finding.Action));
 
         StorageFinding device = Assert.Single(findings, finding => finding.ExplanationKey == StorageExplanationKeys.AndroidDevice);
         Assert.Equal("Pixel 8", device.Facts["name"]);
