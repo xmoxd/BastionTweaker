@@ -46,6 +46,8 @@ public sealed class AccentContrastService : IDisposable
     // WinUI points these at the accent fill inside its own theme dictionaries, so they do
     // not follow the fill set here and are set themselves.
     private static readonly string[] progressKeys = ["ProgressBarForeground", "ProgressRingForegroundThemeBrush"];
+    private static readonly string[] badgeFillKeys = ["InfoBadgeBackground"];
+    private static readonly string[] badgeTextKeys = ["InfoBadgeForeground"];
     private static readonly string[] linkKeys = ["AccentTextFillColorPrimaryBrush", "AccentTextFillColorSecondaryBrush", "AccentTextFillColorTertiaryBrush", "HyperlinkButtonForeground", "HyperlinkButtonForegroundPointerOver", "HyperlinkButtonForegroundPressed", "HyperlinkForeground"];
     #endregion
 
@@ -96,6 +98,8 @@ public sealed class AccentContrastService : IDisposable
         Add(toggleKnobKeys, toggleKnob);
         Add(indicatorKeys, indicator);
         Add(progressKeys, progressIndicator);
+        Add(badgeFillKeys, buttonFill);
+        Add(badgeTextKeys, textOnAccent);
         Add(linkKeys, link);
         Update();
         // Windows raises this one for high contrast too; AccessibilitySettings' own event
