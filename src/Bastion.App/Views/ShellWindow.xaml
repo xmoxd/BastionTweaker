@@ -43,7 +43,7 @@
                 </Grid.RowDefinitions>
                 <Grid Padding="14,12,8,8">
                   <TextBlock x:Uid="NotificationsHeader" VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" FontSize="16" />
-                  <HyperlinkButton x:Uid="NotificationsMarkAllRead" HorizontalAlignment="Right" AutomationProperties.AutomationId="NotificationsMarkAllRead" FontSize="12" IsEnabled="{x:Bind History.HasUnread, Mode=OneWay}" Command="{x:Bind History.MarkAllReadCommand}" />
+                  <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="NotificationsMarkAllRead" HorizontalAlignment="Right" AutomationProperties.AutomationId="NotificationsMarkAllRead" FontSize="12" IsEnabled="{x:Bind History.HasUnread, Mode=OneWay}" Command="{x:Bind History.MarkAllReadCommand}" />
                 </Grid>
                 <ScrollViewer Grid.Row="1" MaxHeight="440" Padding="0,0,0,4">
                   <StackPanel>
@@ -69,7 +69,7 @@
                                       <StackPanel Grid.Column="1" Spacing="2">
                                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" Text="{x:Bind Title}" />
                                         <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Text="{x:Bind Body}" />
-                                        <HyperlinkButton Padding="0" FontSize="12" Content="{x:Bind ActionText}" Visibility="{x:Bind HasAction}" Command="{x:Bind RunActionCommand}" />
+                                        <Button Style="{StaticResource SubtleButtonStyle}" Padding="0" FontSize="12" Content="{x:Bind ActionText}" Visibility="{x:Bind HasAction}" Command="{x:Bind RunActionCommand}" />
                                       </StackPanel>
                                       <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Spacing="8">
                                         <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind TimeText}" />
@@ -87,13 +87,13 @@
                   </StackPanel>
                 </ScrollViewer>
                 <Grid Grid.Row="2" Padding="8,6,8,8" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
-                  <HyperlinkButton x:Uid="NotificationsClearAll" AutomationProperties.AutomationId="NotificationsClearAll" FontSize="12" IsEnabled="{x:Bind History.HasNotifications, Mode=OneWay}" Command="{x:Bind History.ClearAllCommand}" />
-                  <HyperlinkButton HorizontalAlignment="Right" AutomationProperties.AutomationId="NotificationsSettings" Command="{x:Bind History.OpenSettingsCommand}" Click="OnNotificationSettingsClick">
+                  <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="NotificationsClearAll" AutomationProperties.AutomationId="NotificationsClearAll" FontSize="12" IsEnabled="{x:Bind History.HasNotifications, Mode=OneWay}" Command="{x:Bind History.ClearAllCommand}" />
+                  <Button Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Right" AutomationProperties.AutomationId="NotificationsSettings" Command="{x:Bind History.OpenSettingsCommand}" Click="OnNotificationSettingsClick">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <FontIcon FontSize="12" Glyph="&#xE713;" />
                       <TextBlock x:Uid="NotificationsSettingsText" FontSize="12" />
                     </StackPanel>
-                  </HyperlinkButton>
+                  </Button>
                 </Grid>
               </Grid>
             </Flyout>

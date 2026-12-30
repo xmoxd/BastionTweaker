@@ -804,7 +804,7 @@
       <StackPanel Width="360" Spacing="12">
         <TextBlock Text="{x:Bind ViewModel.CancelText, Mode=OneWay}" TextWrapping="Wrap" />
         <TextBlock Text="{x:Bind ViewModel.CancelNote, Mode=OneWay}" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-        <HyperlinkButton x:Uid="SubsCancelManageLink" Padding="0" Command="{x:Bind ViewModel.OpenManagePageCommand}" Visibility="{x:Bind ViewModel.Detail.HasManagePage, Mode=OneWay, FallbackValue=Collapsed}" />
+        <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="SubsCancelManageLink" Padding="0" Command="{x:Bind ViewModel.OpenManagePageCommand}" Visibility="{x:Bind ViewModel.Detail.HasManagePage, Mode=OneWay, FallbackValue=Collapsed}" />
       </StackPanel>
     </ContentDialog>
 

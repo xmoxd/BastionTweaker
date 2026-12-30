@@ -86,7 +86,7 @@
           </Grid.ColumnDefinitions>
           <FontIcon Glyph="&#xE9F5;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
           <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.ServicesSuggestion, Mode=OneWay}" VerticalAlignment="Center" TextWrapping="Wrap" />
-          <HyperlinkButton x:Uid="HomeReviewServices" AutomationProperties.AutomationId="HomeReviewServices" Grid.Column="2" Command="{x:Bind ViewModel.ReviewServicesCommand}" />
+          <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="HomeReviewServices" AutomationProperties.AutomationId="HomeReviewServices" Grid.Column="2" Command="{x:Bind ViewModel.ReviewServicesCommand}" />
         </Grid>
         <Grid ColumnSpacing="12" Visibility="{x:Bind ViewModel.HasAppsSuggestion, Mode=OneWay}">
           <Grid.ColumnDefinitions>
@@ -96,7 +96,7 @@
           </Grid.ColumnDefinitions>
           <FontIcon Glyph="&#xE71D;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
           <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.AppsSuggestion, Mode=OneWay}" VerticalAlignment="Center" TextWrapping="Wrap" />
-          <HyperlinkButton x:Uid="HomeReviewApps" AutomationProperties.AutomationId="HomeReviewApps" Grid.Column="2" Command="{x:Bind ViewModel.ReviewAppsCommand}" />
+          <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="HomeReviewApps" AutomationProperties.AutomationId="HomeReviewApps" Grid.Column="2" Command="{x:Bind ViewModel.ReviewAppsCommand}" />
         </Grid>
         <Grid ColumnSpacing="12" Visibility="{x:Bind ViewModel.HasStartupSuggestion, Mode=OneWay}">
           <Grid.ColumnDefinitions>
@@ -106,7 +106,7 @@
           </Grid.ColumnDefinitions>
           <FontIcon Glyph="&#xE945;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
           <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.StartupSuggestion, Mode=OneWay}" VerticalAlignment="Center" TextWrapping="Wrap" />
-          <HyperlinkButton x:Uid="HomeReviewStartup" AutomationProperties.AutomationId="HomeReviewStartup" Grid.Column="2" Command="{x:Bind ViewModel.ReviewStartupCommand}" />
+          <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="HomeReviewStartup" AutomationProperties.AutomationId="HomeReviewStartup" Grid.Column="2" Command="{x:Bind ViewModel.ReviewStartupCommand}" />
         </Grid>
       </StackPanel>
 
@@ -118,7 +118,7 @@
                 <FontIcon Glyph="&#xE8C7;" FontSize="14" />
                 <TextBlock x:Uid="HomeDueSoonHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
               </StackPanel>
-              <HyperlinkButton x:Uid="HomeOpenSubscriptions" AutomationProperties.AutomationId="HomeOpenSubscriptions" HorizontalAlignment="Right" Padding="4,0,4,0" FontSize="12" Command="{x:Bind Personal.OpenSubscriptionsCommand}" />
+              <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="HomeOpenSubscriptions" AutomationProperties.AutomationId="HomeOpenSubscriptions" HorizontalAlignment="Right" Padding="4,0,4,0" FontSize="12" Command="{x:Bind Personal.OpenSubscriptionsCommand}" />
             </Grid>
             <ItemsRepeater ItemsSource="{x:Bind Personal.DueSoon}" ItemTemplate="{StaticResource HomeReminderRowTemplate}">
               <ItemsRepeater.Layout>
@@ -132,7 +132,7 @@
                 <FontIcon Glyph="&#xE72E;" FontSize="14" />
                 <TextBlock x:Uid="HomeExpiringSoonHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
               </StackPanel>
-              <HyperlinkButton x:Uid="HomeOpenVault" AutomationProperties.AutomationId="HomeOpenVault" HorizontalAlignment="Right" Padding="4,0,4,0" FontSize="12" Command="{x:Bind Personal.OpenVaultCommand}" />
+              <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="HomeOpenVault" AutomationProperties.AutomationId="HomeOpenVault" HorizontalAlignment="Right" Padding="4,0,4,0" FontSize="12" Command="{x:Bind Personal.OpenVaultCommand}" />
             </Grid>
             <ItemsRepeater ItemsSource="{x:Bind Personal.ExpiringSoon}" ItemTemplate="{StaticResource HomeReminderRowTemplate}">
               <ItemsRepeater.Layout>

@@ -102,7 +102,7 @@
           </DataTemplate>
         </ItemsRepeater.ItemTemplate>
       </ItemsRepeater>
-      <HyperlinkButton
+      <Button Style="{StaticResource SubtleButtonStyle}"
           Margin="44,4,0,8"
           Content="{x:Bind Item.ShowAllText, Mode=OneWay}"
           Command="{x:Bind Item.ShowAllCommand, Mode=OneWay}"

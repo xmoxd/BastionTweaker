@@ -166,7 +166,7 @@
                   <Button x:Uid="CleanComponentStoreMeasureButton" MinWidth="120" Command="{x:Bind ViewModel.MeasureComponentStoreCommand}" Visibility="{x:Bind ViewModel.IsComponentStoreNotMeasured, Mode=OneWay}" />
                   <ProgressRing x:Uid="CleanComponentStoreRing" Width="16" Height="16" IsActive="{x:Bind ViewModel.IsMeasuringComponentStore, Mode=OneWay}" Visibility="{x:Bind ViewModel.IsMeasuringComponentStore, Mode=OneWay}" />
                   <Button x:Uid="CleanComponentStoreStopButton" MinWidth="120" Command="{x:Bind ViewModel.MeasureComponentStoreCancelCommand}" Visibility="{x:Bind ViewModel.IsMeasuringComponentStore, Mode=OneWay}" />
-                  <HyperlinkButton x:Uid="CleanComponentStoreMeasureAgainLink" Command="{x:Bind ViewModel.MeasureComponentStoreCommand}" Visibility="{x:Bind ViewModel.IsComponentStoreMeasured, Mode=OneWay}" />
+                  <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="CleanComponentStoreMeasureAgainLink" Command="{x:Bind ViewModel.MeasureComponentStoreCommand}" Visibility="{x:Bind ViewModel.IsComponentStoreMeasured, Mode=OneWay}" />
                   <TextBlock Text="{x:Bind ViewModel.ComponentStoreSizeText, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsComponentStoreMeasured, Mode=OneWay}" />
                 </StackPanel>
               </Grid>

@@ -235,6 +235,15 @@ public sealed partial class SettingsViewModel : ObservableObject
         shell.OpenWebPage(ReleasePageUrl);
     }
 
+    /// <summary>
+    /// Opens Bastion's source code on GitHub in the browser.
+    /// </summary>
+    [RelayCommand]
+    private void OpenRepository()
+    {
+        shell.OpenWebPage(RepositoryUrl);
+    }
+
     [RelayCommand]
     private async Task AddExclusionAsync(CancellationToken cancellationToken)
     {

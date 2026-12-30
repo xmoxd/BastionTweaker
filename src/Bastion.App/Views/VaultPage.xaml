@@ -281,7 +281,7 @@
               </Button>
             </Grid>
             <TextBlock Text="{x:Bind ViewModel.HelloHint}" Style="{StaticResource VaultHintStyle}" Visibility="{x:Bind ViewModel.ShowHello, Mode=OneWay}" />
-            <HyperlinkButton x:Uid="VaultForgot" AutomationProperties.AutomationId="VaultForgot" Command="{x:Bind ViewModel.ShowRecoveryUnlockCommand}" />
+            <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="VaultForgot" AutomationProperties.AutomationId="VaultForgot" Command="{x:Bind ViewModel.ShowRecoveryUnlockCommand}" />
           </StackPanel>
         </Border>
       </StackPanel>

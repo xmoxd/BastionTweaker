@@ -37,12 +37,12 @@
       </StackPanel>
       <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Text="{x:Bind ViewModel.Body}" />
       <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" Text="{x:Bind ViewModel.Details}" Visibility="{x:Bind ViewModel.IsDetailsOpen, Mode=OneWay}" />
-      <HyperlinkButton Padding="0" AutomationProperties.AutomationId="NotificationCardDetails" Visibility="{x:Bind ViewModel.HasDetails}" Command="{x:Bind ViewModel.ToggleDetailsCommand}">
+      <Button Style="{StaticResource SubtleButtonStyle}" Padding="0" AutomationProperties.AutomationId="NotificationCardDetails" Visibility="{x:Bind ViewModel.HasDetails}" Command="{x:Bind ViewModel.ToggleDetailsCommand}">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind ViewModel.DetailsToggleText, Mode=OneWay}" />
           <FontIcon FontSize="10" Glyph="{x:Bind ViewModel.DetailsToggleGlyph, Mode=OneWay}" />
         </StackPanel>
-      </HyperlinkButton>
+      </Button>
       <Grid x:Name="ButtonRow" ColumnSpacing="8" Visibility="{x:Bind ViewModel.HasButtons}" />
     </StackPanel>
   </Grid>

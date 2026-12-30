@@ -177,7 +177,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <HyperlinkButton x:Uid="SettingsUpdateReleasePage" AutomationProperties.AutomationId="SettingsUpdateReleasePage" Margin="0,2,0,0" Command="{x:Bind Updates.OpenReleasePageCommand}" />
+            <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="SettingsUpdateReleasePage" AutomationProperties.AutomationId="SettingsUpdateReleasePage" Margin="0,2,0,0" Command="{x:Bind Updates.OpenReleasePageCommand}" />
             <TextBlock x:Uid="SettingsUpdateNotesFooter" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
           </StackPanel>
         </Border>
@@ -222,7 +222,7 @@
           <toolkit:SettingsCard.HeaderIcon>
             <FontIcon Glyph="&#xE946;" />
           </toolkit:SettingsCard.HeaderIcon>
-          <HyperlinkButton x:Uid="SettingsRepositoryLink" NavigateUri="{x:Bind ViewModel.RepositoryUri}" />
+          <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="SettingsRepositoryLink" AutomationProperties.AutomationId="SettingsRepositoryLink" Command="{x:Bind ViewModel.OpenRepositoryCommand}" />
         </toolkit:SettingsCard>
       </StackPanel>
     </StackPanel>
