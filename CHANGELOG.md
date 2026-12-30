@@ -2,6 +2,21 @@
 
 All notable changes to Bastion Tweaker. Versions follow Semantic Versioning, and each release lists what is new, improved and fixed.
 
+## 0.9.0 - 2026-12-30
+
+Bastion Tweaker 0.9.0: six more places to clean, with the same measuring and review as before.
+
+### New
+
+- Windows Update leftovers and Delivery Optimization files are cleaned by Windows' own cleanup.
+- Error reports, crash dumps and the thumbnail cache can be cleaned.
+- The Recycle Bin and browser caches are offered for review and are never ticked by default.
+- Temp files that are in use can be removed at the next restart.
+
+### Fixed
+
+- Android emulator rows no longer carry a delete action they never used.
+
 ## 0.8.0 - 2026-12-29
 
 Bastion Tweaker 0.8.0: simpler navigation, removable built-in apps and easier backup codes.
