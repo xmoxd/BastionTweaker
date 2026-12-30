@@ -52,7 +52,7 @@ public sealed class CleanCategoriesWorkflowTests : IDisposable
         CleanRun run = await engine.CleanAsync(scan, null, CleanSelection.Quick, TestContext.Current.CancellationToken);
 
         Assert.Equal(CleanOutcome.Completed, run.Outcome);
-        Assert.Equal([CleanRules.UpdateCleanupHandler, CleanRules.DeliveryOptimizationHandler], fixture.Machine.WindowsCleanupRunner.Handlers.Order(StringComparer.Ordinal));
+        Assert.Equal([CleanRules.DeliveryOptimizationHandler, CleanRules.UpdateCleanupHandler], fixture.Machine.WindowsCleanupRunner.Handlers.Order(StringComparer.Ordinal));
         Assert.True(File.Exists(fixture.Folder.PathOf(UpdateDownload)));
         Assert.True(File.Exists(fixture.Folder.PathOf(DeliveryCache)));
         Assert.False(File.Exists(fixture.Folder.PathOf(ErrorReport)));
