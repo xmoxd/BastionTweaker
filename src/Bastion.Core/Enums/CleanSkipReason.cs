@@ -75,5 +75,11 @@ public enum CleanSkipReason
     /// <summary>
     /// Deleting failed for another reason, given in the detail.
     /// </summary>
-    Failed
+    Failed,
+
+    /// <summary>
+    /// A temporary file another program had open. Windows deletes it at the next restart;
+    /// Bastion asks for that only when it runs elevated.
+    /// </summary>
+    RemovedAtRestart
 }

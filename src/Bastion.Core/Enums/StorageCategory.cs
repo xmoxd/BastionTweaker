@@ -65,5 +65,38 @@ public enum StorageCategory
     /// <summary>
     /// The temporary folders of the other accounts on this computer.
     /// </summary>
-    OtherUsersTemporaryFiles
+    OtherUsersTemporaryFiles,
+
+    /// <summary>
+    /// Update files Windows no longer needs, removed only by Windows' own Update Cleanup
+    /// and sized by the SoftwareDistribution\Download folder.
+    /// </summary>
+    WindowsUpdateLeftovers,
+
+    /// <summary>
+    /// Update parts Delivery Optimization keeps to share with other PCs, removed only by
+    /// Windows' own Delivery Optimization cleanup.
+    /// </summary>
+    DeliveryOptimizationFiles,
+
+    /// <summary>
+    /// Windows Error Reporting reports and the crash dumps apps and Windows leave behind.
+    /// </summary>
+    ErrorReports,
+
+    /// <summary>
+    /// The account's thumbnail cache files, thumbcache_*.db, which Windows rebuilds.
+    /// </summary>
+    ThumbnailCache,
+
+    /// <summary>
+    /// The Recycle Bin of the account running Bastion, on every drive.
+    /// </summary>
+    RecycleBin,
+
+    /// <summary>
+    /// The cache folders of Edge, Chrome, Brave and Firefox. Never cookies, history,
+    /// passwords, sessions or site storage.
+    /// </summary>
+    BrowserCache
 }

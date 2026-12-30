@@ -26,7 +26,14 @@ namespace Bastion.Windows.Cleaning;
 ///
 /// The component store's cleanup, when the plan holds it, runs after every deletion. It
 /// is Windows' standard cleanup through DISM, never reset-base, and once started it is
-/// left to finish.
+/// left to finish. Windows' own Update Cleanup and Delivery Optimization cleanup run just
+/// before it; Bastion never deletes the folders they clean.
+///
+/// Error reports, crash dumps and thumbnail cache files are deleted only from the folders
+/// worked out again now. The Recycle Bin is emptied through Windows, and a browser cache
+/// folder is deleted only while its browser is closed, asked again now; both are review
+/// items. A temporary file another program has open is handed to Windows to delete at the
+/// next restart, when Bastion runs elevated, and reported as such rather than skipped.
 /// </summary>
 public sealed class CleanExecutor : ICleanExecutor
 {
@@ -48,10 +55,18 @@ public sealed class CleanExecutor : ICleanExecutor
     private readonly ExclusionResolver exclusionResolver;
     private readonly IComponentStoreCleaner componentStoreCleaner;
     private readonly IGitRepository gitRepository;
+    private readonly IWindowsCleanupRunner windowsCleanupRunner;
+    private readonly IRecycleBin recycleBin;
+    private readonly IRunningProcesses runningProcesses;
+    private readonly IRestartDeleter restartDeleter;
     #endregion
 
-    public CleanExecutor(IStorageLocationsProvider locationsProvider, INuGetLocator nuGetLocator, TimeProvider timeProvider, ExclusionResolver exclusionResolver, IComponentStoreCleaner componentStoreCleaner, IGitRepository gitRepository)
+    public CleanExecutor(IStorageLocationsProvider locationsProvider, INuGetLocator nuGetLocator, TimeProvider timeProvider, ExclusionResolver exclusionResolver, IComponentStoreCleaner componentStoreCleaner, IGitRepository gitRepository, IWindowsCleanupRunner windowsCleanupRunner, IRecycleBin recycleBin, IRunningProcesses runningProcesses, IRestartDeleter restartDeleter)
     {
+        this.windowsCleanupRunner = windowsCleanupRunner;
+        this.recycleBin = recycleBin;
+        this.runningProcesses = runningProcesses;
+        this.restartDeleter = restartDeleter;
         this.gitRepository = gitRepository;
         this.componentStoreCleaner = componentStoreCleaner;
         this.exclusionResolver = exclusionResolver;
@@ -73,7 +88,7 @@ public sealed class CleanExecutor : ICleanExecutor
 
         AllowedRoots roots = await GetAllowedRootsAsync(plan, cancellationToken);
         ExclusionList allExclusions = await exclusionResolver.ResolveAsync(plan.Exclusions.Concat(exclusions), cancellationToken);
-        HandleDeleter deleter = new HandleDeleter(roots.ProtectedFolders, allExclusions);
+        HandleDeleter deleter = new HandleDeleter(roots.ProtectedFolders, allExclusions, restartDeleter);
         List<CleanDeletion> deleted = [];
         List<CleanSkip> skipped = [];
         HashSet<string> untracked = await FindUntrackedAsync(plan.Items, allowReviewItems, cancellationToken);
@@ -105,13 +120,29 @@ public sealed class CleanExecutor : ICleanExecutor
                 continue;
             }
 
+            if (item.Kind == CleanItemKind.WindowsCleanupHandler)
+            {
+                await RunWindowsCleanupAsync(item, deleted, skipped, cancellationToken);
+                continue;
+            }
+
+            if (item.Kind == CleanItemKind.RecycleBinContents)
+            {
+                EmptyRecycleBin(item, deleted, skipped);
+                continue;
+            }
+
+            if (item.Kind == CleanItemKind.BrowserCacheFolder && IsBrowserOpen(item, roots, skipped))
+                continue;
+
             DeleteTarget target = new DeleteTarget
             {
                 Path = item.Path,
                 ResolvedRoot = resolvedRoot,
                 AgeReference = item.Kind == CleanItemKind.TemporaryEntry ? startedAt : null,
                 IsBuildOutput = item.Kind == CleanItemKind.BuildOutputFolder || item.Kind == CleanItemKind.UnverifiedBuildOutput,
-                RequiresBuildEvidence = item.Kind != CleanItemKind.UnverifiedBuildOutput
+                RequiresBuildEvidence = item.Kind != CleanItemKind.UnverifiedBuildOutput,
+                RemoveAtRestartWhenInUse = item.Kind == CleanItemKind.TemporaryEntry
             };
 
             CleanDeletion deletion = deleter.Delete(target, item.Kind, skipped);
@@ -145,6 +176,71 @@ public sealed class CleanExecutor : ICleanExecutor
 
         // DISM does not say how much it freed; its estimate from the scan stands for it.
         deleted.Add(new CleanDeletion { Path = item.Path, Kind = item.Kind, Removed = false, BytesFreed = item.SizeOnDisk });
+    }
+
+    /// <summary>
+    /// Runs Windows' own Disk Cleanup handler for the item's category. Nothing is started
+    /// once the clean has been cancelled; once started, it runs to the end.
+    /// </summary>
+    private async Task RunWindowsCleanupAsync(CleanPlanItem item, List<CleanDeletion> deleted, List<CleanSkip> skipped, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        string? handler = CleanRules.GetWindowsCleanupHandler(item.Category);
+
+        if (handler == null)
+        {
+            skipped.Add(new CleanSkip { Path = item.Path, Reason = CleanSkipReason.NotAllowed, Detail = "No Windows cleanup handles this item." });
+            return;
+        }
+
+        try
+        {
+            await windowsCleanupRunner.RunAsync(handler, CancellationToken.None);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException || exception is TimeoutException || exception is Win32Exception)
+        {
+            skipped.Add(new CleanSkip { Path = item.Path, Reason = CleanSkipReason.Failed, Detail = exception.Message });
+            return;
+        }
+
+        // Windows does not say how much it freed; the scan's measurement stands for it.
+        deleted.Add(new CleanDeletion { Path = item.Path, Kind = item.Kind, Removed = false, BytesFreed = item.SizeOnDisk });
+    }
+
+    private void EmptyRecycleBin(CleanPlanItem item, List<CleanDeletion> deleted, List<CleanSkip> skipped)
+    {
+        try
+        {
+            recycleBin.Empty();
+        }
+        catch (InvalidOperationException exception)
+        {
+            skipped.Add(new CleanSkip { Path = item.Path, Reason = CleanSkipReason.Failed, Detail = exception.Message });
+            return;
+        }
+
+        deleted.Add(new CleanDeletion { Path = item.Path, Kind = item.Kind, Removed = true, FileCount = item.FileCount, BytesFreed = item.SizeOnDisk });
+    }
+
+    /// <summary>
+    /// True, with the item skipped, when the browser that owns the cache folder is running
+    /// now or the folder is no longer one of its cache folders.
+    /// </summary>
+    private bool IsBrowserOpen(CleanPlanItem item, AllowedRoots roots, List<CleanSkip> skipped)
+    {
+        BrowserProfile? profile = roots.LocalAppData != null ? BrowserCacheRules.FindProfile(item.Path, roots.LocalAppData) : null;
+
+        if (profile == null)
+        {
+            skipped.Add(new CleanSkip { Path = item.Path, Reason = CleanSkipReason.NotAllowed, Detail = "Only cache folders of your browser profiles may be deleted." });
+            return true;
+        }
+
+        if (!runningProcesses.IsRunning(profile.ProcessName))
+            return false;
+
+        skipped.Add(new CleanSkip { Path = item.Path, Reason = CleanSkipReason.InUse, Detail = $"Close {profile.BrowserName} to clean its cache." });
+        return true;
     }
 
     /// <summary>
@@ -187,7 +283,25 @@ public sealed class CleanExecutor : ICleanExecutor
             temporaryFolders[StorageCategory.TemporaryFiles] = [currentUserTemp];
 
         string componentStore = StoragePath.Normalize(Path.Join(locations.WindowsDirectory, ComponentStoreFolderName));
-        return new AllowedRoots(temporaryFolders, httpCaches, globalPackages, locations.BuildRoots, new ProtectedStoragePolicy(locations).Folders, StoragePath.Normalize(locations.WindowsDirectory), componentStore);
+        List<string> disposableFolders = [.. CleanRules.GetErrorReportFolders(locations), .. CleanRules.GetCrashDumpFolders(locations)];
+        Dictionary<StorageCategory, string> windowsCleanupFolders = new Dictionary<StorageCategory, string>();
+
+        foreach (StorageCategory category in Enum.GetValues<StorageCategory>())
+        {
+            string? folder = CleanRules.GetWindowsCleanupFolder(category, locations);
+
+            if (folder != null)
+                windowsCleanupFolders[category] = folder;
+        }
+
+        return new AllowedRoots(temporaryFolders, httpCaches, globalPackages, locations.BuildRoots, new ProtectedStoragePolicy(locations).Folders, StoragePath.Normalize(locations.WindowsDirectory), componentStore)
+        {
+            ErrorReportFolders = disposableFolders,
+            ThumbnailCacheFolder = CleanRules.GetThumbnailCacheFolder(locations),
+            WindowsCleanupFolders = windowsCleanupFolders,
+            RecycleBin = CleanRules.GetRecycleBinPath(locations),
+            LocalAppData = CleanRules.GetCurrentUserLocalAppData(locations)
+        };
     }
     #endregion
 
@@ -248,6 +362,33 @@ public sealed class CleanExecutor : ICleanExecutor
 
                 return "Component cleanup applies only to the Windows component store.";
 
+            case CleanItemKind.WindowsCleanupHandler:
+                if (roots.WindowsCleanupFolders.TryGetValue(item.Category, out string? cleanupFolder) && string.Equals(path, cleanupFolder, StringComparison.OrdinalIgnoreCase))
+                    return null;
+
+                return "Windows' own cleanup applies only to the Windows Update download folder and the Delivery Optimization cache.";
+
+            case CleanItemKind.DisposableEntry:
+                if (item.Category == StorageCategory.ErrorReports && roots.ErrorReportFolders.Contains(root, StringComparer.OrdinalIgnoreCase))
+                    return null;
+
+                if (item.Category == StorageCategory.ThumbnailCache && string.Equals(root, roots.ThumbnailCacheFolder, StringComparison.OrdinalIgnoreCase) && !item.IsFolder && CleanRules.IsThumbnailCacheFile(Path.GetFileName(path)))
+                    return null;
+
+                return "Only entries of the error report and crash dump folders, and thumbcache files of your thumbnail cache, may be deleted.";
+
+            case CleanItemKind.RecycleBinContents:
+                if (item.Category == StorageCategory.RecycleBin && string.Equals(path, roots.RecycleBin, StringComparison.OrdinalIgnoreCase))
+                    return null;
+
+                return "Only the Recycle Bin itself may be emptied.";
+
+            case CleanItemKind.BrowserCacheFolder:
+                if (item.Category == StorageCategory.BrowserCache && roots.LocalAppData != null && BrowserCacheRules.FindProfile(path, roots.LocalAppData) != null)
+                    return null;
+
+                return "Only cache folders of your browser profiles may be deleted.";
+
             case CleanItemKind.CacheEntry:
                 if (item.Category == StorageCategory.NuGetCache && roots.HttpCaches.Contains(root, StringComparer.OrdinalIgnoreCase))
                     return null;
@@ -280,12 +421,14 @@ public sealed class CleanExecutor : ICleanExecutor
     /// <summary>
     /// Puts obj folders after every other deletion, so a bin folder is judged while the obj
     /// folder that proves it is still there, whatever order the plan file lists them in.
-    /// The component store's cleanup comes last of all.
+    /// Windows' own cleanup handlers come after them, and the component store's cleanup last
+    /// of all.
     /// </summary>
     private static IEnumerable<CleanPlanItem> InDeletionOrder(IReadOnlyList<CleanPlanItem> items)
     {
         return items
             .OrderBy(item => item.Kind == CleanItemKind.ComponentStoreCleanup)
+            .ThenBy(item => item.Kind == CleanItemKind.WindowsCleanupHandler)
             .ThenBy(item => (item.Kind == CleanItemKind.BuildOutputFolder || item.Kind == CleanItemKind.UnverifiedBuildOutput) && string.Equals(Path.GetFileName(Path.TrimEndingDirectorySeparator(item.Path)), "obj", StringComparison.OrdinalIgnoreCase));
     }
 
@@ -308,5 +451,16 @@ public sealed class CleanExecutor : ICleanExecutor
     }
     #endregion
 
-    private sealed record AllowedRoots(IReadOnlyDictionary<StorageCategory, IReadOnlyList<string>> TemporaryFolders, IReadOnlyList<string> HttpCaches, IReadOnlyList<string> GlobalPackages, IReadOnlyList<string> BuildRoots, IReadOnlyList<ProtectedFolder> ProtectedFolders, string WindowsDirectory, string ComponentStore);
+    private sealed record AllowedRoots(IReadOnlyDictionary<StorageCategory, IReadOnlyList<string>> TemporaryFolders, IReadOnlyList<string> HttpCaches, IReadOnlyList<string> GlobalPackages, IReadOnlyList<string> BuildRoots, IReadOnlyList<ProtectedFolder> ProtectedFolders, string WindowsDirectory, string ComponentStore)
+    {
+        public IReadOnlyList<string> ErrorReportFolders { get; init; } = [];
+
+        public string? ThumbnailCacheFolder { get; init; }
+
+        public Dictionary<StorageCategory, string> WindowsCleanupFolders { get; init; } = [];
+
+        public string RecycleBin { get; init; } = string.Empty;
+
+        public string? LocalAppData { get; init; }
+    }
 }

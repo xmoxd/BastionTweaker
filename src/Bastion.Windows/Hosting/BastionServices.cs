@@ -108,6 +108,14 @@ public static class BastionServices
         services.AddSingleton<IStorageDetector, VirtualMachineDetector>();
         services.AddSingleton<IStorageDetector, GameInstallDetector>();
         services.AddSingleton<IStorageDetector, ProtectedFolderDetector>();
+        services.TryAddSingleton<IRecycleBin, ShellRecycleBin>();
+        services.TryAddSingleton<IRunningProcesses, RunningProcesses>();
+        services.AddSingleton<IStorageDetector, WindowsUpdateLeftoversDetector>();
+        services.AddSingleton<IStorageDetector, DeliveryOptimizationDetector>();
+        services.AddSingleton<IStorageDetector, ErrorReportsDetector>();
+        services.AddSingleton<IStorageDetector, ThumbnailCacheDetector>();
+        services.AddSingleton<IStorageDetector, RecycleBinDetector>();
+        services.AddSingleton<IStorageDetector, BrowserCacheDetector>();
         services.AddSingleton<StorageScanner>();
         return services;
     }
@@ -124,6 +132,9 @@ public static class BastionServices
         services.AddSingleton<ICleanPlanStore, CleanPlanStore>();
         services.AddSingleton<IComponentStoreMeasurementStore, ComponentStoreMeasurementStore>();
         services.AddSingleton<ICleanPlanner, CleanPlanner>();
+        services.TryAddSingleton<IRegistryAccess, WindowsRegistryAccess>();
+        services.TryAddSingleton<IWindowsCleanupRunner, CleanManagerRunner>();
+        services.TryAddSingleton<IRestartDeleter, RestartDeleteScheduler>();
         services.AddSingleton<ICleanExecutor, CleanExecutor>();
         services.AddSingleton<ICleanJournal, CleanJournal>();
         services.AddSingleton<IExclusionStore, ExclusionStore>();

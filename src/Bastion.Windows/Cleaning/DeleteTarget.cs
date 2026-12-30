@@ -35,5 +35,12 @@ public sealed class DeleteTarget
     /// only for a folder a person ticked knowing Bastion could not confirm it.
     /// </summary>
     public bool RequiresBuildEvidence { get; init; } = true;
+
+    /// <summary>
+    /// When true, a file another program has open is handed to Windows to delete at the
+    /// next restart, once it passes every rule a deletion would, instead of being skipped.
+    /// Only temporary files are.
+    /// </summary>
+    public bool RemoveAtRestartWhenInUse { get; init; }
     #endregion
 }

@@ -170,6 +170,38 @@
     <value>This location is inside, or contains, a folder Windows needs. Bastion will not clean it.</value>
     <comment>Explanation for a finding the protected-folder rule blocked.</comment>
   </data>
+  <data name="Storage_Update_Leftovers" xml:space="preserve">
+    <value>Update files Windows no longer needs. Bastion runs Windows' own Update Cleanup, as Disk Cleanup does, and never deletes the SoftwareDistribution folder itself.</value>
+    <comment>Explanation for Windows Update leftovers.</comment>
+  </data>
+  <data name="Storage_Update_DeliveryOptimization" xml:space="preserve">
+    <value>Update parts Windows keeps to share with other PCs. Bastion runs Windows' own Delivery Optimization cleanup to remove them.</value>
+    <comment>Explanation for Delivery Optimization files.</comment>
+  </data>
+  <data name="Storage_ErrorReports_Reports" xml:space="preserve">
+    <value>Reports saved when apps or Windows stopped responding. Windows does not need them once they are sent.</value>
+    <comment>Explanation for an error report folder.</comment>
+  </data>
+  <data name="Storage_ErrorReports_CrashDumps" xml:space="preserve">
+    <value>Crash dumps saved when an app or Windows crashed. Only someone looking into that crash needs them.</value>
+    <comment>Explanation for a crash dump folder.</comment>
+  </data>
+  <data name="Storage_ThumbnailCache" xml:space="preserve">
+    <value>Picture previews File Explorer keeps. Windows makes them again when needed; files in use are left alone.</value>
+    <comment>Explanation for the thumbnail cache.</comment>
+  </data>
+  <data name="Storage_RecycleBin" xml:space="preserve">
+    <value>Files you deleted, kept in the Recycle Bin on every drive. Emptying it removes them for good.</value>
+    <comment>Explanation for the Recycle Bin.</comment>
+  </data>
+  <data name="Storage_Browser_Cache" xml:space="preserve">
+    <value>A browser's cache of pages and pictures. Sign-ins, cookies, history, passwords and open tabs are kept.</value>
+    <comment>Explanation for a browser cache folder.</comment>
+  </data>
+  <data name="Storage_Browser_CacheBrowserOpen" xml:space="preserve">
+    <value>A browser's cache. Bastion cleans it only while the browser is closed.</value>
+    <comment>Explanation for a browser cache folder whose browser is open.</comment>
+  </data>
   <data name="NavHome.Content" xml:space="preserve">
     <value>Home</value>
     <comment>Navigation pane item for the Home page.</comment>
@@ -877,6 +909,126 @@
   <data name="Clean_Category_OtherUsersTemporaryFiles" xml:space="preserve">
     <value>other users' temporary files</value>
     <comment>Category inside Checking {0}.</comment>
+  </data>
+  <data name="Clean_Category_WindowsUpdateLeftovers" xml:space="preserve">
+    <value>Windows Update leftovers</value>
+    <comment>Category inside Checking {0}.</comment>
+  </data>
+  <data name="Clean_Category_DeliveryOptimizationFiles" xml:space="preserve">
+    <value>Delivery Optimization files</value>
+    <comment>Category inside Checking {0}.</comment>
+  </data>
+  <data name="Clean_Category_ErrorReports" xml:space="preserve">
+    <value>error reports and crash dumps</value>
+    <comment>Category inside Checking {0}.</comment>
+  </data>
+  <data name="Clean_Category_ThumbnailCache" xml:space="preserve">
+    <value>the thumbnail cache</value>
+    <comment>Category inside Checking {0}.</comment>
+  </data>
+  <data name="Clean_Category_RecycleBin" xml:space="preserve">
+    <value>the Recycle Bin</value>
+    <comment>Category inside Checking {0}.</comment>
+  </data>
+  <data name="Clean_Category_BrowserCache" xml:space="preserve">
+    <value>browser caches</value>
+    <comment>Category inside Checking {0}.</comment>
+  </data>
+  <data name="Clean_GroupWindowsUpdate" xml:space="preserve">
+    <value>Windows Update leftovers</value>
+    <comment>Group name. Figma: Redesign - Clean, more categories.</comment>
+  </data>
+  <data name="Clean_GroupWindowsUpdateCaption" xml:space="preserve">
+    <value>Removed with Windows' own cleanup, as Disk Cleanup does</value>
+    <comment>Group caption.</comment>
+  </data>
+  <data name="Clean_GroupDeliveryOptimization" xml:space="preserve">
+    <value>Delivery Optimization files</value>
+    <comment>Group name.</comment>
+  </data>
+  <data name="Clean_GroupDeliveryOptimizationCaption" xml:space="preserve">
+    <value>Update parts Windows keeps to share with other PCs</value>
+    <comment>Group caption.</comment>
+  </data>
+  <data name="Clean_GroupErrorReports" xml:space="preserve">
+    <value>Error reports and crash dumps</value>
+    <comment>Group name.</comment>
+  </data>
+  <data name="Clean_GroupErrorReportsCaption" xml:space="preserve">
+    <value>Saved when apps or Windows stopped responding</value>
+    <comment>Group caption.</comment>
+  </data>
+  <data name="Clean_GroupThumbnailCache" xml:space="preserve">
+    <value>Thumbnail cache</value>
+    <comment>Group name.</comment>
+  </data>
+  <data name="Clean_GroupThumbnailCacheCaption" xml:space="preserve">
+    <value>Picture previews; Windows makes them again when needed</value>
+    <comment>Group caption.</comment>
+  </data>
+  <data name="Clean_GroupRecycleBin" xml:space="preserve">
+    <value>Recycle Bin</value>
+    <comment>Group name.</comment>
+  </data>
+  <data name="Clean_GroupRecycleBinCaption" xml:space="preserve">
+    <value>Deleted files on every drive; emptied only when you tick it</value>
+    <comment>Group caption.</comment>
+  </data>
+  <data name="Clean_GroupBrowserCaches" xml:space="preserve">
+    <value>Browser caches</value>
+    <comment>Group name.</comment>
+  </data>
+  <data name="Clean_GroupBrowserCachesCaption" xml:space="preserve">
+    <value>Only the cache; sign-ins, history and passwords are kept</value>
+    <comment>Group caption.</comment>
+  </data>
+  <data name="Clean_Reason_WindowsCleanup" xml:space="preserve">
+    <value>Removed by Windows' own cleanup</value>
+    <comment>Why an item is safe to clean.</comment>
+  </data>
+  <data name="Clean_Reason_ErrorReportEntry" xml:space="preserve">
+    <value>Error report or crash dump</value>
+    <comment>Why an item is safe to clean.</comment>
+  </data>
+  <data name="Clean_Reason_ThumbnailCacheFile" xml:space="preserve">
+    <value>Picture previews; Windows makes them again</value>
+    <comment>Why an item is safe to clean.</comment>
+  </data>
+  <data name="Clean_Reason_RecycleBin" xml:space="preserve">
+    <value>Deleted files; emptying the Recycle Bin removes them for good</value>
+    <comment>Why an item needs review.</comment>
+  </data>
+  <data name="Clean_Reason_BrowserCache" xml:space="preserve">
+    <value>Cache of {0}; sign-ins, history and passwords are kept</value>
+    <comment>Why a folder needs review. {0} is the browser, such as 'Microsoft Edge'.</comment>
+  </data>
+  <data name="Clean_Reason_BrowserOpen" xml:space="preserve">
+    <value>Close {0} to clean its cache</value>
+    <comment>Why a browser cache cannot be ticked. {0} is the browser, such as 'Microsoft Edge'.</comment>
+  </data>
+  <data name="Clean_Skip_RemovedAtRestart" xml:space="preserve">
+    <value>Will be removed when Windows restarts</value>
+    <comment>Why an item was left in place for now: it was in use and Windows deletes it at the next restart.</comment>
+  </data>
+  <data name="Clean_SkippedBecause_RemovedAtRestart" xml:space="preserve">
+    <value>will be removed when Windows restarts</value>
+    <comment>What happens to several items that were in use.</comment>
+  </data>
+  <data name="Clean_SkippedBecause_RemovedAtRestart_One" xml:space="preserve">
+    <value>will be removed when Windows restarts</value>
+    <comment>What happens to one item that was in use.</comment>
+  </data>
+  <data name="Clean_FinishedRemovedAtRestart" xml:space="preserve">
+    <value>{0} in use will be removed when Windows restarts.</value>
+    <comment>Added to the result line after a clean. {0} is the count with its noun, such as '12 temporary files'.</comment>
+  </data>
+  <data name="Clean_ConfirmEmpty" xml:space="preserve">
+    <value>Empty</value>
+    <comment>Confirmation verb before the Recycle Bin line.</comment>
+  </data>
+  <data name="Clean_ConfirmWindowsCleanup" xml:space="preserve">
+    <value>Windows' own cleanup of {0}</value>
+    <comment>Confirmation line. {0} is a group name, such as 'Windows Update leftovers'.</comment>
   </data>
   <data name="Clean_CleaningDetailComponentStore" xml:space="preserve">
     <value>Deleting build output, NuGet cache and temporary files, then cleaning up the component store. This can take several minutes.</value>

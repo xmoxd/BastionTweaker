@@ -36,5 +36,13 @@ public static class StorageExplanationKeys
     public const string ProtectedPackageCache = "Storage_Protected_PackageCache";
     public const string ProtectedComponentStore = "Storage_Protected_ComponentStore";
     public const string ProtectedOverlap = "Storage_Protected_Overlap";
+    public const string WindowsUpdateLeftovers = "Storage_Update_Leftovers";
+    public const string DeliveryOptimization = "Storage_Update_DeliveryOptimization";
+    public const string ErrorReports = "Storage_ErrorReports_Reports";
+    public const string CrashDumps = "Storage_ErrorReports_CrashDumps";
+    public const string ThumbnailCache = "Storage_ThumbnailCache";
+    public const string RecycleBin = "Storage_RecycleBin";
+    public const string BrowserCache = "Storage_Browser_Cache";
+    public const string BrowserCacheBrowserOpen = "Storage_Browser_CacheBrowserOpen";
     #endregion
 }

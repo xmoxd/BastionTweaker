@@ -13,6 +13,22 @@ public static class CleanRules
     #region Constants
     private const string TempFolderName = "Temp";
     private const string DefaultLocalAppData = @"AppData\Local";
+    private const string UpdateDownloadFolder = @"SoftwareDistribution\Download";
+    private const string DeliveryOptimizationCacheFolder = @"ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache";
+    private const string ThumbnailCacheFolder = @"Microsoft\Windows\Explorer";
+    private const string ThumbnailCachePrefix = "thumbcache_";
+    private const string ThumbnailCacheExtension = ".db";
+    private const string RecycleBinFolderName = "$Recycle.Bin";
+
+    /// <summary>
+    /// The Disk Cleanup handler that removes Windows Update leftovers.
+    /// </summary>
+    public const string UpdateCleanupHandler = "Update Cleanup";
+
+    /// <summary>
+    /// The Disk Cleanup handler that removes Delivery Optimization files.
+    /// </summary>
+    public const string DeliveryOptimizationHandler = "Delivery Optimization Files";
     #endregion
 
     #region Static Fields
@@ -40,13 +56,132 @@ public static class CleanRules
     /// </summary>
     public static string? GetCurrentUserTempFolder(StorageLocations locations)
     {
+        string? localAppData = GetCurrentUserLocalAppData(locations);
+
+        if (localAppData == null)
+            return null;
+
+        return StoragePath.Normalize(Path.Join(localAppData, TempFolderName));
+    }
+
+    /// <summary>
+    /// The local application data folder of the account running Bastion, or null when that
+    /// account's profile is unknown.
+    /// </summary>
+    public static string? GetCurrentUserLocalAppData(StorageLocations locations)
+    {
         if (string.IsNullOrEmpty(locations.CurrentUserProfilePath))
             return null;
 
         string profilePath = StoragePath.Normalize(locations.CurrentUserProfilePath);
         UserProfileLocation? profile = locations.UserProfiles.FirstOrDefault(candidate => string.Equals(StoragePath.Normalize(candidate.ProfilePath), profilePath, StringComparison.OrdinalIgnoreCase));
-        string localAppData = profile != null ? profile.LocalAppDataPath : Path.Join(profilePath, DefaultLocalAppData);
-        return StoragePath.Normalize(Path.Join(localAppData, TempFolderName));
+        return StoragePath.Normalize(profile != null ? profile.LocalAppDataPath : Path.Join(profilePath, DefaultLocalAppData));
+    }
+
+    /// <summary>
+    /// The folder Windows Update downloads into, measured to size its leftovers. Bastion
+    /// never deletes it; Windows' Update Cleanup does.
+    /// </summary>
+    public static string GetWindowsUpdateDownloadFolder(StorageLocations locations)
+    {
+        return StoragePath.Normalize(Path.Join(locations.WindowsDirectory, UpdateDownloadFolder));
+    }
+
+    /// <summary>
+    /// The Delivery Optimization cache, measured to size it. Bastion never deletes it;
+    /// Windows' Delivery Optimization cleanup does.
+    /// </summary>
+    public static string GetDeliveryOptimizationCacheFolder(StorageLocations locations)
+    {
+        return StoragePath.Normalize(Path.Join(locations.WindowsDirectory, DeliveryOptimizationCacheFolder));
+    }
+
+    /// <summary>
+    /// The folder each Windows cleanup handler is sized by, keyed by its category.
+    /// </summary>
+    public static string? GetWindowsCleanupFolder(StorageCategory category, StorageLocations locations)
+    {
+        return category switch
+        {
+            StorageCategory.WindowsUpdateLeftovers => GetWindowsUpdateDownloadFolder(locations),
+            StorageCategory.DeliveryOptimizationFiles => GetDeliveryOptimizationCacheFolder(locations),
+            _ => null
+        };
+    }
+
+    /// <summary>
+    /// The Disk Cleanup handler that cleans a category, or null for a category Bastion
+    /// cleans itself.
+    /// </summary>
+    public static string? GetWindowsCleanupHandler(StorageCategory category)
+    {
+        return category switch
+        {
+            StorageCategory.WindowsUpdateLeftovers => UpdateCleanupHandler,
+            StorageCategory.DeliveryOptimizationFiles => DeliveryOptimizationHandler,
+            _ => null
+        };
+    }
+
+    /// <summary>
+    /// The Windows Error Reporting folders a clean may empty: the shared report archive and
+    /// queue, and the current account's own reports.
+    /// </summary>
+    public static IReadOnlyList<string> GetErrorReportFolders(StorageLocations locations)
+    {
+        List<string?> folders =
+        [
+            Path.Join(locations.ProgramData, @"Microsoft\Windows\WER\ReportArchive"),
+            Path.Join(locations.ProgramData, @"Microsoft\Windows\WER\ReportQueue")
+        ];
+        string? localAppData = GetCurrentUserLocalAppData(locations);
+
+        if (localAppData != null)
+            folders.Add(Path.Join(localAppData, @"Microsoft\Windows\WER"));
+
+        return StoragePath.DistinctPaths(folders);
+    }
+
+    /// <summary>
+    /// The crash dump folders a clean may empty: the current account's CrashDumps and
+    /// Windows\Minidump.
+    /// </summary>
+    public static IReadOnlyList<string> GetCrashDumpFolders(StorageLocations locations)
+    {
+        List<string?> folders = [Path.Join(locations.WindowsDirectory, "Minidump")];
+        string? localAppData = GetCurrentUserLocalAppData(locations);
+
+        if (localAppData != null)
+            folders.Add(Path.Join(localAppData, "CrashDumps"));
+
+        return StoragePath.DistinctPaths(folders);
+    }
+
+    /// <summary>
+    /// The folder holding the current account's thumbnail cache, or null when that
+    /// account's profile is unknown.
+    /// </summary>
+    public static string? GetThumbnailCacheFolder(StorageLocations locations)
+    {
+        string? localAppData = GetCurrentUserLocalAppData(locations);
+        return localAppData != null ? StoragePath.Normalize(Path.Join(localAppData, ThumbnailCacheFolder)) : null;
+    }
+
+    /// <summary>
+    /// True for a thumbnail cache file, thumbcache_*.db. The icon cache is never one.
+    /// </summary>
+    public static bool IsThumbnailCacheFile(string fileName)
+    {
+        return fileName.StartsWith(ThumbnailCachePrefix, StringComparison.OrdinalIgnoreCase) && fileName.EndsWith(ThumbnailCacheExtension, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// The path that stands for the Recycle Bin, the $Recycle.Bin folder of the system
+    /// drive. The bin is emptied through Windows, never by deleting this folder.
+    /// </summary>
+    public static string GetRecycleBinPath(StorageLocations locations)
+    {
+        return StoragePath.Normalize(Path.Join(locations.SystemDrive, RecycleBinFolderName));
     }
 
     /// <summary>
@@ -100,7 +235,7 @@ public static class CleanRules
     /// </summary>
     public static bool IsReviewKind(CleanItemKind kind)
     {
-        return kind == CleanItemKind.PackageVersion || kind == CleanItemKind.UnverifiedBuildOutput;
+        return kind == CleanItemKind.PackageVersion || kind == CleanItemKind.UnverifiedBuildOutput || kind == CleanItemKind.RecycleBinContents || kind == CleanItemKind.BrowserCacheFolder;
     }
 
     /// <summary>
