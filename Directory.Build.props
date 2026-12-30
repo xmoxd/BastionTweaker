@@ -1,7 +1,7 @@
 <Project>
 
   <PropertyGroup Label="Versioning">
-    <Version>0.9.0</Version>
+    <Version>0.10.0</Version>
     <Product>Bastion</Product>
     <Authors>xmoxd</Authors>
     <Copyright>Copyright (c) 2026 xmoxd</Copyright>

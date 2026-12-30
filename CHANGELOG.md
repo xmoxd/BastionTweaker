@@ -2,6 +2,17 @@
 
 All notable changes to Bastion Tweaker. Versions follow Semantic Versioning, and each release lists what is new, improved and fixed.
 
+## 0.10.0 - 2026-12-30
+
+Bastion Tweaker 0.10.0: a preview before subscriptions are imported, and readable colours.
+### New
+- Import opens a preview where missing amounts and due dates are filled in first.
+- Rows copied from Excel or Google Sheets can be pasted into the import.
+- A template with one example row can be downloaded from the import or the more menu.
+### Fixed
+- The navigation badge shows white text on a dark accent instead of black.
+- Link-style buttons use the text colour instead of the accent.
+
 ## 0.9.0 - 2026-12-30
 
 Bastion Tweaker 0.9.0: six more places to clean, with the same measuring and review as before.
