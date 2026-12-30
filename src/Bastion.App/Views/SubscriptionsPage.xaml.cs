@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
+using Bastion.Presentation.Constants;
 using Bastion.Presentation.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -72,6 +73,8 @@ public sealed partial class SubscriptionsPage : Page
 
         if (e.Parameter is Guid id)
             ViewModel.OpenSubscription(id);
+        else if (e.Parameter is string request && string.Equals(request, NavigationParameters.AddSubscription, StringComparison.Ordinal))
+            ViewModel.AddCommand.Execute(null);
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)

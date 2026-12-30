@@ -40,6 +40,7 @@ public sealed class SubscriptionsPageTests : IDisposable
     private readonly ScriptedDialogService dialogs = new ScriptedDialogService();
     private readonly RecordingShellLauncher shell = new RecordingShellLauncher();
     private readonly MemoryTextClipboard clipboard = new MemoryTextClipboard();
+    private readonly FixedHomeRegion region = new FixedHomeRegion();
     private readonly IDataResetLog resets = TestResets.SetAside();
     private readonly ProtectedSubscriptionStore store;
     private readonly ProtectedPersonalJournal journal;
@@ -206,12 +207,32 @@ public sealed class SubscriptionsPageTests : IDisposable
         rate.RateText = "0.92";
         Assert.True(await page.SaveHomeCurrencyAsync());
 
-        Assert.Equal("and 12.99 USD · 48.21 EUR in all", page.MonthlyDetail);
+        Assert.Equal(("48.21 EUR", "Includes 12.99 USD at 0.92"), (page.MonthlyText, page.MonthlyDetail));
         Assert.Equal("In EUR, using the rate you entered: 1 USD = 0.92 EUR.", page.CategoryNote);
         Assert.Equal([("News", "28.26 EUR"), ("Entertainment", "11.95 EUR"), ("Health and fitness", "8.00 EUR")], page.CategorySpend.Select(bar => (bar.Name, bar.AmountText)));
         Assert.Equal("48.21 EUR", page.CategoryTotal);
         SubscriptionBook saved = store.Load(out _)!;
         Assert.Equal(("EUR", 0.92m), (saved.HomeCurrency, saved.Rates["USD"]));
+    }
+
+    [Fact]
+    public async Task TotalsAreInTheWindowsRegionsCurrencyWithItsFixedRateAsync()
+    {
+        region.Currency = "AED";
+        Seed(Contoso(), Contoso() with { Id = new Guid("44444444-4444-4444-4444-444444444444"), Name = "Northwind Music", Amount = 29.00m, Currency = "AED", NextDue = new DateOnly(2026, 12, 23), AnchorDay = 23 });
+        SubscriptionsViewModel page = await LoadedAsync();
+
+        Assert.Equal(("76.71 AED", "Includes 12.99 USD at 3.6725"), (page.MonthlyText, page.MonthlyDetail));
+        Assert.Equal(("2 renewals", "76.71 AED"), (page.DueSoonText, page.DueSoonDetail));
+
+        page.PrepareHomeCurrency();
+        Assert.Equal(("AED", true), (page.HomeCurrency, page.HomeEnabled));
+        Assert.Equal("3.6725", Assert.Single(page.Rates).RateText);
+
+        page.HomeEnabled = false;
+        Assert.True(await page.SaveHomeCurrencyAsync());
+        Assert.Equal(("29.00 AED", "and 12.99 USD"), (page.MonthlyText, page.MonthlyDetail));
+        Assert.True(store.Load(out _)!.KeepCurrenciesApart);
     }
 
     [Fact]
@@ -413,7 +434,7 @@ public sealed class SubscriptionsPageTests : IDisposable
     #region Private Methods
     private SubscriptionsViewModel Page()
     {
-        return new SubscriptionsViewModel(store, reminders, journal, shell, picker, clipboard, dialogs, vault, new ResourceFileStrings(), time);
+        return new SubscriptionsViewModel(store, reminders, journal, shell, picker, clipboard, dialogs, vault, region, new ResourceFileStrings(), time);
     }
 
     private async Task<SubscriptionsViewModel> LoadedAsync()

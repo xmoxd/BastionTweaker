@@ -29,6 +29,7 @@ public sealed partial class HealthViewModel : ObservableObject
     private const string AppsGlyph = "\uE7B5";
     private const string SpaceGlyph = "\uEDA2";
     private const string DefaultSystemDrive = "C:";
+    private const double HighMemoryPercent = 85;
     #endregion
 
     #region Fields
@@ -82,6 +83,45 @@ public sealed partial class HealthViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string LatestHeader { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Home's memory tile: the memory in use when idle, its share of the PC's memory and
+    /// whether that share is high.
+    /// </summary>
+    [ObservableProperty]
+    public partial string MemoryValue { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial double MemoryPercent { get; set; }
+
+    [ObservableProperty]
+    public partial string MemoryFoot { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMemoryNormal))]
+    public partial bool IsMemoryHigh { get; set; }
+
+    /// <summary>
+    /// Home's startup tile: how many startup apps were turned on at the latest snapshot.
+    /// </summary>
+    [ObservableProperty]
+    public partial string StartupAppsValue { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string SinceText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string SnapshotsText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The measure Home's trend chart shows: free space, memory, processes, startup apps or
+    /// start-up time, in that order.
+    /// </summary>
+    [ObservableProperty]
+    public partial int TrendIndex { get; set; }
+
+    [ObservableProperty]
+    public partial HealthTile? SelectedTrend { get; set; }
     #endregion
 
     #region Properties
@@ -90,6 +130,14 @@ public sealed partial class HealthViewModel : ObservableObject
         get
         {
             return HasRead && !IsLoading;
+        }
+    }
+
+    public bool IsMemoryNormal
+    {
+        get
+        {
+            return !IsMemoryHigh;
         }
     }
 
@@ -171,6 +219,8 @@ public sealed partial class HealthViewModel : ObservableObject
         Snapshots.Clear();
         foreach (HealthSnapshot snapshot in Enumerable.Reverse(ordered).Take(MaximumRows))
             Snapshots.Add(new HealthSnapshotRow(DescribeRowTime(snapshot.TakenAt), DescribeCause(snapshot)));
+
+        ShowDashboard(ordered, first, latest);
     }
     #endregion
 
@@ -486,9 +536,59 @@ public sealed partial class HealthViewModel : ObservableObject
         return DaysAgo(time) == 0;
     }
 
+    /// <summary>
+    /// The values Home's dashboard shows from the snapshots.
+    /// </summary>
+    private void ShowDashboard(List<HealthSnapshot> ordered, HealthSnapshot? first, HealthSnapshot? latest)
+    {
+        HealthTrendPoint? memory = HealthTrends.Latest(ordered, HealthMeasure.IdleMemory);
+        long? totalMemory = latest?.TotalMemoryBytes;
+
+        if (memory != null && totalMemory != null && totalMemory.Value > 0)
+        {
+            double percent = memory.Value * 100d / totalMemory.Value;
+            MemoryValue = FormatGigabytes(memory.Value);
+            MemoryPercent = percent;
+            MemoryFoot = formatter.Format(StringKeys.HomeMemoryFoot, Math.Round(percent), FormatGigabytes(totalMemory.Value));
+            IsMemoryHigh = percent >= HighMemoryPercent;
+        }
+        else
+        {
+            MemoryValue = formatter.GetString(StringKeys.HealthValueMissing);
+            MemoryPercent = 0;
+            MemoryFoot = MemoryTile?.NoteText ?? string.Empty;
+            IsMemoryHigh = false;
+        }
+
+        HealthTrendPoint? apps = HealthTrends.Latest(ordered, HealthMeasure.StartupApps);
+        StartupAppsValue = apps == null ? formatter.GetString(StringKeys.HealthValueMissing) : DisplayFormatter.FormatNumber((long)Math.Round(apps.Value));
+        SinceText = first == null ? formatter.GetString(StringKeys.HomeTrendsNone) : formatter.Format(StringKeys.HomeTrendsSince, FormatDayMonth(first.TakenAt));
+        SnapshotsText = formatter.FormatCount(ordered.Count, StringKeys.HomeSnapshotsOne, StringKeys.HomeSnapshots);
+        SelectedTrend = TrendAt(TrendIndex);
+    }
+
+    private HealthTile? TrendAt(int index)
+    {
+        return index switch
+        {
+            1 => MemoryTile,
+            2 => ProcessesTile,
+            3 => AppsTile,
+            4 => StartupTile,
+            _ => SpaceTile
+        };
+    }
+
     private void Reload()
     {
         _ = LoadAsync(CancellationToken.None);
+    }
+    #endregion
+
+    #region Partial Methods
+    partial void OnTrendIndexChanged(int value)
+    {
+        SelectedTrend = TrendAt(value);
     }
     #endregion
 

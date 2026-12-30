@@ -14,6 +14,18 @@ public sealed class HomeReminderRowViewModel
 
     public ReminderTone Tone { get; }
 
+    /// <summary>
+    /// The first letter of the title, shown in the round badge before it.
+    /// </summary>
+    public string Initial
+    {
+        get
+        {
+            string trimmed = Title.TrimStart();
+            return trimmed.Length == 0 ? string.Empty : char.ToUpper(trimmed[0], System.Globalization.CultureInfo.CurrentCulture).ToString();
+        }
+    }
+
     public bool IsPlain
     {
         get

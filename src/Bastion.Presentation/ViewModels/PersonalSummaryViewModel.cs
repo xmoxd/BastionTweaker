@@ -9,7 +9,8 @@ using CommunityToolkit.Mvvm.Input;
 namespace Bastion.Presentation.ViewModels;
 
 /// <summary>
-/// Home's "Due soon" and "Expiring soon" cards. Subscriptions due within 7 days come from the
+/// Home's "Coming up" card: the monthly total of the active subscriptions, in the home
+/// currency when every rate is known, then what is due soon and what expires soon. Subscriptions due within 7 days come from the
 /// subscriptions page; vault items come with their titles only while the vault is open, and as
 /// a count while it is locked, since the titles are encrypted.
 /// </summary>
@@ -37,6 +38,15 @@ public sealed partial class PersonalSummaryViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string LockedExpiringText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string MonthlyTotalText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string MonthlyTotalDetail { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool HasSubscriptions { get; set; }
     #endregion
 
     #region Properties
@@ -57,6 +67,25 @@ public sealed partial class PersonalSummaryViewModel : ObservableObject
         get
         {
             return HasDueSoon || HasExpiring;
+        }
+    }
+
+    /// <summary>
+    /// The card shows while there is a subscription or something due or expiring.
+    /// </summary>
+    public bool HasComingUp
+    {
+        get
+        {
+            return HasSubscriptions || HasAnyCard;
+        }
+    }
+
+    public bool HasNothingDue
+    {
+        get
+        {
+            return HasSubscriptions && !HasDueSoon;
         }
     }
     #endregion
@@ -80,6 +109,10 @@ public sealed partial class PersonalSummaryViewModel : ObservableObject
             DueSoon.Add(new HomeReminderRowViewModel(title, when, isTrial ? ReminderTone.Caution : ReminderTone.Plain));
 
         HasDueSoon = DueSoon.Count > 0;
+        int active = subscriptions.ActiveCount;
+        HasSubscriptions = active > 0;
+        MonthlyTotalText = HasSubscriptions ? subscriptions.MonthlyText : string.Empty;
+        MonthlyTotalDetail = HasSubscriptions ? formatter.FormatCount(active, StringKeys.HomeMonthlyForOne, StringKeys.HomeMonthlyFor) : string.Empty;
         ExpiringSoon.Clear();
         (IReadOnlyList<(string Title, DateTimeOffset ExpiresAt)> items, int count) = vault.ExpiringSoon();
         DateTimeOffset now = timeProvider.GetUtcNow();
@@ -90,6 +123,8 @@ public sealed partial class PersonalSummaryViewModel : ObservableObject
         LockedExpiringText = items.Count == 0 && count > 0 ? formatter.FormatPlural(count, StringKeys.HomeVaultLockedExpiringOne, StringKeys.HomeVaultLockedExpiring, count) : string.Empty;
         HasExpiring = ExpiringSoon.Count > 0 || count > 0;
         OnPropertyChanged(nameof(HasAnyCard));
+        OnPropertyChanged(nameof(HasComingUp));
+        OnPropertyChanged(nameof(HasNothingDue));
     }
     #endregion
 
@@ -127,11 +162,20 @@ public sealed partial class PersonalSummaryViewModel : ObservableObject
     partial void OnHasDueSoonChanged(bool value)
     {
         OnPropertyChanged(nameof(HasAnyCard));
+        OnPropertyChanged(nameof(HasComingUp));
+        OnPropertyChanged(nameof(HasNothingDue));
+    }
+
+    partial void OnHasSubscriptionsChanged(bool value)
+    {
+        OnPropertyChanged(nameof(HasComingUp));
+        OnPropertyChanged(nameof(HasNothingDue));
     }
 
     partial void OnHasExpiringChanged(bool value)
     {
         OnPropertyChanged(nameof(HasAnyCard));
+        OnPropertyChanged(nameof(HasComingUp));
     }
     #endregion
 }

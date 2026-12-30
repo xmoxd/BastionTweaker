@@ -7978,4 +7978,232 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <value>Built-in Windows apps · registered again for your account</value>
     <comment>History detail for a restored built-in app</comment>
   </data>
+  <data name="Home_ActionCleanTitle" xml:space="preserve">
+    <value>{0} can be cleaned</value>
+    <comment>Recommended line on Home. {0} is a size such as 4.1 GB.</comment>
+  </data>
+  <data name="Home_ActionCleanDetail" xml:space="preserve">
+    <value>Found by the scan on {0}</value>
+    <comment>Under the line above. {0} is a short date such as 17 Dec.</comment>
+  </data>
+  <data name="Home_ActionClean" xml:space="preserve">
+    <value>Clean</value>
+    <comment>Button on Home's Recommended line that opens Clean.</comment>
+  </data>
+  <data name="Home_ActionReview" xml:space="preserve">
+    <value>Review</value>
+    <comment>Button on a Recommended line that opens the page with the details.</comment>
+  </data>
+  <data name="Home_ActionStartupDetail" xml:space="preserve">
+    <value>Windows starts faster without them</value>
+    <comment>Under the startup apps line on Home's Recommended card.</comment>
+  </data>
+  <data name="Home_ActionServicesDetail" xml:space="preserve">
+    <value>They run features you don't use</value>
+    <comment>Under the services line on Home's Recommended card.</comment>
+  </data>
+  <data name="Home_ActionAppsDetail" xml:space="preserve">
+    <value>Uninstalling them frees space</value>
+    <comment>Under the unused apps line on Home's Recommended card.</comment>
+  </data>
+  <data name="Home_ActionsCount_One" xml:space="preserve">
+    <value>1 thing to do</value>
+    <comment>Right of the Recommended heading when there is one line.</comment>
+  </data>
+  <data name="Home_ActionsCount" xml:space="preserve">
+    <value>{0} things to do</value>
+    <comment>Right of the Recommended heading. {0} is a number.</comment>
+  </data>
+  <data name="Home_StartupCanWait_One" xml:space="preserve">
+    <value>1 can wait until you need it</value>
+    <comment>Foot of Home's startup apps tile.</comment>
+  </data>
+  <data name="Home_StartupCanWait" xml:space="preserve">
+    <value>{0} can wait until you need them</value>
+    <comment>Foot of Home's startup apps tile. {0} is a number.</comment>
+  </data>
+  <data name="Home_StartupNoneWait" xml:space="preserve">
+    <value>None can wait</value>
+    <comment>Foot of Home's startup apps tile when none can wait.</comment>
+  </data>
+  <data name="Home_StorageLabel" xml:space="preserve">
+    <value>Storage</value>
+    <comment>Label of Home's storage tile when no drive could be read.</comment>
+  </data>
+  <data name="Home_StorageFoot" xml:space="preserve">
+    <value>{0}% used of {1}</value>
+    <comment>Foot of Home's storage tile. {0} is a whole percentage, {1} the drive's size.</comment>
+  </data>
+  <data name="Home_OtherDrive" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>Another drive on Home's storage tile. {0} is its name such as Games (D:), {1} its free space such as 534 GB free.</comment>
+  </data>
+  <data name="Home_Separator" xml:space="preserve">
+    <value> · </value>
+    <comment>Between items on one line on Home.</comment>
+  </data>
+  <data name="Home_NotScanned" xml:space="preserve">
+    <value>Not scanned yet</value>
+    <comment>Left of Scan now on Home before the first scan.</comment>
+  </data>
+  <data name="Home_LastScanOn" xml:space="preserve">
+    <value>Last scan on {0}</value>
+    <comment>Left of Scan now on Home. {0} is a short date such as 17 Dec.</comment>
+  </data>
+  <data name="Home_MemoryFoot" xml:space="preserve">
+    <value>{0}% of {1} in use</value>
+    <comment>Foot of Home's memory tile. {0} is a whole percentage, {1} the PC's memory such as 31.8 GB.</comment>
+  </data>
+  <data name="Home_TrendsNone" xml:space="preserve">
+    <value>No snapshots yet</value>
+    <comment>Under Health trends on Home before the first snapshot.</comment>
+  </data>
+  <data name="Home_TrendsSince" xml:space="preserve">
+    <value>Since the first snapshot on {0}</value>
+    <comment>Under Health trends on Home. {0} is a day and month.</comment>
+  </data>
+  <data name="Home_Snapshots_One" xml:space="preserve">
+    <value>1 snapshot, kept on this PC</value>
+    <comment>Foot of Home's Health trends card.</comment>
+  </data>
+  <data name="Home_Snapshots" xml:space="preserve">
+    <value>{0} snapshots, kept on this PC</value>
+    <comment>Foot of Home's Health trends card. {0} is a number.</comment>
+  </data>
+  <data name="Home_MonthlyFor_One" xml:space="preserve">
+    <value>a month for 1 subscription</value>
+    <comment>Under the monthly total on Home's Coming up card.</comment>
+  </data>
+  <data name="Home_MonthlyFor" xml:space="preserve">
+    <value>a month for {0} subscriptions</value>
+    <comment>Under the monthly total on Home's Coming up card. {0} is a number.</comment>
+  </data>
+  <data name="Subscriptions_AddRateForTotal" xml:space="preserve">
+    <value>Add a {0} rate to see one total</value>
+    <comment>Under a total when a rate to the home currency is missing. {0} is one or more currency codes.</comment>
+  </data>
+  <data name="Subscriptions_AmountAtRate" xml:space="preserve">
+    <value>{0} at {1}</value>
+    <comment>An amount and the rate it was converted at, such as 139.99 USD at 3.6725.</comment>
+  </data>
+  <data name="Subscriptions_Includes" xml:space="preserve">
+    <value>Includes {0}</value>
+    <comment>Under a total in the home currency. {0} lists the other currencies in it.</comment>
+  </data>
+  <data name="HomeTileFree.Text" xml:space="preserve">
+    <value>free</value>
+    <comment>After the free space on Home's storage tile.</comment>
+  </data>
+  <data name="HomeTileMemory.Text" xml:space="preserve">
+    <value>Memory</value>
+    <comment>Label of Home's memory tile.</comment>
+  </data>
+  <data name="HomeTileInUse.Text" xml:space="preserve">
+    <value>in use</value>
+    <comment>After the memory value on Home's memory tile.</comment>
+  </data>
+  <data name="HomeTileProcesses.Text" xml:space="preserve">
+    <value>Processes</value>
+    <comment>Label of Home's processes tile.</comment>
+  </data>
+  <data name="HomeTileRunning.Text" xml:space="preserve">
+    <value>running</value>
+    <comment>After the process count on Home's processes tile.</comment>
+  </data>
+  <data name="HomeTileStartup.Text" xml:space="preserve">
+    <value>Startup apps</value>
+    <comment>Label of Home's startup apps tile.</comment>
+  </data>
+  <data name="HomeTileTurnedOn.Text" xml:space="preserve">
+    <value>turned on</value>
+    <comment>After the count on Home's startup apps tile.</comment>
+  </data>
+  <data name="HomeTileStorageButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Storage, open Large files</value>
+    <comment>Screen reader name of Home's storage tile.</comment>
+  </data>
+  <data name="HomeTileMemoryButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Memory, open health details</value>
+    <comment>Screen reader name of Home's memory tile.</comment>
+  </data>
+  <data name="HomeTileProcessesButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Processes, open health details</value>
+    <comment>Screen reader name of Home's processes tile.</comment>
+  </data>
+  <data name="HomeTileStartupButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Startup apps, open Startup</value>
+    <comment>Screen reader name of Home's startup apps tile.</comment>
+  </data>
+  <data name="HomeRecommendedHeading.Text" xml:space="preserve">
+    <value>Recommended</value>
+    <comment>Heading of Home's Recommended card.</comment>
+  </data>
+  <data name="HomeNothingToDo.Text" xml:space="preserve">
+    <value>You're all set for now.</value>
+    <comment>Home's Recommended card when there is nothing to do.</comment>
+  </data>
+  <data name="HomeComingUpHeading.Text" xml:space="preserve">
+    <value>Coming up</value>
+    <comment>Heading of Home's card with subscriptions and expiring vault items.</comment>
+  </data>
+  <data name="HomeNothingDue.Text" xml:space="preserve">
+    <value>Nothing due in the next 7 days</value>
+    <comment>Home's Coming up card when no subscription renews soon.</comment>
+  </data>
+  <data name="HomeQuickActionsHeading.Text" xml:space="preserve">
+    <value>Quick actions</value>
+    <comment>Heading of Home's shortcuts.</comment>
+  </data>
+  <data name="HomeShortcutClean.Text" xml:space="preserve">
+    <value>Clean up</value>
+    <comment>Home shortcut that opens Clean.</comment>
+  </data>
+  <data name="HomeShortcutLargeFiles.Text" xml:space="preserve">
+    <value>Large files</value>
+    <comment>Home shortcut that opens Large files.</comment>
+  </data>
+  <data name="HomeShortcutStartup.Text" xml:space="preserve">
+    <value>Startup apps</value>
+    <comment>Home shortcut that opens Startup.</comment>
+  </data>
+  <data name="HomeShortcutServices.Text" xml:space="preserve">
+    <value>Services</value>
+    <comment>Home shortcut that opens Services.</comment>
+  </data>
+  <data name="HomeShortcutApps.Text" xml:space="preserve">
+    <value>Uninstall apps</value>
+    <comment>Home shortcut that opens Apps.</comment>
+  </data>
+  <data name="HomeShortcutAddSubscription.Text" xml:space="preserve">
+    <value>Add subscription</value>
+    <comment>Home shortcut that opens a new subscription.</comment>
+  </data>
+  <data name="HomeTrendsHeading.Text" xml:space="preserve">
+    <value>Health trends</value>
+    <comment>Heading of Home's trend chart.</comment>
+  </data>
+  <data name="HomeTrendFreeSpace.Text" xml:space="preserve">
+    <value>Free space</value>
+    <comment>Choice above Home's trend chart.</comment>
+  </data>
+  <data name="HomeTrendMemory.Text" xml:space="preserve">
+    <value>Memory</value>
+    <comment>Choice above Home's trend chart.</comment>
+  </data>
+  <data name="HomeTrendProcesses.Text" xml:space="preserve">
+    <value>Processes</value>
+    <comment>Choice above Home's trend chart.</comment>
+  </data>
+  <data name="HomeTrendStartupApps.Text" xml:space="preserve">
+    <value>Startup apps</value>
+    <comment>Choice above Home's trend chart.</comment>
+  </data>
+  <data name="HomeTrendStartupTime.Text" xml:space="preserve">
+    <value>Start-up time</value>
+    <comment>Choice above Home's trend chart.</comment>
+  </data>
+  <data name="HomeTrendsDetails.Content" xml:space="preserve">
+    <value>Details</value>
+    <comment>Button under Home's trend chart that opens the full health page.</comment>
+  </data>
 </root>

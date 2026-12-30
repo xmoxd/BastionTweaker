@@ -1,4 +1,3 @@
-using Bastion.Presentation.Constants;
 using Bastion.Presentation.ViewModels;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Controls;
@@ -7,9 +6,9 @@ using Microsoft.UI.Xaml.Navigation;
 namespace Bastion.App.Views;
 
 /// <summary>
-/// Home: drives, running processes, the last clean, suggestions, and the subscriptions and
-/// vault items that are due or expiring soon, refreshed while the page is open. The health
-/// trends are shown below them, from the Health page.
+/// Home's dashboard: four tiles (storage, memory, processes, startup apps), what Bastion
+/// recommends, what is coming up in subscriptions and the vault, shortcuts and one health
+/// trend chart, refreshed while the page is open. "Details" opens the full Health page.
 /// </summary>
 public sealed partial class HomePage : Page
 {
@@ -25,12 +24,15 @@ public sealed partial class HomePage : Page
     public HomeViewModel ViewModel { get; }
 
     public PersonalSummaryViewModel Personal { get; }
+
+    public HealthViewModel Health { get; }
     #endregion
 
     public HomePage()
     {
         ViewModel = App.GetService<HomeViewModel>();
         Personal = App.GetService<PersonalSummaryViewModel>();
+        Health = App.GetService<HealthViewModel>();
         liveTimer = DispatcherQueue.GetForCurrentThread().CreateTimer();
         liveTimer.Interval = liveInterval;
         liveTimer.Tick += OnLiveTimerTick;
@@ -45,15 +47,7 @@ public sealed partial class HomePage : Page
         _ = ViewModel.RefreshSuggestionsAsync();
         _ = Personal.RefreshAsync();
         liveTimer.Start();
-
-        if (HealthTrendsFrame.Content is HealthPage health)
-        {
-            _ = health.ViewModel.LoadAsync(CancellationToken.None);
-        }
-        else
-        {
-            HealthTrendsFrame.Navigate(typeof(HealthPage), NavigationParameters.Embedded);
-        }
+        _ = Health.LoadAsync(CancellationToken.None);
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)
@@ -67,6 +61,14 @@ public sealed partial class HomePage : Page
     private void OnLiveTimerTick(DispatcherQueueTimer sender, object args)
     {
         ViewModel.RefreshLiveData();
+    }
+
+    private void OnTrendSelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+    {
+        int index = sender.Items.IndexOf(sender.SelectedItem);
+
+        if (index >= 0)
+            Health.TrendIndex = index;
     }
     #endregion
 }

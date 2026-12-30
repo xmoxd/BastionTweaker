@@ -399,6 +399,7 @@ public static class BastionServices
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IDesktopUserRights>(provider => provider.GetRequiredService<IElevationService>().IsProcessElevated() ? new DesktopUserRights() : new CurrentUserRights());
         services.TryAddSingleton<ISubscriptionStore, ProtectedSubscriptionStore>();
+        services.TryAddSingleton<IHomeRegion, WindowsHomeRegion>();
         services.TryAddSingleton<IPersonalJournal, ProtectedPersonalJournal>();
         services.TryAddSingleton<ReminderNotifier>();
         services.TryAddSingleton<IVaultStorage, WindowsVaultStorage>();

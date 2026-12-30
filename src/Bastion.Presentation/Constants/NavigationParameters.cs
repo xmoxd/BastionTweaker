@@ -23,6 +23,12 @@ public static class NavigationParameters
     public const string LargeFiles = "LargeFiles";
 
     /// <summary>
+    /// Sent to the Subscriptions page by Home's "Add subscription" shortcut: open the editor
+    /// for a new subscription.
+    /// </summary>
+    public const string AddSubscription = "AddSubscription";
+
+    /// <summary>
     /// Sent to the Health page when it is shown inside Home, below the PC health cards.
     /// </summary>
     public const string Embedded = "Embedded";

@@ -126,6 +126,39 @@ public sealed class HomeViewModelTests : IDisposable
     }
 
     [Fact]
+    public void TheStorageTileShowsTheWindowsDriveAndTheOthersOnOneLine()
+    {
+        home.Refresh();
+
+        Assert.Equal(("Local Disk (C:)", "354 GB", "62% used of 930 GB"), (home.StorageLabel, home.StorageValue, home.StorageFoot));
+        Assert.Equal((true, "Games (D:): 534 GB free"), (home.HasOtherDrives, home.OtherDrivesText));
+    }
+
+    [Fact]
+    public async Task RecommendedListsSpaceToCleanThenEachSuggestionWithItsButtonAsync()
+    {
+        journal.Write(PlanRun(scanTime, (long)(4.1 * Gigabyte)));
+        suggestions.Counts = new SuggestionCounts(2, 1, 12);
+        home.Refresh();
+        await home.RefreshSuggestionsAsync();
+
+        Assert.Equal("Last scan on 17 Dec", home.LastScanText);
+        Assert.Equal(["4.1 GB can be cleaned", "12 startup apps can wait until you need them", "2 services are safe to turn off", "1 app hasn't been used for 90 days"], home.Actions.Select(action => action.Title));
+        Assert.Equal(("Found by the scan on 17 Dec", "Clean"), (home.Actions[0].Detail, home.Actions[0].ButtonText));
+        Assert.Equal(("4 things to do", "12 can wait until you need them"), (home.ActionsCountText, home.StartupCanWaitText));
+
+        home.Actions[0].Command.Execute(null);
+        home.Actions[1].Command.Execute(null);
+        Assert.Equal([(AppPage.Clean, (object?)NavigationParameters.CleanUp), (AppPage.Startup, (object?)null)], navigation.Navigations);
+
+        journal.Write(ApplyRun(scanTime.AddHours(1), Gigabyte, 3));
+        suggestions.Counts = new SuggestionCounts(0, 0, 0);
+        home.Refresh();
+        await home.RefreshSuggestionsAsync();
+        Assert.True(home.HasNoActions);
+    }
+
+    [Fact]
     public async Task WithNothingToSuggestTheCardSaysSoAndAFailedReadHidesItAsync()
     {
         suggestions.Counts = new SuggestionCounts(0, 0, 3);

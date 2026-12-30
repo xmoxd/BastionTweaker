@@ -16,16 +16,21 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace Bastion.Presentation.ViewModels;
 
 /// <summary>
-/// The Home page: a card per fixed drive, the number of running processes, the last
-/// clean, "Scan now" and suggestions that link to Services, Apps and Startup. While the
-/// page is open, drives and processes refresh every few seconds; everything refreshes as
-/// soon as a clean finishes.
+/// The Home dashboard: the system drive's free space, the running processes, the last scan,
+/// "Scan now", and a "Recommended" list built from the last scan and the suggestions for
+/// Services, Apps and Startup, each with the button that acts on it. Shortcuts open the
+/// pages behind them. While the page is open, drives and processes refresh every few
+/// seconds; everything refreshes as soon as a clean finishes.
 /// </summary>
 public sealed partial class HomeViewModel : ObservableObject
 {
     #region Constants
     private const string ProcessesGlyph = "\uE9F5";
     private const string LastCleanGlyph = "\uE81C";
+    private const string CleanGlyph = "\uEA99";
+    private const string StartupGlyph = "\uE7E8";
+    private const string AppsGlyph = "\uE71D";
+    private const string DefaultSystemRoot = @"C:\";
     #endregion
 
     #region Fields
@@ -35,6 +40,9 @@ public sealed partial class HomeViewModel : ObservableObject
     private readonly INavigationService navigation;
     private readonly ISuggestionSource suggestionSource;
     private readonly DisplayFormatter formatter;
+    private SuggestionCounts? counts;
+    private long cleanableBytes;
+    private DateTimeOffset cleanableScannedAt;
     #endregion
 
     #region Bindable Properties
@@ -61,6 +69,37 @@ public sealed partial class HomeViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool HasStartupSuggestion { get; set; }
+
+    [ObservableProperty]
+    public partial string StorageLabel { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string StorageValue { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string StorageFoot { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial double StorageUsedPercent { get; set; }
+
+    [ObservableProperty]
+    public partial string OtherDrivesText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool HasOtherDrives { get; set; }
+
+    [ObservableProperty]
+    public partial string LastScanText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string StartupCanWaitText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoActions))]
+    public partial bool HasActions { get; set; }
+
+    [ObservableProperty]
+    public partial string ActionsCountText { get; set; } = string.Empty;
     #endregion
 
     #region Properties
@@ -69,6 +108,20 @@ public sealed partial class HomeViewModel : ObservableObject
     public StatCardViewModel Processes { get; }
 
     public StatCardViewModel LastClean { get; }
+
+    /// <summary>
+    /// The "Recommended" lines, largest win first: space to clean, then startup apps,
+    /// services and unused apps.
+    /// </summary>
+    public ObservableCollection<HomeActionViewModel> Actions { get; } = [];
+
+    public bool HasNoActions
+    {
+        get
+        {
+            return !HasActions;
+        }
+    }
     #endregion
 
     public HomeViewModel(IDriveSummaryProvider driveProvider, IProcessCounter processCounter, ICleanJournal journal, INavigationService navigation, ISuggestionSource suggestionSource, ILocalizedStrings strings, IMessenger messenger)
@@ -151,6 +204,50 @@ public sealed partial class HomeViewModel : ObservableObject
         navigation.NavigateTo(AppPage.Startup, null);
     }
 
+    [RelayCommand]
+    private void OpenClean()
+    {
+        navigation.NavigateTo(AppPage.Clean, NavigationParameters.CleanUp);
+    }
+
+    [RelayCommand]
+    private void OpenLargeFiles()
+    {
+        navigation.NavigateTo(AppPage.Clean, NavigationParameters.LargeFiles);
+    }
+
+    [RelayCommand]
+    private void OpenHealth()
+    {
+        navigation.NavigateTo(AppPage.Health, null);
+    }
+
+    [RelayCommand]
+    private void AddSubscription()
+    {
+        navigation.NavigateTo(AppPage.Subscriptions, NavigationParameters.AddSubscription);
+    }
+
+    private void BuildActions()
+    {
+        Actions.Clear();
+
+        if (cleanableBytes > 0)
+            Actions.Add(new HomeActionViewModel(CleanGlyph, formatter.Format(StringKeys.HomeActionCleanTitle, formatter.FormatTotalSize(cleanableBytes)), formatter.Format(StringKeys.HomeActionCleanDetail, formatter.FormatShortDate(cleanableScannedAt)), formatter.GetString(StringKeys.HomeActionClean), OpenCleanCommand, "HomeActionClean"));
+
+        if (counts != null && counts.Startup > 0)
+            Actions.Add(new HomeActionViewModel(StartupGlyph, StartupSuggestion, formatter.GetString(StringKeys.HomeActionStartupDetail), formatter.GetString(StringKeys.HomeActionReview), ReviewStartupCommand, "HomeReviewStartup"));
+
+        if (counts != null && counts.Services > 0)
+            Actions.Add(new HomeActionViewModel(ProcessesGlyph, ServicesSuggestion, formatter.GetString(StringKeys.HomeActionServicesDetail), formatter.GetString(StringKeys.HomeActionReview), ReviewServicesCommand, "HomeReviewServices"));
+
+        if (counts != null && counts.Apps > 0)
+            Actions.Add(new HomeActionViewModel(AppsGlyph, AppsSuggestion, formatter.GetString(StringKeys.HomeActionAppsDetail), formatter.GetString(StringKeys.HomeActionReview), ReviewAppsCommand, "HomeReviewApps"));
+
+        HasActions = Actions.Count > 0;
+        ActionsCountText = HasActions ? formatter.FormatCount(Actions.Count, StringKeys.HomeActionsCountOne, StringKeys.HomeActionsCount) : string.Empty;
+    }
+
     private void ShowSuggestions(SuggestionCounts counts)
     {
         ServicesSuggestion = formatter.FormatPlural(counts.Services, StringKeys.HomeSuggestionServicesOne, StringKeys.HomeSuggestionServices, counts.Services);
@@ -161,6 +258,9 @@ public sealed partial class HomeViewModel : ObservableObject
         HasStartupSuggestion = counts.Startup > 0;
         HasNoSuggestions = counts.IsEmpty;
         HasSuggestionsCard = true;
+        StartupCanWaitText = counts.Startup > 0 ? formatter.FormatPlural(counts.Startup, StringKeys.HomeStartupCanWaitOne, StringKeys.HomeStartupCanWait, counts.Startup) : formatter.GetString(StringKeys.HomeStartupNoneWait);
+        this.counts = counts;
+        BuildActions();
     }
 
     private void RefreshDrives()
@@ -182,6 +282,37 @@ public sealed partial class HomeViewModel : ObservableObject
         {
             Update(Drives[index], drives[index]);
         }
+
+        UpdateStorage(drives);
+    }
+
+    /// <summary>
+    /// The storage tile shows the drive Windows runs from; the other drives get one line.
+    /// </summary>
+    private void UpdateStorage(IReadOnlyList<DriveSummary> drives)
+    {
+        if (drives.Count == 0)
+        {
+            StorageLabel = formatter.GetString(StringKeys.HomeStorageLabel);
+            StorageValue = formatter.GetString(StringKeys.HealthValueMissing);
+            StorageFoot = string.Empty;
+            StorageUsedPercent = 0;
+            OtherDrivesText = string.Empty;
+            HasOtherDrives = false;
+            return;
+        }
+
+        string systemRoot = Path.GetPathRoot(Environment.SystemDirectory) ?? DefaultSystemRoot;
+        int systemIndex = Math.Max(0, drives.ToList().FindIndex(drive => string.Equals(drive.RootPath, systemRoot, StringComparison.OrdinalIgnoreCase)));
+        DriveSummary system = drives[systemIndex];
+        DriveCardViewModel card = Drives[systemIndex];
+        StorageLabel = card.Name;
+        StorageValue = formatter.FormatWholeSize(system.FreeSpace);
+        StorageFoot = formatter.Format(StringKeys.HomeStorageFoot, Math.Round(card.UsedPercent), formatter.FormatWholeSize(system.TotalSize));
+        StorageUsedPercent = card.UsedPercent;
+        List<string> others = [.. Drives.Where((_, index) => index != systemIndex).Select(other => formatter.Format(StringKeys.HomeOtherDrive, other.Name, other.FreeText))];
+        OtherDrivesText = string.Join(formatter.GetString(StringKeys.HomeSeparator), others);
+        HasOtherDrives = others.Count > 0;
     }
 
     private void Update(DriveCardViewModel card, DriveSummary drive)
@@ -208,6 +339,11 @@ public sealed partial class HomeViewModel : ObservableObject
         IReadOnlyList<CleanRun> runs = journal.ReadAll();
         CleanRun? lastClean = runs.FirstOrDefault(run => run.Mode == CleanMode.Apply && run.Outcome == CleanOutcome.Completed);
         CleanRun? lastScan = runs.FirstOrDefault(run => run.Mode == CleanMode.Plan && run.Plan != null);
+        LastScanText = lastScan == null ? formatter.GetString(StringKeys.HomeNotScanned) : formatter.Format(StringKeys.HomeLastScanOn, formatter.FormatShortDate(lastScan.StartedAt));
+        bool scanIsNewer = lastScan?.Plan != null && (lastClean == null || lastScan.StartedAt > lastClean.StartedAt);
+        cleanableBytes = scanIsNewer ? lastScan!.Plan!.TotalSizeOnDisk : 0;
+        cleanableScannedAt = lastScan?.StartedAt ?? default;
+        BuildActions();
 
         if (lastClean != null)
         {

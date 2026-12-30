@@ -45,6 +45,7 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
     private readonly ITextClipboard clipboard;
     private readonly IDialogService dialogs;
     private readonly VaultStore vault;
+    private readonly IHomeRegion homeRegion;
     private readonly TimeProvider timeProvider;
     private readonly DisplayFormatter formatter;
     private readonly SubscriptionText text;
@@ -90,6 +91,12 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string ActiveDetail { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The active subscriptions the monthly total counts; Home says "a month for 8 subscriptions".
+    /// </summary>
+    [ObservableProperty]
+    public partial int ActiveCount { get; set; }
 
     [ObservableProperty]
     public partial string CountText { get; set; } = string.Empty;
@@ -307,7 +314,7 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
     }
     #endregion
 
-    public SubscriptionsViewModel(ISubscriptionStore store, ReminderPublisher reminders, IPersonalJournal journal, IShellLauncher shell, IFolderPicker files, ITextClipboard clipboard, IDialogService dialogs, VaultStore vault, ILocalizedStrings strings, TimeProvider timeProvider)
+    public SubscriptionsViewModel(ISubscriptionStore store, ReminderPublisher reminders, IPersonalJournal journal, IShellLauncher shell, IFolderPicker files, ITextClipboard clipboard, IDialogService dialogs, VaultStore vault, IHomeRegion homeRegion, ILocalizedStrings strings, TimeProvider timeProvider)
     {
         this.store = store;
         this.reminders = reminders;
@@ -317,6 +324,7 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
         this.clipboard = clipboard;
         this.dialogs = dialogs;
         this.vault = vault;
+        this.homeRegion = homeRegion;
         this.timeProvider = timeProvider;
         formatter = new DisplayFormatter(strings);
         text = new SubscriptionText(formatter);
@@ -407,14 +415,15 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
             typedRates[rate.Key] = rate.Value.ToString("0.######", CultureInfo.CurrentCulture);
 
         List<string> used = UsedCurrencies();
+        string? region = RegionCurrency();
         HomeCurrencyChoices.Clear();
 
-        foreach (string currency in used.Concat(["EUR", "USD", "GBP"]).Distinct(StringComparer.Ordinal))
+        foreach (string currency in (region == null ? used : [region, .. used]).Concat(["EUR", "USD", "GBP"]).Distinct(StringComparer.Ordinal))
             HomeCurrencyChoices.Add(currency);
 
         HomeEnabled = book.HomeCurrency != null;
         isRefreshing = true;
-        HomeCurrency = book.HomeCurrency ?? (used.Count > 0 ? used[0] : "EUR");
+        HomeCurrency = book.HomeCurrency ?? region ?? (used.Count > 0 ? used[0] : "EUR");
         isRefreshing = false;
         OnPropertyChanged(nameof(HomeCurrencyIndex));
         BuildRates();
@@ -453,7 +462,7 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
         }
 
         rates.Remove(home);
-        return await SaveAsync(book with { HomeCurrency = HomeEnabled ? home : null, Rates = rates });
+        return await SaveAsync(book with { HomeCurrency = HomeEnabled ? home : null, KeepCurrenciesApart = !HomeEnabled, Rates = rates });
     }
 
     /// <summary>
@@ -850,7 +859,7 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
 
         isLoaded = true;
         List<Subscription> refreshed = [.. SubscriptionLedger.RefreshAll(loaded.Subscriptions, today)];
-        book = loaded with { Subscriptions = refreshed };
+        book = HomeCurrencies.Settle(loaded with { Subscriptions = refreshed }, homeRegion.CurrencyCode());
 
         if (!refreshed.SequenceEqual(loaded.Subscriptions))
         {
@@ -870,6 +879,8 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
 
     private async Task<bool> SaveAsync(SubscriptionBook updated)
     {
+        updated = HomeCurrencies.Settle(updated, homeRegion.CurrencyCode());
+
         try
         {
             await Task.Run(() => store.Save(updated));
@@ -933,6 +944,7 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
     {
         SubscriptionSummary summary = SubscriptionTotals.Summarise(book, today);
         string none = formatter.GetString(StringKeys.SubscriptionsNoDate);
+        bool oneTotal = book.HomeCurrency != null && summary.HomeMonthly != null && summary.MissingRates.Count == 0;
 
         if (summary.PerCurrency.Count == 0)
         {
@@ -941,24 +953,35 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
             MonthlyDetail = string.Empty;
             YearlyDetail = string.Empty;
         }
+        else if (oneTotal)
+        {
+            List<CurrencyTotal> foreign = [.. summary.PerCurrency.Where(total => !string.Equals(total.Currency, book.HomeCurrency, StringComparison.Ordinal))];
+            MonthlyText = text.Amount(summary.HomeMonthly!.Value, book.HomeCurrency!);
+            YearlyText = text.Amount(summary.HomeYearly!.Value, book.HomeCurrency!);
+            MonthlyDetail = IncludesDetail([.. foreign.Select(total => (total.Monthly, total.Currency))]);
+            YearlyDetail = IncludesDetail([.. foreign.Select(total => (total.Yearly, total.Currency))]);
+        }
         else
         {
             CurrencyTotal first = summary.PerCurrency[0];
             List<CurrencyTotal> others = [.. summary.PerCurrency.Skip(1)];
             MonthlyText = text.Amount(first.Monthly, first.Currency);
             YearlyText = text.Amount(first.Yearly, first.Currency);
-            MonthlyDetail = TotalDetail([.. others.Select(total => (total.Monthly, total.Currency))], summary.HomeMonthly, summary, first.Currency);
-            YearlyDetail = TotalDetail([.. others.Select(total => (total.Yearly, total.Currency))], summary.HomeYearly, summary, first.Currency);
+            MonthlyDetail = TotalDetail([.. others.Select(total => (total.Monthly, total.Currency))], summary);
+            YearlyDetail = TotalDetail([.. others.Select(total => (total.Yearly, total.Currency))], summary);
         }
 
         IReadOnlyList<(DateOnly Day, Subscription Subscription)> soon = SubscriptionTotals.Upcoming(book.Subscriptions, today, DueSoonDays);
         DueSoonText = soon.Count == 0 ? formatter.GetString(StringKeys.SubscriptionsNothingDue) : formatter.FormatCount(soon.Count, StringKeys.SubscriptionsRenewalsOne, StringKeys.SubscriptionsRenewals);
-        DueSoonDetail = text.Amounts(SubscriptionText.SumByCurrency(soon.Select(charge => (charge.Subscription.Amount, charge.Subscription.Currency))));
+        IReadOnlyList<(decimal Amount, string Currency)> soonTotals = SubscriptionText.SumByCurrency(soon.Select(charge => (charge.Subscription.Amount, charge.Subscription.Currency)));
+        decimal? soonHome = InHomeCurrency(soonTotals);
+        DueSoonDetail = soonHome != null ? text.Amount(soonHome.Value, book.HomeCurrency!) : text.Amounts(soonTotals);
 
         int trials = book.Subscriptions.Count(subscription => subscription.Status == SubscriptionStatus.FreeTrial);
         int paused = book.Subscriptions.Count(subscription => subscription.Status == SubscriptionStatus.Paused);
         int cancelled = book.Subscriptions.Count(subscription => subscription.Status == SubscriptionStatus.Cancelled);
         int running = summary.ActiveCount + trials + paused;
+        ActiveCount = summary.ActiveCount;
         ActiveText = running.ToString("N0", CultureInfo.CurrentCulture);
         ActiveDetail = text.JoinFacts([
             trials > 0 ? formatter.FormatCount(trials, StringKeys.SubscriptionsActiveTrialsOne, StringKeys.SubscriptionsActiveTrials) : string.Empty,
@@ -966,20 +989,49 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
             cancelled > 0 ? formatter.Format(StringKeys.SubscriptionsActiveCancelled, cancelled) : string.Empty]);
     }
 
-    private string TotalDetail(List<(decimal Amount, string Currency)> others, decimal? home, SubscriptionSummary summary, string firstCurrency)
+    /// <summary>
+    /// Per-currency totals with no home currency, or with a rate still missing.
+    /// </summary>
+    private string TotalDetail(List<(decimal Amount, string Currency)> others, SubscriptionSummary summary)
     {
-        string detail = others.Count == 0 ? string.Empty : formatter.Format(StringKeys.SubscriptionsAndMore, text.Amounts(others));
+        if (book.HomeCurrency != null && summary.MissingRates.Count > 0)
+            return formatter.Format(StringKeys.SubscriptionsAddRateForTotal, text.JoinAnd(summary.MissingRates));
 
-        if (book.HomeCurrency == null || home == null)
-            return detail;
+        return others.Count == 0 ? string.Empty : formatter.Format(StringKeys.SubscriptionsAndMore, text.Amounts(others));
+    }
 
-        if (summary.MissingRates.Count > 0)
-            return text.JoinFacts([detail, formatter.Format(StringKeys.SubscriptionsInAllMissing, text.JoinAnd(summary.MissingRates))]);
+    /// <summary>
+    /// The other currencies inside a home-currency total, as "Includes 139.99 USD at 3.6725".
+    /// </summary>
+    private string IncludesDetail(List<(decimal Amount, string Currency)> foreign)
+    {
+        if (foreign.Count == 0)
+            return string.Empty;
 
-        if (others.Count == 0 && string.Equals(firstCurrency, book.HomeCurrency, StringComparison.Ordinal))
-            return detail;
+        List<string> parts = [.. foreign.Select(entry => formatter.Format(StringKeys.SubscriptionsAmountAtRate, text.Amount(entry.Amount, entry.Currency), book.Rates[entry.Currency].ToString("0.######", CultureInfo.CurrentCulture)))];
+        return formatter.Format(StringKeys.SubscriptionsIncludes, text.JoinAnd(parts));
+    }
 
-        return text.JoinFacts([detail, formatter.Format(StringKeys.SubscriptionsInAll, text.Amount(home.Value, book.HomeCurrency))]);
+    private decimal? InHomeCurrency(IReadOnlyList<(decimal Amount, string Currency)> amounts)
+    {
+        if (book.HomeCurrency == null || amounts.Count == 0)
+            return null;
+
+        decimal total = 0;
+
+        foreach ((decimal amount, string currency) in amounts)
+        {
+            decimal rate;
+
+            if (string.Equals(currency, book.HomeCurrency, StringComparison.Ordinal))
+                rate = 1m;
+            else if (!book.Rates.TryGetValue(currency, out rate))
+                return null;
+
+            total += amount * rate;
+        }
+
+        return decimal.Round(total, 2, MidpointRounding.AwayFromZero);
     }
 
     private void BuildList(DateOnly today)
@@ -1165,12 +1217,19 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
 
         foreach (string currency in UsedCurrencies().Where(code => !string.Equals(code, home, StringComparison.Ordinal)))
         {
-            CurrencyRateViewModel rate = new CurrencyRateViewModel(currency, formatter.Format(StringKeys.SubscriptionsRateFrom, currency), typedRates.TryGetValue(currency, out string? typed) ? typed : string.Empty);
+            string shown = typedRates.TryGetValue(currency, out string? typed) && typed.Trim().Length > 0 ? typed : FixedRateText(currency, home);
+            CurrencyRateViewModel rate = new CurrencyRateViewModel(currency, formatter.Format(StringKeys.SubscriptionsRateFrom, currency), shown);
             rate.HomeCurrency = home;
             Rates.Add(rate);
         }
 
         HomeNote = formatter.Format(StringKeys.SubscriptionsHomeNote, home);
+    }
+
+    private string? RegionCurrency()
+    {
+        string? code = homeRegion.CurrencyCode();
+        return code != null && SubscriptionRules.IsCurrencyCode(code) ? code : null;
     }
 
     private void KeepTypedRates()
@@ -1297,6 +1356,17 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
     partial void OnHomeErrorChanged(string value)
     {
         OnPropertyChanged(nameof(HasHomeError));
+    }
+    #endregion
+
+    #region Static Methods
+    private static string FixedRateText(string currency, string home)
+    {
+        if (!SubscriptionRules.IsCurrencyCode(home))
+            return string.Empty;
+
+        decimal? fixedRate = CurrencyPegs.Rate(currency, home);
+        return fixedRate == null ? string.Empty : fixedRate.Value.ToString("0.######", CultureInfo.CurrentCulture);
     }
     #endregion
 }

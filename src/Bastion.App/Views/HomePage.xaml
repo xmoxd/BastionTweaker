@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Figma: Screens / Home. -->
+<!-- Figma: Redesign - Home dashboard. -->
 <Page
     x:Class="Bastion.App.Views.HomePage"
     NavigationCacheMode="Required"
@@ -8,144 +8,365 @@
     xmlns:controls="using:Bastion.App.Controls"
     xmlns:vm="using:Bastion.Presentation.ViewModels">
   <Page.Resources>
-    <Style x:Key="HomeReminderCardStyle" TargetType="StackPanel">
-      <Setter Property="Padding" Value="12" />
-      <Setter Property="Spacing" Value="8" />
+    <Style x:Key="HomeCardStyle" TargetType="Border">
+      <Setter Property="Padding" Value="16" />
       <Setter Property="CornerRadius" Value="{ThemeResource OverlayCornerRadius}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
       <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
     </Style>
+    <!-- A card that opens the page behind it: the tiles and the shortcuts. -->
+    <Style x:Key="HomeTileButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+      <Setter Property="Padding" Value="16" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+      <Setter Property="CornerRadius" Value="{ThemeResource OverlayCornerRadius}" />
+      <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+    </Style>
+    <Style x:Key="HomeSecondaryCaptionStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+      <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="HomeValueStyle" TargetType="TextBlock" BasedOn="{StaticResource TitleTextBlockStyle}">
+      <Setter Property="TextWrapping" Value="NoWrap" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="HomeDividerStyle" TargetType="Rectangle">
+      <Setter Property="Height" Value="1" />
+      <Setter Property="Fill" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+    </Style>
+    <Style x:Key="HomeAvatarStyle" TargetType="Border">
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+    </Style>
+
+    <!-- One line of "Recommended": an accent icon, what can be done and its button. -->
+    <DataTemplate x:Key="HomeActionTemplate" x:DataType="vm:HomeActionViewModel">
+      <StackPanel>
+        <Rectangle Style="{StaticResource HomeDividerStyle}" />
+        <Grid ColumnSpacing="12" Padding="0,10,0,10">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Grid Width="32" Height="32" VerticalAlignment="Center">
+            <Border CornerRadius="6" Background="{ThemeResource AccentFillColorDefaultBrush}" Opacity="0.14" />
+            <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+          </Grid>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Text="{x:Bind Title}" Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Bind Detail}" Style="{StaticResource HomeSecondaryCaptionStyle}" />
+          </StackPanel>
+          <Button Grid.Column="2" MinWidth="80" VerticalAlignment="Center" Content="{x:Bind ButtonText}" Command="{x:Bind Command}" AutomationProperties.AutomationId="{x:Bind AutomationId}" />
+        </Grid>
+      </StackPanel>
+    </DataTemplate>
+
     <!-- The date is drawn three times and only the line for the row's tone is shown, so the colours stay theme resources. -->
-    <DataTemplate x:Key="HomeReminderRowTemplate" x:DataType="vm:HomeReminderRowViewModel">
-      <Grid ColumnSpacing="8">
+    <DataTemplate x:Key="HomeDueRowTemplate" x:DataType="vm:HomeReminderRowViewModel">
+      <Grid ColumnSpacing="12">
         <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-        <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-        <TextBlock Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind When}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind IsPlain}" />
-        <TextBlock Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind When}" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind IsCaution}" />
-        <TextBlock Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind When}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind IsCritical}" />
+        <Border Style="{StaticResource HomeAvatarStyle}">
+          <TextBlock Text="{x:Bind Initial}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <TextBlock Grid.Column="1" Text="{x:Bind Title}" Style="{StaticResource BodyTextBlockStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+        <TextBlock Grid.Column="2" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" Text="{x:Bind When}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind IsPlain}" />
+        <TextBlock Grid.Column="2" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" Text="{x:Bind When}" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind IsCaution}" />
+        <TextBlock Grid.Column="2" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" Text="{x:Bind When}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind IsCritical}" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:Key="HomeExpiringRowTemplate" x:DataType="vm:HomeReminderRowViewModel">
+      <Grid ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource HomeAvatarStyle}">
+          <FontIcon Glyph="&#xE72E;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Border>
+        <TextBlock Grid.Column="1" Text="{x:Bind Title}" Style="{StaticResource BodyTextBlockStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+        <TextBlock Grid.Column="2" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" Text="{x:Bind When}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind IsPlain}" />
+        <TextBlock Grid.Column="2" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" Text="{x:Bind When}" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind IsCaution}" />
+        <TextBlock Grid.Column="2" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center" Text="{x:Bind When}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind IsCritical}" />
       </Grid>
     </DataTemplate>
   </Page.Resources>
+
   <ScrollViewer>
     <StackPanel Padding="36,32,36,32" Spacing="24">
-      <TextBlock x:Uid="HomeTitle" Style="{StaticResource TitleTextBlockStyle}" />
+      <!-- Title, the last scan and Scan now. -->
+      <Grid ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Uid="HomeTitle" Style="{StaticResource TitleTextBlockStyle}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.LastScanText, Mode=OneWay}" Style="{StaticResource HomeSecondaryCaptionStyle}" VerticalAlignment="Center" AutomationProperties.AutomationId="HomeLastScan" />
+        <Button Grid.Column="2" x:Uid="HomeScanNow" AutomationProperties.AutomationId="HomeScanNow" MinWidth="120" VerticalAlignment="Center" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.ScanNowCommand}" />
+      </Grid>
 
-      <TextBlock x:Uid="HomeDrivesHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
-      <ItemsRepeater ItemsSource="{x:Bind ViewModel.Drives}">
-        <ItemsRepeater.Layout>
-          <UniformGridLayout MinItemWidth="380" MinColumnSpacing="16" MinRowSpacing="16" ItemsStretch="Fill" MaximumRowsOrColumns="2" />
-        </ItemsRepeater.Layout>
-        <ItemsRepeater.ItemTemplate>
-          <DataTemplate x:DataType="vm:DriveCardViewModel">
-            <controls:DriveCard Item="{x:Bind}" />
-          </DataTemplate>
-        </ItemsRepeater.ItemTemplate>
-      </ItemsRepeater>
-
-      <TextBlock x:Uid="HomeThisPcHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+      <!-- Figma: Key numbers. Each tile opens the page behind it. -->
       <Grid ColumnSpacing="16">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
-        <controls:StatCard Item="{x:Bind ViewModel.Processes}" />
-        <controls:StatCard Grid.Column="1" Item="{x:Bind ViewModel.LastClean}" />
+
+        <Button x:Uid="HomeTileStorageButton" Style="{StaticResource HomeTileButtonStyle}" Command="{x:Bind ViewModel.OpenLargeFilesCommand}" AutomationProperties.AutomationId="HomeTileStorage">
+          <StackPanel Spacing="8">
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xEDA2;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.StorageLabel, Mode=OneWay}" Style="{StaticResource HomeSecondaryCaptionStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{x:Bind ViewModel.StorageValue, Mode=OneWay}" Style="{StaticResource HomeValueStyle}" AutomationProperties.AutomationId="HomeStorageValue" />
+              <TextBlock x:Uid="HomeTileFree" Style="{StaticResource HomeSecondaryCaptionStyle}" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+            </StackPanel>
+            <ProgressBar Value="{x:Bind ViewModel.StorageUsedPercent, Mode=OneWay}" Maximum="100" />
+            <TextBlock Text="{x:Bind ViewModel.StorageFoot, Mode=OneWay}" Style="{StaticResource HomeSecondaryCaptionStyle}" />
+            <TextBlock Text="{x:Bind ViewModel.OtherDrivesText, Mode=OneWay}" Style="{StaticResource HomeSecondaryCaptionStyle}" Visibility="{x:Bind ViewModel.HasOtherDrives, Mode=OneWay}" />
+          </StackPanel>
+        </Button>
+
+        <Button Grid.Column="1" x:Uid="HomeTileMemoryButton" Style="{StaticResource HomeTileButtonStyle}" Command="{x:Bind ViewModel.OpenHealthCommand}" AutomationProperties.AutomationId="HomeTileMemory">
+          <StackPanel Spacing="8">
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE964;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <TextBlock Grid.Column="1" x:Uid="HomeTileMemory" Style="{StaticResource HomeSecondaryCaptionStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{x:Bind Health.MemoryValue, Mode=OneWay}" Style="{StaticResource HomeValueStyle}" AutomationProperties.AutomationId="HomeMemoryValue" />
+              <TextBlock x:Uid="HomeTileInUse" Style="{StaticResource HomeSecondaryCaptionStyle}" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+            </StackPanel>
+            <ProgressBar Value="{x:Bind Health.MemoryPercent, Mode=OneWay}" Maximum="100" ShowPaused="{x:Bind Health.IsMemoryHigh, Mode=OneWay}" />
+            <TextBlock Text="{x:Bind Health.MemoryFoot, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind Health.IsMemoryHigh, Mode=OneWay}" />
+            <TextBlock Text="{x:Bind Health.MemoryFoot, Mode=OneWay}" Style="{StaticResource HomeSecondaryCaptionStyle}" Visibility="{x:Bind Health.IsMemoryNormal, Mode=OneWay}" />
+          </StackPanel>
+        </Button>
+
+        <Button Grid.Column="2" x:Uid="HomeTileProcessesButton" Style="{StaticResource HomeTileButtonStyle}" Command="{x:Bind ViewModel.OpenHealthCommand}" AutomationProperties.AutomationId="HomeTileProcesses">
+          <StackPanel Spacing="8">
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE9F5;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <TextBlock Grid.Column="1" x:Uid="HomeTileProcesses" Style="{StaticResource HomeSecondaryCaptionStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{x:Bind ViewModel.Processes.Value, Mode=OneWay}" Style="{StaticResource HomeValueStyle}" AutomationProperties.AutomationId="HomeProcessesValue" />
+              <TextBlock x:Uid="HomeTileRunning" Style="{StaticResource HomeSecondaryCaptionStyle}" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+            </StackPanel>
+            <controls:Sparkline Height="24" Values="{x:Bind Health.ProcessesTile.Trend, Mode=OneWay, FallbackValue={x:Null}}" Stroke="{ThemeResource AccentFillColorDefaultBrush}" />
+            <TextBlock Text="{x:Bind Health.ProcessesTile.NoteText, Mode=OneWay, FallbackValue=''}" Style="{StaticResource HomeSecondaryCaptionStyle}" />
+          </StackPanel>
+        </Button>
+
+        <Button Grid.Column="3" x:Uid="HomeTileStartupButton" Style="{StaticResource HomeTileButtonStyle}" Command="{x:Bind ViewModel.ReviewStartupCommand}" AutomationProperties.AutomationId="HomeTileStartup">
+          <StackPanel Spacing="8">
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE7E8;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <TextBlock Grid.Column="1" x:Uid="HomeTileStartup" Style="{StaticResource HomeSecondaryCaptionStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <FontIcon Grid.Column="2" Glyph="&#xE76C;" FontSize="12" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{x:Bind Health.StartupAppsValue, Mode=OneWay}" Style="{StaticResource HomeValueStyle}" AutomationProperties.AutomationId="HomeStartupValue" />
+              <TextBlock x:Uid="HomeTileTurnedOn" Style="{StaticResource HomeSecondaryCaptionStyle}" VerticalAlignment="Bottom" Margin="0,0,0,6" />
+            </StackPanel>
+            <controls:Sparkline Height="24" Values="{x:Bind Health.AppsTile.Trend, Mode=OneWay, FallbackValue={x:Null}}" Stroke="{ThemeResource AccentFillColorDefaultBrush}" />
+            <TextBlock Text="{x:Bind ViewModel.StartupCanWaitText, Mode=OneWay}" Style="{StaticResource HomeSecondaryCaptionStyle}" />
+          </StackPanel>
+        </Button>
       </Grid>
 
-      <Button x:Uid="HomeScanNow" AutomationProperties.AutomationId="HomeScanNow" MinWidth="120" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.ScanNowCommand}" />
-
+      <!-- Figma: Recommended and Coming up. Coming up is hidden when there is nothing in it. -->
       <Grid ColumnSpacing="16">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-      <!-- Figma: Suggestions card. Lines with a count of zero are hidden. -->
-      <StackPanel
-          VerticalAlignment="Top"
-          Padding="16"
-          Spacing="12"
-          CornerRadius="{ThemeResource OverlayCornerRadius}"
-          BorderThickness="1"
-          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-          Visibility="{x:Bind ViewModel.HasSuggestionsCard, Mode=OneWay}">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <FontIcon Glyph="&#xEA80;" FontSize="16" />
-          <TextBlock x:Uid="HomeSuggestionsHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
-        </StackPanel>
-        <TextBlock x:Uid="HomeSuggestionsNone" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind ViewModel.HasNoSuggestions, Mode=OneWay}" />
-        <Grid ColumnSpacing="12" Visibility="{x:Bind ViewModel.HasServicesSuggestion, Mode=OneWay}">
+        <Border Style="{StaticResource HomeCardStyle}" Padding="16,16,16,6" AutomationProperties.AutomationId="HomeRecommended">
+          <StackPanel>
+            <Grid ColumnSpacing="8" Margin="0,0,0,8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xEA80;" FontSize="16" />
+              <TextBlock Grid.Column="1" x:Uid="HomeRecommendedHeading" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{x:Bind ViewModel.ActionsCountText, Mode=OneWay}" Style="{StaticResource HomeSecondaryCaptionStyle}" VerticalAlignment="Center" />
+            </Grid>
+            <TextBlock x:Uid="HomeNothingToDo" Style="{StaticResource HomeSecondaryCaptionStyle}" Margin="0,0,0,10" Visibility="{x:Bind ViewModel.HasNoActions, Mode=OneWay}" AutomationProperties.AutomationId="HomeNothingToDo" />
+            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Actions}" ItemTemplate="{StaticResource HomeActionTemplate}" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Width="336" Style="{StaticResource HomeCardStyle}" Visibility="{x:Bind Personal.HasComingUp, Mode=OneWay}" AutomationProperties.AutomationId="HomeComingUp">
+          <StackPanel Spacing="12">
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE8C7;" FontSize="16" />
+              <TextBlock Grid.Column="1" x:Uid="HomeComingUpHeading" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+              <Button Grid.Column="2" Style="{StaticResource SubtleButtonStyle}" x:Uid="HomeOpenSubscriptions" AutomationProperties.AutomationId="HomeOpenSubscriptions" Padding="8,2,8,2" Command="{x:Bind Personal.OpenSubscriptionsCommand}" />
+            </Grid>
+            <StackPanel Visibility="{x:Bind Personal.HasSubscriptions, Mode=OneWay}">
+              <TextBlock Text="{x:Bind Personal.MonthlyTotalText, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.AutomationId="HomeMonthlyTotal" />
+              <TextBlock Text="{x:Bind Personal.MonthlyTotalDetail, Mode=OneWay}" Style="{StaticResource HomeSecondaryCaptionStyle}" />
+            </StackPanel>
+            <Rectangle Style="{StaticResource HomeDividerStyle}" Visibility="{x:Bind Personal.HasSubscriptions, Mode=OneWay}" />
+            <TextBlock x:Uid="HomeNothingDue" Style="{StaticResource HomeSecondaryCaptionStyle}" Visibility="{x:Bind Personal.HasNothingDue, Mode=OneWay}" />
+            <ItemsRepeater ItemsSource="{x:Bind Personal.DueSoon}" ItemTemplate="{StaticResource HomeDueRowTemplate}" AutomationProperties.AutomationId="HomeDueSoon">
+              <ItemsRepeater.Layout>
+                <StackLayout Spacing="12" />
+              </ItemsRepeater.Layout>
+            </ItemsRepeater>
+            <StackPanel Spacing="12" Visibility="{x:Bind Personal.HasExpiring, Mode=OneWay}">
+              <Rectangle Style="{StaticResource HomeDividerStyle}" />
+              <Grid>
+                <TextBlock x:Uid="HomeExpiringSoonHeading" Style="{StaticResource HomeSecondaryCaptionStyle}" VerticalAlignment="Center" />
+                <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="HomeOpenVault" AutomationProperties.AutomationId="HomeOpenVault" HorizontalAlignment="Right" Padding="8,2,8,2" Command="{x:Bind Personal.OpenVaultCommand}" />
+              </Grid>
+              <ItemsRepeater ItemsSource="{x:Bind Personal.ExpiringSoon}" ItemTemplate="{StaticResource HomeExpiringRowTemplate}">
+                <ItemsRepeater.Layout>
+                  <StackLayout Spacing="12" />
+                </ItemsRepeater.Layout>
+              </ItemsRepeater>
+              <TextBlock Text="{x:Bind Personal.LockedExpiringText, Mode=OneWay}" Style="{StaticResource HomeSecondaryCaptionStyle}" Visibility="{x:Bind Personal.HasLockedExpiring, Mode=OneWay}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Figma: Quick actions. -->
+      <StackPanel Spacing="8">
+        <TextBlock x:Uid="HomeQuickActionsHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+        <Grid ColumnSpacing="16">
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <FontIcon Glyph="&#xE9F5;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-          <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.ServicesSuggestion, Mode=OneWay}" VerticalAlignment="Center" TextWrapping="Wrap" />
-          <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="HomeReviewServices" AutomationProperties.AutomationId="HomeReviewServices" Grid.Column="2" Command="{x:Bind ViewModel.ReviewServicesCommand}" />
-        </Grid>
-        <Grid ColumnSpacing="12" Visibility="{x:Bind ViewModel.HasAppsSuggestion, Mode=OneWay}">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <FontIcon Glyph="&#xE71D;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-          <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.AppsSuggestion, Mode=OneWay}" VerticalAlignment="Center" TextWrapping="Wrap" />
-          <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="HomeReviewApps" AutomationProperties.AutomationId="HomeReviewApps" Grid.Column="2" Command="{x:Bind ViewModel.ReviewAppsCommand}" />
-        </Grid>
-        <Grid ColumnSpacing="12" Visibility="{x:Bind ViewModel.HasStartupSuggestion, Mode=OneWay}">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
           </Grid.ColumnDefinitions>
-          <FontIcon Glyph="&#xE945;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-          <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.StartupSuggestion, Mode=OneWay}" VerticalAlignment="Center" TextWrapping="Wrap" />
-          <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="HomeReviewStartup" AutomationProperties.AutomationId="HomeReviewStartup" Grid.Column="2" Command="{x:Bind ViewModel.ReviewStartupCommand}" />
+          <Button Style="{StaticResource HomeTileButtonStyle}" Command="{x:Bind ViewModel.OpenCleanCommand}" AutomationProperties.AutomationId="HomeShortcutClean" AutomationProperties.Name="{Binding Text, ElementName=ShortcutCleanLabel}">
+            <StackPanel Spacing="12">
+              <FontIcon Glyph="&#xEA99;" FontSize="20" HorizontalAlignment="Left" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <TextBlock x:Name="ShortcutCleanLabel" x:Uid="HomeShortcutClean" TextWrapping="Wrap" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="1" Style="{StaticResource HomeTileButtonStyle}" Command="{x:Bind ViewModel.OpenLargeFilesCommand}" AutomationProperties.AutomationId="HomeShortcutLargeFiles" AutomationProperties.Name="{Binding Text, ElementName=ShortcutLargeFilesLabel}">
+            <StackPanel Spacing="12">
+              <FontIcon Glyph="&#xEDA2;" FontSize="20" HorizontalAlignment="Left" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <TextBlock x:Name="ShortcutLargeFilesLabel" x:Uid="HomeShortcutLargeFiles" TextWrapping="Wrap" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="2" Style="{StaticResource HomeTileButtonStyle}" Command="{x:Bind ViewModel.ReviewStartupCommand}" AutomationProperties.AutomationId="HomeShortcutStartup" AutomationProperties.Name="{Binding Text, ElementName=ShortcutStartupLabel}">
+            <StackPanel Spacing="12">
+              <FontIcon Glyph="&#xE7E8;" FontSize="20" HorizontalAlignment="Left" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <TextBlock x:Name="ShortcutStartupLabel" x:Uid="HomeShortcutStartup" TextWrapping="Wrap" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="3" Style="{StaticResource HomeTileButtonStyle}" Command="{x:Bind ViewModel.ReviewServicesCommand}" AutomationProperties.AutomationId="HomeShortcutServices" AutomationProperties.Name="{Binding Text, ElementName=ShortcutServicesLabel}">
+            <StackPanel Spacing="12">
+              <FontIcon Glyph="&#xE9F5;" FontSize="20" HorizontalAlignment="Left" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <TextBlock x:Name="ShortcutServicesLabel" x:Uid="HomeShortcutServices" TextWrapping="Wrap" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="4" Style="{StaticResource HomeTileButtonStyle}" Command="{x:Bind ViewModel.ReviewAppsCommand}" AutomationProperties.AutomationId="HomeShortcutApps" AutomationProperties.Name="{Binding Text, ElementName=ShortcutAppsLabel}">
+            <StackPanel Spacing="12">
+              <FontIcon Glyph="&#xE74D;" FontSize="20" HorizontalAlignment="Left" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <TextBlock x:Name="ShortcutAppsLabel" x:Uid="HomeShortcutApps" TextWrapping="Wrap" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="5" Style="{StaticResource HomeTileButtonStyle}" Command="{x:Bind ViewModel.AddSubscriptionCommand}" AutomationProperties.AutomationId="HomeShortcutAddSubscription" AutomationProperties.Name="{Binding Text, ElementName=ShortcutAddSubscriptionLabel}">
+            <StackPanel Spacing="12">
+              <FontIcon Glyph="&#xE710;" FontSize="20" HorizontalAlignment="Left" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <TextBlock x:Name="ShortcutAddSubscriptionLabel" x:Uid="HomeShortcutAddSubscription" TextWrapping="Wrap" />
+            </StackPanel>
+          </Button>
         </Grid>
       </StackPanel>
 
-        <!-- Figma: Home Due soon and Expiring soon. Each card is hidden when it is empty. -->
-        <StackPanel Grid.Column="1" Width="240" Spacing="8" VerticalAlignment="Top" Visibility="{x:Bind Personal.HasAnyCard, Mode=OneWay}">
-          <StackPanel Style="{StaticResource HomeReminderCardStyle}" Visibility="{x:Bind Personal.HasDueSoon, Mode=OneWay}">
-            <Grid>
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <FontIcon Glyph="&#xE8C7;" FontSize="14" />
-                <TextBlock x:Uid="HomeDueSoonHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
-              </StackPanel>
-              <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="HomeOpenSubscriptions" AutomationProperties.AutomationId="HomeOpenSubscriptions" HorizontalAlignment="Right" Padding="4,0,4,0" FontSize="12" Command="{x:Bind Personal.OpenSubscriptionsCommand}" />
-            </Grid>
-            <ItemsRepeater ItemsSource="{x:Bind Personal.DueSoon}" ItemTemplate="{StaticResource HomeReminderRowTemplate}">
-              <ItemsRepeater.Layout>
-                <StackLayout Spacing="4" />
-              </ItemsRepeater.Layout>
-            </ItemsRepeater>
+      <!-- Figma: Health trends. One chart; the bar above it picks the measure. -->
+      <Border Style="{StaticResource HomeCardStyle}" Visibility="{x:Bind Health.IsShown, Mode=OneWay}" AutomationProperties.AutomationId="HomeHealthTrends">
+        <StackPanel Spacing="12">
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock x:Uid="HomeTrendsHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+              <TextBlock Text="{x:Bind Health.SinceText, Mode=OneWay}" Style="{StaticResource HomeSecondaryCaptionStyle}" />
+            </StackPanel>
+            <SelectorBar Grid.Column="1" x:Name="TrendBar" SelectionChanged="OnTrendSelectionChanged" AutomationProperties.AutomationId="HomeTrendBar">
+              <SelectorBarItem x:Uid="HomeTrendFreeSpace" IsSelected="True" />
+              <SelectorBarItem x:Uid="HomeTrendMemory" />
+              <SelectorBarItem x:Uid="HomeTrendProcesses" />
+              <SelectorBarItem x:Uid="HomeTrendStartupApps" />
+              <SelectorBarItem x:Uid="HomeTrendStartupTime" />
+            </SelectorBar>
+          </Grid>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{x:Bind Health.SelectedTrend.ValueText, Mode=OneWay, FallbackValue=''}" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.AutomationId="HomeTrendValue" />
+            <TextBlock Text="{x:Bind Health.SelectedTrend.NoteText, Mode=OneWay, FallbackValue=''}" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Bottom" Margin="0,0,0,5" Foreground="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind Health.SelectedTrend.IsBetter, Mode=OneWay, FallbackValue=Collapsed}" />
+            <TextBlock Text="{x:Bind Health.SelectedTrend.NoteText, Mode=OneWay, FallbackValue=''}" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Bottom" Margin="0,0,0,5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind Health.SelectedTrend.IsNeutral, Mode=OneWay, FallbackValue=Collapsed}" />
           </StackPanel>
-          <StackPanel Style="{StaticResource HomeReminderCardStyle}" Visibility="{x:Bind Personal.HasExpiring, Mode=OneWay}">
-            <Grid>
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <FontIcon Glyph="&#xE72E;" FontSize="14" />
-                <TextBlock x:Uid="HomeExpiringSoonHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
-              </StackPanel>
-              <Button Style="{StaticResource SubtleButtonStyle}" x:Uid="HomeOpenVault" AutomationProperties.AutomationId="HomeOpenVault" HorizontalAlignment="Right" Padding="4,0,4,0" FontSize="12" Command="{x:Bind Personal.OpenVaultCommand}" />
-            </Grid>
-            <ItemsRepeater ItemsSource="{x:Bind Personal.ExpiringSoon}" ItemTemplate="{StaticResource HomeReminderRowTemplate}">
-              <ItemsRepeater.Layout>
-                <StackLayout Spacing="4" />
-              </ItemsRepeater.Layout>
-            </ItemsRepeater>
-            <TextBlock Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" Text="{x:Bind Personal.LockedExpiringText, Mode=OneWay}" Visibility="{x:Bind Personal.HasLockedExpiring, Mode=OneWay}" />
-          </StackPanel>
+          <Grid Height="120">
+            <controls:Sparkline Values="{x:Bind Health.SelectedTrend.Trend, Mode=OneWay, FallbackValue={x:Null}}" Stroke="{ThemeResource AccentFillColorDefaultBrush}" AreaFill="{ThemeResource AccentFillColorDefaultBrush}" />
+            <TextBlock x:Uid="HealthTrendLater" Style="{StaticResource HomeSecondaryCaptionStyle}" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{x:Bind Health.SelectedTrend.HasNoTrend, Mode=OneWay, FallbackValue=Collapsed}" />
+          </Grid>
+          <Rectangle Style="{StaticResource HomeDividerStyle}" />
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{x:Bind Health.SnapshotsText, Mode=OneWay}" Style="{StaticResource HomeSecondaryCaptionStyle}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Style="{StaticResource SubtleButtonStyle}" x:Uid="HomeTrendsDetails" AutomationProperties.AutomationId="HomeTrendsDetails" Command="{x:Bind ViewModel.OpenHealthCommand}" />
+          </Grid>
         </StackPanel>
-      </Grid>
-
-      <!-- Figma: Redesign - Home. The health trends are part of Home now, below the rest. -->
-      <Frame x:Name="HealthTrendsFrame" AutomationProperties.AutomationId="HomeHealthTrends" />
+      </Border>
     </StackPanel>
   </ScrollViewer>
 </Page>
