@@ -2,6 +2,17 @@
 
 All notable changes to Bastion Tweaker. Versions follow Semantic Versioning, and each release lists what is new, improved and fixed.
 
+## 0.12.0 - 2026-12-31
+
+Bastion Tweaker 0.12.0: free up memory from Optimize, and every Home tile now opens its page.
+### New
+- Optimize has a Memory page that shows memory in use, available and cached.
+- Free up memory asks background apps to give back memory they are not using.
+- Close to free more lists the apps using the most memory, with Close or End.
+### Fixed
+- The Memory, Processes and Details items on Home now open their pages.
+- Home in the navigation pane now returns from the Health page.
+
 ## 0.11.0 - 2026-12-30
 
 Bastion Tweaker 0.11.0: a new Home dashboard and subscription totals in one currency.
