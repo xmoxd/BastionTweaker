@@ -225,6 +225,24 @@ public sealed partial class ShellWindow : Window
             navigation.NavigateTo(page, null);
     }
 
+    /// <summary>
+    /// A page opened from within another, such as Health from Details on Home, keeps that
+    /// page's item selected, so pressing the item again changes no selection. It goes back
+    /// to the item's own page. Tab pages are left alone: they already show their item's tabs.
+    /// </summary>
+    private void OnNavigationItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
+    {
+        if (args.IsSettingsInvoked || args.InvokedItemContainer is not NavigationViewItem item || !Enum.TryParse(item.Tag as string, out AppPage page))
+            return;
+
+        AppPage? current = navigation.CurrentPage;
+
+        if (current == null || current.Value == page || AppSections.Section(current.Value) != AppSection.None || AppSections.NavigationItem(current.Value) != page)
+            return;
+
+        navigation.NavigateTo(page, null);
+    }
+
     private void OnNavigated(object? sender, AppPage page)
     {
         isSyncingSelection = true;

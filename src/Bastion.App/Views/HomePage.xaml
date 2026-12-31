@@ -148,7 +148,7 @@
           </StackPanel>
         </Button>
 
-        <Button Grid.Column="1" x:Uid="HomeTileMemoryButton" Style="{StaticResource HomeTileButtonStyle}" Command="{x:Bind ViewModel.OpenHealthCommand}" AutomationProperties.AutomationId="HomeTileMemory">
+        <Button Grid.Column="1" x:Uid="HomeTileMemoryButton" Style="{StaticResource HomeTileButtonStyle}" Command="{x:Bind ViewModel.OpenMemoryCommand}" AutomationProperties.AutomationId="HomeTileMemory">
           <StackPanel Spacing="8">
             <Grid ColumnSpacing="8">
               <Grid.ColumnDefinitions>
@@ -170,7 +170,7 @@
           </StackPanel>
         </Button>
 
-        <Button Grid.Column="2" x:Uid="HomeTileProcessesButton" Style="{StaticResource HomeTileButtonStyle}" Command="{x:Bind ViewModel.OpenHealthCommand}" AutomationProperties.AutomationId="HomeTileProcesses">
+        <Button Grid.Column="2" x:Uid="HomeTileProcessesButton" Style="{StaticResource HomeTileButtonStyle}" Command="{x:Bind ViewModel.OpenMemoryCommand}" AutomationProperties.AutomationId="HomeTileProcesses">
           <StackPanel Spacing="8">
             <Grid ColumnSpacing="8">
               <Grid.ColumnDefinitions>
@@ -340,11 +340,11 @@
               <TextBlock Text="{x:Bind Health.SinceText, Mode=OneWay}" Style="{StaticResource HomeSecondaryCaptionStyle}" />
             </StackPanel>
             <SelectorBar Grid.Column="1" x:Name="TrendBar" SelectionChanged="OnTrendSelectionChanged" AutomationProperties.AutomationId="HomeTrendBar">
-              <SelectorBarItem x:Uid="HomeTrendFreeSpace" IsSelected="True" />
-              <SelectorBarItem x:Uid="HomeTrendMemory" />
-              <SelectorBarItem x:Uid="HomeTrendProcesses" />
-              <SelectorBarItem x:Uid="HomeTrendStartupApps" />
-              <SelectorBarItem x:Uid="HomeTrendStartupTime" />
+              <SelectorBarItem x:Uid="HomeTrendFreeSpace" IsSelected="True" AutomationProperties.AutomationId="HomeTrendFreeSpace" />
+              <SelectorBarItem x:Uid="HomeTrendMemory" AutomationProperties.AutomationId="HomeTrendMemory" />
+              <SelectorBarItem x:Uid="HomeTrendProcesses" AutomationProperties.AutomationId="HomeTrendProcesses" />
+              <SelectorBarItem x:Uid="HomeTrendStartupApps" AutomationProperties.AutomationId="HomeTrendStartupApps" />
+              <SelectorBarItem x:Uid="HomeTrendStartupTime" AutomationProperties.AutomationId="HomeTrendStartupTime" />
             </SelectorBar>
           </Grid>
           <StackPanel Orientation="Horizontal" Spacing="8">

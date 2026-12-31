@@ -104,6 +104,35 @@ public sealed class HomeViewModelTests : IDisposable
         Assert.Equal([(AppPage.Clean, (object?)NavigationParameters.StartScan)], navigation.Navigations);
     }
 
+    /// <summary>
+    /// Every button on Home opens a page: the tiles, the trend chart's Details and the six
+    /// quick actions. Memory and Processes open Memory, where the apps using memory are.
+    /// </summary>
+    [Fact]
+    public void EveryHomeButtonOpensItsPage()
+    {
+        home.OpenLargeFilesCommand.Execute(null);
+        home.OpenMemoryCommand.Execute(null);
+        home.ReviewStartupCommand.Execute(null);
+        home.OpenHealthCommand.Execute(null);
+        home.OpenCleanCommand.Execute(null);
+        home.ReviewServicesCommand.Execute(null);
+        home.ReviewAppsCommand.Execute(null);
+        home.AddSubscriptionCommand.Execute(null);
+
+        Assert.Equal(
+        [
+            (AppPage.Clean, (object?)NavigationParameters.LargeFiles),
+            (AppPage.Memory, null),
+            (AppPage.Startup, null),
+            (AppPage.Health, null),
+            (AppPage.Clean, NavigationParameters.CleanUp),
+            (AppPage.Services, null),
+            (AppPage.Apps, null),
+            (AppPage.Subscriptions, NavigationParameters.AddSubscription)
+        ], navigation.Navigations);
+    }
+
     [Fact]
     public async Task SuggestionsShowOnlyLinesWithACountAndLinkToTheirPagesAsync()
     {

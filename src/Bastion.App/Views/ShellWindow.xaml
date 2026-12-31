@@ -113,6 +113,7 @@
         IsBackButtonVisible="Collapsed"
         IsPaneToggleButtonVisible="False"
         IsSettingsVisible="True"
+        ItemInvoked="OnNavigationItemInvoked"
         SelectionChanged="OnNavigationSelectionChanged">
       <NavigationView.MenuItems>
         <NavigationViewItem x:Uid="NavHome" Tag="Home" AutomationProperties.AutomationId="NavHome">

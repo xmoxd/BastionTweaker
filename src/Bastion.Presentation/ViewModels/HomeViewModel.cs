@@ -223,6 +223,12 @@ public sealed partial class HomeViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void OpenMemory()
+    {
+        navigation.NavigateTo(AppPage.Memory, null);
+    }
+
+    [RelayCommand]
     private void AddSubscription()
     {
         navigation.NavigateTo(AppPage.Subscriptions, NavigationParameters.AddSubscription);
