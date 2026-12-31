@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Window
     x:Class="Bastion.App.Views.ShellWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -182,7 +182,7 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <!-- Figma: Redesign - Clean, more categories; Redesign - Apps, Built-in Windows apps; Redesign - Optimize.
+        <!-- Figma: Redesign - Clean, more categories; Redesign - Apps, Built-in Windows apps; Redesign - Optimize; Optimize - Memory.
              The item's title and its tabs, above the tab's page. A tag is the page, then the parameter it is opened with. -->
         <Grid Grid.Row="1">
           <StackPanel x:Name="CleanHeader" Margin="36,32,36,-16" Spacing="8" Visibility="Collapsed">
@@ -207,6 +207,7 @@
             <SelectorBarItem x:Uid="TabTweaks" Tag="Tweaks" AutomationProperties.AutomationId="NavTweaks" />
             <SelectorBarItem x:Uid="TabServices" Tag="Services" AutomationProperties.AutomationId="NavServices" />
             <SelectorBarItem x:Uid="TabGaming" Tag="Gaming" AutomationProperties.AutomationId="NavGaming" />
+            <SelectorBarItem x:Uid="TabMemory" Tag="Memory" AutomationProperties.AutomationId="NavMemory" />
             </SelectorBar>
           </StackPanel>
         </Grid>

@@ -18,7 +18,7 @@ public static class PublishedSteps
 
     #region Static Fields
     // Each page and the title it shows, in the order of the navigation pane before the
-    // redesign. Tabs are opened through their item, and Health shows on Home.
+    // redesign. Tabs are opened through their item, and Health opens from Home.
     private static readonly (string Navigation, string TitleKey)[] pages =
     [
         ("NavHome", "NavHome.Content"),
@@ -28,7 +28,8 @@ public static class PublishedSteps
         ("NavApps", "NavApps.Content"),
         ("NavTweaks", "NavTweaks.Content"),
         ("NavGaming", "NavGaming.Content"),
-        ("NavHealth", "Health_TrendsTitle"),
+        ("NavMemory", "MemoryUsageLabel.Text"),
+        ("NavHealth", "HealthTitle.Text"),
         ("NavUnlock", "NavUnlock.Content"),
         ("NavHistory", "NavHistory.Content"),
         ("NavVault", "NavVault.Content"),

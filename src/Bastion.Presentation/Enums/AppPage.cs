@@ -18,5 +18,6 @@ public enum AppPage
     Vault,
     Subscriptions,
     Settings,
-    BuiltInApps
+    BuiltInApps,
+    Memory
 }

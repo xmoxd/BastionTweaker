@@ -11,6 +11,7 @@ using Bastion.Windows.Graphics;
 using Bastion.Windows.Health;
 using Bastion.Windows.Install;
 using Bastion.Windows.Machine;
+using Bastion.Windows.Memory;
 using Bastion.Windows.Notifications;
 using Bastion.Windows.Personal;
 using Bastion.Windows.Processes;
@@ -317,6 +318,8 @@ public static class BastionServices
         services.TryAddSingleton<IActiveSessionStore, ActiveSessionStore>();
         services.TryAddSingleton<IAppCloser, WindowsAppCloser>();
         services.TryAddSingleton<ISecurityProductSource, SecurityCenterProducts>();
+        services.TryAddSingleton<IMemorySystem, WindowsMemorySystem>();
+        services.TryAddSingleton<MemoryBooster>();
         services.TryAddSingleton<GameSessionEngine>();
         services.TryAddSingleton<GameSessionHost>();
         services.TryAddSingleton<IGameSessionHost>(provider => provider.GetRequiredService<GameSessionHost>());

@@ -66,6 +66,7 @@ public static class SampleDataMode
         services.AddSingleton(health);
         Replace<IBootTimeSource>(services, health);
         Replace<IMachineMemory>(services, health);
+        Replace<IMemorySystem>(services, new SampleMemory());
 
         SampleServiceHost serviceHost = new SampleServiceHost();
         Replace<IServiceSource>(services, serviceHost);

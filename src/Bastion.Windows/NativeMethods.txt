@@ -126,3 +126,11 @@ SHQueryRecycleBin
 SHEmptyRecycleBin
 SHQUERYRBINFO
 MoveFileEx
+GetPerformanceInfo
+PERFORMANCE_INFORMATION
+GetProcessMemoryInfo
+PROCESS_MEMORY_COUNTERS
+EmptyWorkingSet
+DwmGetWindowAttribute
+DWMWINDOWATTRIBUTE
+GetWindowTextLength

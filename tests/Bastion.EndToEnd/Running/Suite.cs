@@ -37,6 +37,7 @@ public static class Suite
         steps.AddRange(AppSteps.Create());
         steps.AddRange(TweakSteps.Create());
         steps.AddRange(GamingSteps.Create());
+        steps.AddRange(MemorySteps.Create());
         steps.AddRange(HealthSteps.Create());
         steps.AddRange(SetupSteps.Create());
         steps.AddRange(SettingsSteps.CreateBeforeLockedFiles());

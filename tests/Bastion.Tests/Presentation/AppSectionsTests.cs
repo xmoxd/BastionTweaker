@@ -5,7 +5,7 @@ namespace Bastion.Tests.Presentation;
 
 /// <summary>
 /// The app's structure: which navigation item each page selects, which tabs it is one of,
-/// and links to Health opening Home, where the health trends are now.
+/// and Health keeping Home selected because it opens from Home's trends.
 /// </summary>
 public sealed class AppSectionsTests
 {
@@ -16,6 +16,7 @@ public sealed class AppSectionsTests
     [InlineData(AppPage.BuiltInApps, AppPage.Apps)]
     [InlineData(AppPage.Services, AppPage.Tweaks)]
     [InlineData(AppPage.Gaming, AppPage.Tweaks)]
+    [InlineData(AppPage.Memory, AppPage.Tweaks)]
     [InlineData(AppPage.Health, AppPage.Home)]
     [InlineData(AppPage.Vault, AppPage.Vault)]
     [InlineData(AppPage.History, AppPage.History)]
@@ -33,18 +34,13 @@ public sealed class AppSectionsTests
     [InlineData(AppPage.Tweaks, AppSection.Optimize)]
     [InlineData(AppPage.Services, AppSection.Optimize)]
     [InlineData(AppPage.Gaming, AppSection.Optimize)]
+    [InlineData(AppPage.Memory, AppSection.Optimize)]
+    [InlineData(AppPage.Health, AppSection.None)]
     [InlineData(AppPage.Home, AppSection.None)]
     [InlineData(AppPage.Subscriptions, AppSection.None)]
     public void PagesThatBelongTogetherAreTabsOfOneItem(AppPage page, AppSection section)
     {
         Assert.Equal(section, AppSections.Section(page));
-    }
-
-    [Fact]
-    public void ALinkToHealthOpensHome()
-    {
-        Assert.Equal(AppPage.Home, AppSections.Destination(AppPage.Health));
-        Assert.Equal(AppPage.Startup, AppSections.Destination(AppPage.Startup));
     }
 
     [Fact]

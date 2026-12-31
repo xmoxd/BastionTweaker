@@ -29,6 +29,7 @@ public static class SampleDataSteps
         ("NavServices", "NavServices.Content"),
         ("NavApps", "NavApps.Content"),
         ("NavTweaks", "NavTweaks.Content"),
+        ("NavMemory", "MemoryUsageLabel.Text"),
         ("NavUnlock", "NavUnlock.Content"),
         ("NavHistory", "NavHistory.Content"),
         ("NavVault", "NavVault.Content"),

@@ -183,6 +183,7 @@ public partial class App : Application
         collection.AddSingleton<TweaksViewModel>();
         collection.AddSingleton<GamingViewModel>();
         collection.AddSingleton<GraphicsViewModel>();
+        collection.AddSingleton<MemoryViewModel>();
         collection.AddSingleton<HealthViewModel>();
         collection.AddSingleton<UnlockViewModel>();
         collection.AddSingleton<HistoryViewModel>();

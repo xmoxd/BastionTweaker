@@ -17,6 +17,9 @@ namespace Bastion.EndToEnd.Fixture;
 /// - game --title T: a borderless window over the whole primary monitor, the test game.
 /// - busy --file F: keeps one core busy and writes F now and then, like a build that starts
 ///   while a game runs.
+/// - memory --megabytes N [--window TITLE]: keeps N MB of its own memory in use, touching it
+///   every second so a trim does not take it away, with a window or without one, like an
+///   app that uses a lot of memory.
 /// </summary>
 public static class FixtureProgram
 {
@@ -24,6 +27,9 @@ public static class FixtureProgram
     private const int Success = 0;
     private const int UsageError = 2;
     private const string UninstallRoot = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
+    private const int Megabyte = 1024 * 1024;
+    private const int PageSize = 4096;
+    private const int TouchMilliseconds = 1000;
     #endregion
 
     #region Static Methods
@@ -43,6 +49,7 @@ public static class FixtureProgram
             "uninstall" => Uninstall(options),
             "game" => Game(options),
             "busy" => Busy(options),
+            "memory" => HoldMemory(options),
             _ => UsageError,
         };
     }
@@ -84,6 +91,53 @@ public static class FixtureProgram
 
         Thread.Sleep(Timeout.Infinite);
         return Success;
+    }
+
+    private static int HoldMemory(Dictionary<string, string> options)
+    {
+        int megabytes = int.Parse(options["--megabytes"], CultureInfo.InvariantCulture);
+        List<byte[]> blocks = [];
+
+        for (int index = 0; index < megabytes; index++)
+            blocks.Add(new byte[Megabyte]);
+
+        Touch(blocks, 1);
+        Thread toucher = new Thread(() => KeepTouching(blocks)) { IsBackground = true };
+        toucher.Start();
+
+        if (options.TryGetValue("--window", out string? title))
+        {
+            Application.EnableVisualStyles();
+            Application.Run(new Form { Text = title, ClientSize = new System.Drawing.Size(420, 120), StartPosition = FormStartPosition.Manual, Location = new System.Drawing.Point(60, 640) });
+            return Success;
+        }
+
+        Thread.Sleep(Timeout.Infinite);
+        return Success;
+    }
+
+    private static void KeepTouching(List<byte[]> blocks)
+    {
+        byte value = 2;
+
+        while (true)
+        {
+            Thread.Sleep(TouchMilliseconds);
+            Touch(blocks, value);
+            value = value == byte.MaxValue ? (byte)1 : (byte)(value + 1);
+        }
+    }
+
+    /// <summary>
+    /// Writes one byte on every page, so each page is the program's own and in memory.
+    /// </summary>
+    private static void Touch(List<byte[]> blocks, byte value)
+    {
+        foreach (byte[] block in blocks)
+        {
+            for (int offset = 0; offset < block.Length; offset += PageSize)
+                block[offset] = value;
+        }
     }
 
     private static int HoldFolder(Dictionary<string, string> options)

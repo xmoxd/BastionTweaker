@@ -1475,5 +1475,28 @@ public static class StringKeys
     public const string HistoryAppRestored = "History_AppRestored";
     public const string HistoryAppBuiltInDetail = "History_AppBuiltInDetail";
     public const string HistoryAppBuiltInRestoredDetail = "History_AppBuiltInRestoredDetail";
+    public const string MemoryInUseOf = "Memory_InUseOf";
+    public const string MemoryFoot = "Memory_Foot";
+    public const string MemoryFreedAt = "Memory_FreedAt";
+    public const string MemoryNothingFreed = "Memory_NothingFreed";
+    public const string MemoryFreeing = "Memory_Freeing";
+    public const string MemoryAppDetail = "Memory_AppDetail";
+    public const string MemoryProcessCountOne = "Memory_ProcessCount_One";
+    public const string MemoryProcessCount = "Memory_ProcessCount";
+    public const string MemoryOpenWindow = "Memory_OpenWindow";
+    public const string MemoryInBackground = "Memory_InBackground";
+    public const string MemoryClose = "Memory_Close";
+    public const string MemoryEnd = "Memory_End";
+    public const string MemoryCloseName = "Memory_CloseName";
+    public const string MemoryEndName = "Memory_EndName";
+    public const string MemoryEndTitle = "Memory_EndTitle";
+    public const string MemoryEndMessageOne = "Memory_EndMessage_One";
+    public const string MemoryEndMessage = "Memory_EndMessage";
+    public const string MemoryEndConfirm = "Memory_EndConfirm";
+    public const string MemoryCancel = "Memory_Cancel";
+    public const string MemoryAskedToClose = "Memory_AskedToClose";
+    public const string MemoryNotClosed = "Memory_NotClosed";
+    public const string MemoryEnded = "Memory_Ended";
+    public const string MemoryNotEnded = "Memory_NotEnded";
     #endregion
 }

@@ -30,7 +30,8 @@ public sealed class NavigationService : INavigationService
         [AppPage.Vault] = typeof(VaultPage),
         [AppPage.Subscriptions] = typeof(SubscriptionsPage),
         [AppPage.Settings] = typeof(SettingsPage),
-        [AppPage.BuiltInApps] = typeof(BuiltInAppsPage)
+        [AppPage.BuiltInApps] = typeof(BuiltInAppsPage),
+        [AppPage.Memory] = typeof(MemoryPage)
     };
     #endregion
 
@@ -64,12 +65,10 @@ public sealed class NavigationService : INavigationService
         if (frame == null)
             return false;
 
-        AppPage destination = AppSections.Destination(page);
-
-        if (CurrentPage == destination && parameter == null)
+        if (CurrentPage == page && parameter == null)
             return true;
 
-        return frame.Navigate(pageTypes[destination], parameter, new EntranceNavigationTransitionInfo());
+        return frame.Navigate(pageTypes[page], parameter, new EntranceNavigationTransitionInfo());
     }
     #endregion
 

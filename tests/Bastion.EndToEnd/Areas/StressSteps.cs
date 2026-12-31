@@ -21,7 +21,7 @@ public static class StressSteps
     #endregion
 
     #region Static Fields
-    private static readonly string[] navigation = ["NavHome", "NavClean", "NavStartup", "NavServices", "NavApps", "NavTweaks", "NavGaming", "NavHealth", "NavUnlock", "NavHistory", "NavVault", "NavSubscriptions", "SettingsItem"];
+    private static readonly string[] navigation = ["NavHome", "NavClean", "NavStartup", "NavServices", "NavApps", "NavTweaks", "NavGaming", "NavMemory", "NavHealth", "NavUnlock", "NavHistory", "NavVault", "NavSubscriptions", "SettingsItem"];
     #endregion
 
     #region Static Methods

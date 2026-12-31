@@ -59,8 +59,8 @@ public sealed class BastionApp : IDisposable
 
     #region Static Fields
     /// <summary>
-    /// Pages that are tabs now, with the navigation item they are under. Health is part of
-    /// Home.
+    /// Pages that are tabs now, with the navigation item they are under. Health opens from
+    /// the Details button on Home.
     /// </summary>
     private static readonly Dictionary<string, string> tabItems = new Dictionary<string, string>(StringComparer.Ordinal)
     {
@@ -72,7 +72,8 @@ public sealed class BastionApp : IDisposable
         ["NavStartup"] = "NavApps",
         ["NavTweaks"] = "NavOptimize",
         ["NavServices"] = "NavOptimize",
-        ["NavGaming"] = "NavOptimize"
+        ["NavGaming"] = "NavOptimize",
+        ["NavMemory"] = "NavOptimize"
     };
     #endregion
 
@@ -332,7 +333,13 @@ public sealed class BastionApp : IDisposable
         log.Write($"open page {navigationId}");
 
         if (string.Equals(navigationId, "NavHealth", StringComparison.Ordinal))
-            navigationId = "NavHome";
+        {
+            Click(Find("NavHome"));
+            pace.Read();
+            Click(Find("HomeTrendsDetails"));
+            pace.Read();
+            return;
+        }
 
         if (tabItems.TryGetValue(navigationId, out string? item))
         {

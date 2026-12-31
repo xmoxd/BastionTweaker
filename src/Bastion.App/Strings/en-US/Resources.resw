@@ -8123,11 +8123,11 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <comment>Screen reader name of Home's storage tile.</comment>
   </data>
   <data name="HomeTileMemoryButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Memory, open health details</value>
+    <value>Memory, see what uses it and free some up</value>
     <comment>Screen reader name of Home's memory tile.</comment>
   </data>
   <data name="HomeTileProcessesButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Processes, open health details</value>
+    <value>Processes, see the apps using the most memory</value>
     <comment>Screen reader name of Home's processes tile.</comment>
   </data>
   <data name="HomeTileStartupButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
@@ -8205,5 +8205,141 @@ This key opens your vault if you forget your master password. Keep it somewhere 
   <data name="HomeTrendsDetails.Content" xml:space="preserve">
     <value>Details</value>
     <comment>Button under Home's trend chart that opens the full health page.</comment>
+  </data>
+  <data name="TabMemory.Text" xml:space="preserve">
+    <value>Memory</value>
+    <comment>Optimize tab.</comment>
+  </data>
+  <data name="Memory_InUseOf" xml:space="preserve">
+    <value>of {0}</value>
+    <comment>Beside the memory in use on the Memory page; {0} is the total, such as 16 GB.</comment>
+  </data>
+  <data name="Memory_Foot" xml:space="preserve">
+    <value>{0}% in use · {1} available · {2} cached</value>
+    <comment>Under the memory bar; {0} percent, {1} and {2} sizes.</comment>
+  </data>
+  <data name="Memory_FreedAt" xml:space="preserve">
+    <value>Freed {0} at {1}</value>
+    <comment>After Free up memory; {0} is a size, {1} a time.</comment>
+  </data>
+  <data name="Memory_NothingFreed" xml:space="preserve">
+    <value>Nothing more to free at {0}</value>
+    <comment>After Free up memory when none was freed; {0} is a time.</comment>
+  </data>
+  <data name="Memory_Freeing" xml:space="preserve">
+    <value>Freeing memory…</value>
+    <comment>While Free up memory runs.</comment>
+  </data>
+  <data name="Memory_AppDetail" xml:space="preserve">
+    <value>{0} · {1} · {2}</value>
+    <comment>An app in Close to free more: size, process count, window state.</comment>
+  </data>
+  <data name="Memory_ProcessCount_One" xml:space="preserve">
+    <value>1 process</value>
+    <comment>Process count of an app.</comment>
+  </data>
+  <data name="Memory_ProcessCount" xml:space="preserve">
+    <value>{0} processes</value>
+    <comment>Process count of an app.</comment>
+  </data>
+  <data name="Memory_OpenWindow" xml:space="preserve">
+    <value>Open window</value>
+    <comment>An app that shows a window.</comment>
+  </data>
+  <data name="Memory_InBackground" xml:space="preserve">
+    <value>In the background</value>
+    <comment>An app with no window.</comment>
+  </data>
+  <data name="Memory_Close" xml:space="preserve">
+    <value>Close</value>
+    <comment>Button that asks an app to close.</comment>
+  </data>
+  <data name="Memory_End" xml:space="preserve">
+    <value>End</value>
+    <comment>Button that ends an app with no window.</comment>
+  </data>
+  <data name="Memory_CloseName" xml:space="preserve">
+    <value>Close {0}</value>
+    <comment>Screen reader name of the Close button; {0} is the app.</comment>
+  </data>
+  <data name="Memory_EndName" xml:space="preserve">
+    <value>End {0}</value>
+    <comment>Screen reader name of the End button; {0} is the app.</comment>
+  </data>
+  <data name="Memory_EndTitle" xml:space="preserve">
+    <value>End {0}?</value>
+    <comment>Title of the confirmation before ending an app.</comment>
+  </data>
+  <data name="Memory_EndMessage_One" xml:space="preserve">
+    <value>{0} has no open window, so it can't be asked to close. Ending it stops it straight away and frees about {1}.
+
+Anything it hasn't saved is lost. It starts again the next time you open it or Windows starts it.</value>
+    <comment>Confirmation before ending an app with one process; {0} app, {1} size.</comment>
+  </data>
+  <data name="Memory_EndMessage" xml:space="preserve">
+    <value>{0} has no open window, so it can't be asked to close. Ending it stops its {2} processes straight away and frees about {1}.
+
+Anything it hasn't saved is lost. It starts again the next time you open it or Windows starts it.</value>
+    <comment>Confirmation before ending an app; {0} app, {1} size, {2} process count.</comment>
+  </data>
+  <data name="Memory_EndConfirm" xml:space="preserve">
+    <value>End</value>
+    <comment>Confirm button.</comment>
+  </data>
+  <data name="Memory_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Cancel button.</comment>
+  </data>
+  <data name="Memory_AskedToClose" xml:space="preserve">
+    <value>Asked {0} to close. It may ask to save first.</value>
+    <comment>After Close; {0} is the app.</comment>
+  </data>
+  <data name="Memory_NotClosed" xml:space="preserve">
+    <value>{0} has no window to close right now.</value>
+    <comment>After Close when no window was found; {0} is the app.</comment>
+  </data>
+  <data name="Memory_Ended" xml:space="preserve">
+    <value>Ended {0}</value>
+    <comment>After End; {0} is the app.</comment>
+  </data>
+  <data name="Memory_NotEnded" xml:space="preserve">
+    <value>Windows didn't let Bastion end {0}.</value>
+    <comment>After End when it failed; {0} is the app.</comment>
+  </data>
+  <data name="MemoryUsageLabel.Text" xml:space="preserve">
+    <value>Memory in use</value>
+    <comment>Heading of the Memory page's card.</comment>
+  </data>
+  <data name="MemoryExplain.Text" xml:space="preserve">
+    <value>Free up memory moves what background apps aren't using out of RAM. Windows brings it back when they need it. Nothing is closed.</value>
+    <comment>Explanation under the memory bar.</comment>
+  </data>
+  <data name="MemoryFreeUpText.Text" xml:space="preserve">
+    <value>Free up memory</value>
+    <comment>Button on the Memory page.</comment>
+  </data>
+  <data name="MemoryFreeUp.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Free up memory</value>
+    <comment>Screen reader name of the button.</comment>
+  </data>
+  <data name="MemoryCloseHeading.Text" xml:space="preserve">
+    <value>Close to free more</value>
+    <comment>Heading of the list of apps.</comment>
+  </data>
+  <data name="MemoryCloseDetail.Text" xml:space="preserve">
+    <value>Using the most memory right now</value>
+    <comment>Beside the heading of the list of apps.</comment>
+  </data>
+  <data name="MemoryRefresh.Content" xml:space="preserve">
+    <value>Refresh</value>
+    <comment>Button that reads the list of apps again.</comment>
+  </data>
+  <data name="MemoryNoApps.Text" xml:space="preserve">
+    <value>No app is using a lot of memory right now.</value>
+    <comment>When the list of apps is empty.</comment>
+  </data>
+  <data name="MemoryCloseNote.Text" xml:space="preserve">
+    <value>Close asks the app to close, so it can ask to save your work first. End stops an app that has no window.</value>
+    <comment>Note under the list of apps.</comment>
   </data>
 </root>
