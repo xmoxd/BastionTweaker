@@ -12,7 +12,9 @@ namespace Bastion.Release;
 ///                               folder), the version to Directory.Build.props and the
 ///                               release to CHANGELOG.md.
 ///
-/// Both take --repo (default: the current folder) and --date (default: today, UTC).
+/// Both take --repo (default: the current folder) and --date (default: today, UTC), and
+/// --version X.Y.Z to choose the version by hand, for example for 1.0.0. A chosen version
+/// must come after the last release and goes ahead whatever the commits are.
 /// After a vX.Y.Z tag, the next version is worked out from the commits since it. Before the
 /// first tag, the release takes the version in Directory.Build.props as it is. Notes written
 /// by hand in docs/release-notes/X.Y.Z.md replace the ones built from the commits, and let a
@@ -31,6 +33,7 @@ public static class Program
     private const string RepoOption = "--repo";
     private const string NotesOption = "--notes";
     private const string DateOption = "--date";
+    private const string VersionOption = "--version";
     private const string PropsFile = "Directory.Build.props";
     private const string ChangelogFile = "CHANGELOG.md";
     private const string GitHubOutput = "GITHUB_OUTPUT";
@@ -41,7 +44,7 @@ public static class Program
     {
         if (args.Length == 0 || (args[0] != NextCommand && args[0] != PrepareCommand))
         {
-            Console.Error.WriteLine("Usage: Bastion.Release next|prepare [--repo path] [--notes file] [--date yyyy-MM-dd]");
+            Console.Error.WriteLine("Usage: Bastion.Release next|prepare [--repo path] [--notes file] [--date yyyy-MM-dd] [--version X.Y.Z]");
             return Failure;
         }
 
@@ -68,7 +71,17 @@ public static class Program
         string? tag = history.LastTag();
         SemanticVersion current = SemanticVersion.TryParse(tag) ?? VersionFile.Read(props) ?? throw new InvalidOperationException("No release tag and no Version in Directory.Build.props.");
         IReadOnlyList<ConventionalCommit> commits = history.CommitsSince(tag);
-        SemanticVersion? next = tag == null ? VersionCalculator.First(current, commits, WrittenNotes.Read(repository, current) != null) : VersionCalculator.Next(current, commits);
+        SemanticVersion? next;
+
+        if (options.TryGetValue(VersionOption, out string? chosenText))
+        {
+            SemanticVersion chosen = SemanticVersion.TryParse(chosenText) ?? throw new FormatException($"'{chosenText}' is not a version like 1.0.0.");
+            next = VersionCalculator.Chosen(tag == null ? null : current, chosen);
+        }
+        else
+        {
+            next = tag == null ? VersionCalculator.First(current, commits, WrittenNotes.Read(repository, current) != null) : VersionCalculator.Next(current, commits);
+        }
 
         if (next == null)
         {

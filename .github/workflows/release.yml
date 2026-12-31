@@ -2,9 +2,17 @@ name: Release
 
 # Run by hand from the Actions tab (Release → Run workflow) on main. The version comes
 # from the conventional commits since the last vX.Y.Z tag: feat raises the minor number,
-# fix and perf the patch number, a breaking change the major number.
+# fix and perf the patch number, a breaking change the major number. To choose the version
+# by hand instead, such as 1.0.0, type it in the version box; it must come after the last
+# release.
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, such as 1.0.0. Leave empty to work it out from the commits.'
+        required: false
+        default: ''
+        type: string
 
 # Only what the release needs: push the version commit and tag, and create the release.
 permissions:
@@ -38,9 +46,14 @@ jobs:
       - name: Version, changelog and notes
         id: version
         shell: pwsh
+        # The typed version reaches the script as an environment variable, never as script text.
+        env:
+          CHOSEN_VERSION: ${{ inputs.version }}
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          dotnet run --project tools/Bastion.Release/Bastion.Release.csproj -c Release -p:Platform=x64 -- prepare --repo . --notes dist/release-notes.md
+          $arguments = @('prepare', '--repo', '.', '--notes', 'dist/release-notes.md')
+          if (-not [string]::IsNullOrWhiteSpace($env:CHOSEN_VERSION)) { $arguments += @('--version', $env:CHOSEN_VERSION.Trim()) }
+          dotnet run --project tools/Bastion.Release/Bastion.Release.csproj -c Release -p:Platform=x64 -- @arguments
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # tools/publish.ps1 publishes the app and agent, then embeds the SHA-256 list of every

@@ -19,6 +19,21 @@ public sealed record SemanticVersion(int Major, int Minor, int Patch)
             _ => this
         };
     }
+
+    /// <summary>
+    /// True when this version comes after the other one: a larger major number, or the same
+    /// major and a larger minor number, or both the same and a larger patch number.
+    /// </summary>
+    public bool IsAfter(SemanticVersion other)
+    {
+        if (Major != other.Major)
+            return Major > other.Major;
+
+        if (Minor != other.Minor)
+            return Minor > other.Minor;
+
+        return Patch > other.Patch;
+    }
     #endregion
 
     #region Override Methods

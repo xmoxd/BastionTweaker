@@ -82,6 +82,18 @@ public sealed class ConventionalCommitTests
         Assert.Null(VersionCalculator.Next(new SemanticVersion(0, 2, 0), []));
     }
 
+    [Fact]
+    public void AChosenVersionMustComeAfterTheLastRelease()
+    {
+        SemanticVersion last = new SemanticVersion(0, 12, 0);
+
+        Assert.Equal(new SemanticVersion(1, 0, 0), VersionCalculator.Chosen(last, new SemanticVersion(1, 0, 0)));
+        Assert.Equal(new SemanticVersion(0, 12, 1), VersionCalculator.Chosen(last, new SemanticVersion(0, 12, 1)));
+        Assert.Equal(new SemanticVersion(0, 5, 0), VersionCalculator.Chosen(null, new SemanticVersion(0, 5, 0)));
+        Assert.Throws<InvalidOperationException>(() => VersionCalculator.Chosen(last, new SemanticVersion(0, 12, 0)));
+        Assert.Throws<InvalidOperationException>(() => VersionCalculator.Chosen(last, new SemanticVersion(0, 9, 5)));
+    }
+
     [Theory]
     [InlineData("0.1.0", 0, 1, 0)]
     [InlineData("v2.10.3", 2, 10, 3)]

@@ -8,7 +8,8 @@ namespace Bastion.Release.Services;
 /// major number, a feature the minor number and a fix or performance change the patch
 /// number. Other types, such as docs, test or chore, release nothing on their own. The first
 /// release, before any tag, takes the version in Directory.Build.props as it is, and also
-/// goes ahead without such a commit when its notes were written by hand.
+/// goes ahead without such a commit when its notes were written by hand. A version chosen
+/// by hand, such as 1.0.0, replaces all of that, as long as it comes after the last release.
 /// </summary>
 public static class VersionCalculator
 {
@@ -57,6 +58,19 @@ public static class VersionCalculator
             return configured;
 
         return BumpOf(commits) == ReleaseBump.None ? null : configured;
+    }
+
+    /// <summary>
+    /// A version chosen by hand for this release. It must come after the last release, so a
+    /// typo cannot release an older or the same version again. Before the first release any
+    /// version is accepted.
+    /// </summary>
+    public static SemanticVersion Chosen(SemanticVersion? lastRelease, SemanticVersion chosen)
+    {
+        if (lastRelease != null && !chosen.IsAfter(lastRelease))
+            throw new InvalidOperationException($"The chosen version {chosen} must come after the last release, {lastRelease}.");
+
+        return chosen;
     }
     #endregion
 
