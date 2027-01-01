@@ -2,6 +2,17 @@
 
 All notable changes to Bastion Tweaker. Versions follow Semantic Versioning, and each release lists what is new, improved and fixed.
 
+## 0.13.0 - 2027-01-01
+
+Bastion Tweaker 0.13.0: see everything you paid, and a calendar in colour.
+### New
+- Payments shows what you paid today, in the last 7 and 30 days, this year and in all.
+- Select a month or search by name to find a payment, and see where the money went.
+- An access token in the vault can now be set to never expire.
+### Improved
+- The calendar fills the window, and every subscription has its own colour.
+- Each day shows its total, and a card shows how much of the month is already paid.
+
 ## 0.12.0 - 2026-12-31
 
 Bastion Tweaker 0.12.0: free up memory from Optimize, and every Home tile now opens its page.
