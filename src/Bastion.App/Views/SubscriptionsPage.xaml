@@ -596,7 +596,7 @@
               <StackPanel Spacing="6">
                 <StackPanel>
                   <TextBlock x:Uid="SubsPaidEachMonth" Style="{StaticResource BodyStrongTextBlockStyle}" />
-                  <TextBlock x:Uid="SubsPaidEachMonthHint" Style="{StaticResource SubsHintStyle}" />
+                  <TextBlock Text="{x:Bind ViewModel.PaymentChartHint, Mode=OneWay}" Style="{StaticResource SubsHintStyle}" />
                 </StackPanel>
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.PaymentMonths}" AutomationProperties.AutomationId="SubsPaymentMonths">
                   <ItemsRepeater.Layout>

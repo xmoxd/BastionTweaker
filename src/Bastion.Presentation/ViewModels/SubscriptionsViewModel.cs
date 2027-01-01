@@ -1205,8 +1205,10 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
         List<CalendarCharge> charges = [.. chargesByDay.Where(day => day.Key.Year == shownMonth.Year && day.Key.Month == shownMonth.Month).SelectMany(day => day.Value).Where(IsCharge)];
         List<CalendarCharge> paid = [.. charges.Where(charge => charge.Kind == ChargeKind.Paid)];
         string currency = ChartCurrency();
-        decimal all = charges.Sum(charge => ValueIn(currency, charge.Amount, charge.Subscription.Currency) ?? 0);
-        decimal done = paid.Sum(charge => ValueIn(currency, charge.Amount, charge.Subscription.Currency) ?? 0);
+        // Without a rate for every currency the amounts cannot be added up, so payments are counted.
+        bool comparable = charges.All(charge => ValueIn(currency, charge.Amount, charge.Subscription.Currency) != null);
+        decimal all = comparable ? charges.Sum(charge => ValueIn(currency, charge.Amount, charge.Subscription.Currency) ?? 0) : charges.Count;
+        decimal done = comparable ? paid.Sum(charge => ValueIn(currency, charge.Amount, charge.Subscription.Currency) ?? 0) : paid.Count;
         MonthTotal = formatter.Format(StringKeys.SubscriptionsMonthTotal, ChargesText(charges));
         MonthPaidText = ChargesText(paid);
         MonthToComeText = ChargesText([.. charges.Where(charge => charge.Kind != ChargeKind.Paid)]);

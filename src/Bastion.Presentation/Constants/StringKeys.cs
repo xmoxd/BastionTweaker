@@ -984,6 +984,8 @@ public static class StringKeys
     public const string SubscriptionsPaymentsNothing = "Subscriptions_PaymentsNothing";
     public const string SubscriptionsPaymentsNoMatch = "Subscriptions_PaymentsNoMatch";
     public const string SubscriptionsPaymentsMarkName = "Subscriptions_PaymentsMarkName";
+    public const string SubscriptionsPaymentChartCounts = "Subscriptions_PaymentChartCounts";
+    public const string SubscriptionsPaymentChartHint = "Subscriptions_PaymentChartHint";
     public const string SubscriptionsPaymentEstimated = "Subscriptions_PaymentEstimated";
     public const string SubscriptionsPaymentRenewsToday = "Subscriptions_PaymentRenewsToday";
     public const string SubscriptionsMonthTotal = "Subscriptions_MonthTotal";

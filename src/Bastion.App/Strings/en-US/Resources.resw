@@ -4602,6 +4602,14 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <value>Mark {0} as paid</value>
     <comment>{0}: subscription name. Name of the button for screen readers</comment>
   </data>
+  <data name="Subscriptions_PaymentChartCounts" xml:space="preserve">
+    <value>Bars count payments, because a currency rate is missing</value>
+    <comment>Hint under the payment chart title</comment>
+  </data>
+  <data name="Subscriptions_PaymentChartHint" xml:space="preserve">
+    <value>Select a month to see its payments</value>
+    <comment>Hint under the payment chart title</comment>
+  </data>
   <data name="Subscriptions_PaymentEstimated" xml:space="preserve">
     <value>Estimated</value>
     <comment>Payment history: worked out from the start date</comment>
@@ -5509,10 +5517,6 @@ This key opens your vault if you forget your master password. Keep it somewhere 
   <data name="SubsPaidEachMonth.Text" xml:space="preserve">
     <value>Paid each month</value>
     <comment>Title of the payment chart.</comment>
-  </data>
-  <data name="SubsPaidEachMonthHint.Text" xml:space="preserve">
-    <value>Select a month to see its payments</value>
-    <comment>Hint under the payment chart title.</comment>
   </data>
   <data name="SubsPaymentSearch.PlaceholderText" xml:space="preserve">
     <value>Search payments</value>

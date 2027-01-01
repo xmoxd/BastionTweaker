@@ -301,6 +301,19 @@ public sealed class SubscriptionsPageTests : IDisposable
     }
 
     [Fact]
+    public async Task BarsCountPaymentsWhenARateIsMissingAsync()
+    {
+        Seed(Contoso(), Adatum() with { StartDate = new DateOnly(2026, 11, 20) });
+        SubscriptionsViewModel page = await LoadedAsync();
+
+        Assert.Equal("Bars count payments, because a currency rate is missing", page.PaymentChartHint);
+        Assert.Equal(["1", "2", "3"], page.PaymentMonths.TakeLast(3).Select(month => month.ValueText));
+        Assert.Equal(1d, page.PaymentMonths[11].Share);
+        Assert.Equal(2, page.PaymentShares.Count);
+        Assert.All(page.PaymentShares, share => Assert.True(share.Share > 0));
+    }
+
+    [Fact]
     public async Task AChargeDueTodayCountsWhenItRenewsItselfAndWaitsForAnAnswerWhenItDoesNotAsync()
     {
         Seed(Contoso() with { NextDue = today, AnchorDay = 19, StartDate = null }, Adatum() with { NextDue = today, AnchorDay = 19, RenewsAutomatically = false, Currency = "USD" });

@@ -30,12 +30,16 @@ public sealed partial class SubscriptionsViewModel
     private IReadOnlyList<PaymentEntry> payments = [];
     private PaymentPeriod selectedPeriod = PaymentPeriod.LastThirtyDays;
     private DateOnly? selectedPaymentMonth;
+    private bool arePaymentsComparable = true;
     private int shownPayments = PaymentsPerPage;
     #endregion
 
     #region Bindable Properties
     [ObservableProperty]
     public partial string PaymentSearch { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string PaymentChartHint { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string PaymentsTitle { get; set; } = string.Empty;
@@ -132,6 +136,9 @@ public sealed partial class SubscriptionsViewModel
     private void BuildPayments(DateOnly today)
     {
         payments = PaymentHistory.Entries(book.Subscriptions, today);
+        string currency = ChartCurrency();
+        arePaymentsComparable = payments.Where(IsPayment).All(entry => ValueIn(currency, entry.Amount, entry.Currency) != null);
+        PaymentChartHint = formatter.GetString(arePaymentsComparable ? StringKeys.SubscriptionsPaymentChartHint : StringKeys.SubscriptionsPaymentChartCounts);
 
         if (PaymentPeriods.Count == 0)
         {
@@ -163,13 +170,12 @@ public sealed partial class SubscriptionsViewModel
     {
         DateOnly thisMonth = new DateOnly(today.Year, today.Month, 1);
         List<(DateOnly Month, List<PaymentEntry> Paid, decimal Value)> months = [];
-        string currency = ChartCurrency();
 
         for (int back = ChartMonths - 1; back >= 0; back--)
         {
             DateOnly month = thisMonth.AddMonths(-back);
             List<PaymentEntry> paid = [.. payments.Where(entry => IsPayment(entry) && IsInMonth(entry.Day, month))];
-            months.Add((month, paid, paid.Sum(entry => ValueIn(currency, entry.Amount, entry.Currency) ?? 0)));
+            months.Add((month, paid, Measure(paid)));
         }
 
         decimal largest = months.Max(month => month.Value);
@@ -209,11 +215,10 @@ public sealed partial class SubscriptionsViewModel
 
     private void BuildPaymentShares(List<PaymentEntry> chosen)
     {
-        string currency = ChartCurrency();
         List<(Subscription Subscription, List<PaymentEntry> Paid, decimal Value)> shares = [.. chosen
             .Where(IsPayment)
             .GroupBy(entry => entry.Subscription.Id)
-            .Select(group => (group.First().Subscription, group.ToList(), group.Sum(entry => ValueIn(currency, entry.Amount, entry.Currency) ?? 0)))
+            .Select(group => (group.First().Subscription, group.ToList(), Measure([.. group])))
             .OrderByDescending(share => share.Item3)
             .Take(MaximumShares)];
         decimal largest = shares.Count == 0 ? 0 : shares.Max(share => share.Value);
@@ -279,6 +284,16 @@ public sealed partial class SubscriptionsViewModel
     private string ChartCurrency()
     {
         return book.HomeCurrency ?? UsedCurrencies().FirstOrDefault() ?? RegionCurrency() ?? "USD";
+    }
+
+    /// <summary>
+    /// How long a bar is: the amount paid, or the number of payments when a rate is missing
+    /// and amounts in different currencies cannot be compared.
+    /// </summary>
+    private decimal Measure(List<PaymentEntry> paid)
+    {
+        string currency = ChartCurrency();
+        return arePaymentsComparable ? paid.Sum(entry => ValueIn(currency, entry.Amount, entry.Currency) ?? 0) : paid.Count;
     }
 
     /// <summary>
