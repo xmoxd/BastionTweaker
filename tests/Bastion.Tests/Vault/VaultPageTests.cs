@@ -347,6 +347,36 @@ public sealed class VaultPageTests : IDisposable
     }
 
     [Fact]
+    public async Task ATokenCanNeverExpireOrExpireAfterAChosenTimeAsync()
+    {
+        await CreateAsync();
+        page.AddItemCommand.Execute(VaultItemType.AccessToken);
+        VaultEditorViewModel editor = page.Editor!;
+        Assert.Equal(["In 7 days", "In 30 days", "In 60 days", "In 90 days", "In 1 year", "On a date", "Never"], editor.ExpiryChoices);
+        Assert.Equal((6, "This token never expires, so Bastion does not remind you."), (editor.ExpiryIndex, editor.ExpiryHint));
+
+        editor.ExpiryIndex = 1;
+        Assert.Equal(new DateTime(2027, 1, 18), editor.ExpiresDate!.Value.Date);
+        Assert.Equal("Expires on 18 Jan 2027. Bastion reminds you 30, 7 and 1 days before.", editor.ExpiryHint);
+        editor.ExpiresDate = new DateTimeOffset(2027, 2, 3, 0, 0, 0, TimeSpan.Zero);
+        Assert.Equal((5, true), (editor.ExpiryIndex, editor.IsExpiryOnDate));
+        editor.ExpiryIndex = 6;
+        Assert.Null(editor.ExpiresDate);
+
+        editor.Title = "Deploy token";
+        editor.Service = "GitHub";
+        editor.Token = "Sample-" + "Token-" + "7719";
+        await page.SaveEditorCommand.ExecuteAsync(null);
+        Assert.Equal("Never", page.Detail!.Facts.Single(fact => fact.Label == "Expires").DisplayText);
+
+        page.EditSelectedCommand.Execute(null);
+        Assert.Equal(6, page.Editor!.ExpiryIndex);
+        page.Editor.ExpiryIndex = 0;
+        await page.SaveEditorCommand.ExecuteAsync(null);
+        Assert.Equal("26 Dec 2026", page.Detail!.Facts.Single(fact => fact.Label == "Expires").DisplayText);
+    }
+
+    [Fact]
     public async Task AnExpiredCertificateShowsTheDateItExpiredAndItsDetailsInPairsAsync()
     {
         store.Create(MasterPassword);

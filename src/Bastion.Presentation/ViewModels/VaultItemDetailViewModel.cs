@@ -308,7 +308,12 @@ public sealed class VaultItemDetailViewModel : IDisposable
     private void AddExpiry(VaultItem item)
     {
         if (item.ExpiresAt == null)
+        {
+            if (item.Type == VaultItemType.AccessToken)
+                Facts.Add(new VaultFieldViewModel(formatter.GetString(StringKeys.VaultFieldExpires), SecretText.FromString(formatter.GetString(StringKeys.VaultExpiryNever)), false, false, false, false, [], copy));
+
             return;
+        }
 
         Facts.Add(new VaultFieldViewModel(formatter.GetString(StringKeys.VaultFieldExpires), SecretText.FromString(formatter.FormatLongDate(item.ExpiresAt.Value)), false, false, false, false, [], copy));
     }

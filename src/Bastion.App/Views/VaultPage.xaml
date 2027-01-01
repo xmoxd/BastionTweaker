@@ -812,9 +812,10 @@
                         <ColumnDefinition Width="*" />
                       </Grid.ColumnDefinitions>
                       <CalendarDatePicker DateFormat="{}{day.integer} {month.abbreviated} {year.full}" x:Uid="VaultCreatedDate" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="VaultCreatedDate" Date="{x:Bind ViewModel.Editor.CreatedDate, Mode=TwoWay, FallbackValue={x:Null}}" />
-                      <CalendarDatePicker DateFormat="{}{day.integer} {month.abbreviated} {year.full}" x:Uid="VaultExpiresDate" Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="VaultExpiresDate" Date="{x:Bind ViewModel.Editor.ExpiresDate, Mode=TwoWay, FallbackValue={x:Null}}" />
+                      <ComboBox x:Uid="VaultExpiresChoice" Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="VaultExpiry" ItemsSource="{x:Bind ViewModel.Editor.ExpiryChoices, Mode=OneWay, FallbackValue={x:Null}}" SelectedIndex="{x:Bind ViewModel.Editor.ExpiryIndex, Mode=TwoWay, FallbackValue=-1}" />
                     </Grid>
-                    <TextBlock x:Uid="VaultExpiryHint" Style="{StaticResource VaultHintStyle}" />
+                    <CalendarDatePicker DateFormat="{}{day.integer} {month.abbreviated} {year.full}" x:Uid="VaultExpiresDate" HorizontalAlignment="Stretch" AutomationProperties.AutomationId="VaultExpiresDate" Visibility="{x:Bind ViewModel.Editor.IsExpiryOnDate, Mode=OneWay, FallbackValue=Collapsed}" Date="{x:Bind ViewModel.Editor.ExpiresDate, Mode=TwoWay, FallbackValue={x:Null}}" />
+                    <TextBlock Text="{x:Bind ViewModel.Editor.ExpiryHint, Mode=OneWay, FallbackValue=''}" AutomationProperties.AutomationId="VaultExpiryHint" Style="{StaticResource VaultHintStyle}" />
                   </StackPanel>
 
                   <!-- A secure note. -->

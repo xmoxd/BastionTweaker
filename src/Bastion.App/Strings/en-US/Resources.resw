@@ -4546,6 +4546,30 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <value>Calendar</value>
     <comment>View choice</comment>
   </data>
+  <data name="Vault_ExpiryInDays" xml:space="preserve">
+    <value>In {0} days</value>
+    <comment>{0}: number of days. Expiry choice</comment>
+  </data>
+  <data name="Vault_ExpiryOneYear" xml:space="preserve">
+    <value>In 1 year</value>
+    <comment>Expiry choice</comment>
+  </data>
+  <data name="Vault_ExpiryOnDate" xml:space="preserve">
+    <value>On a date</value>
+    <comment>Expiry choice: pick the date</comment>
+  </data>
+  <data name="Vault_ExpiryNever" xml:space="preserve">
+    <value>Never</value>
+    <comment>Expiry choice, and the expiry shown for a token without one</comment>
+  </data>
+  <data name="Vault_ExpiryNeverHint" xml:space="preserve">
+    <value>This token never expires, so Bastion does not remind you.</value>
+    <comment>Hint under the token dates</comment>
+  </data>
+  <data name="Vault_ExpiryDateHint" xml:space="preserve">
+    <value>Expires on {0}. Bastion reminds you 30, 7 and 1 days before.</value>
+    <comment>{0}: date. Hint under the token dates</comment>
+  </data>
   <data name="Subscriptions_ViewInsights" xml:space="preserve">
     <value>Insights</value>
     <comment>View choice</comment>
@@ -5047,12 +5071,8 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <comment>Header of the created date.</comment>
   </data>
   <data name="VaultExpiresDate.Header" xml:space="preserve">
-    <value>Expires</value>
+    <value>Expiry date</value>
     <comment>Header of the expiry date.</comment>
-  </data>
-  <data name="VaultExpiryHint.Text" xml:space="preserve">
-    <value>Bastion reminds you 30, 7 and 1 days before it expires.</value>
-    <comment>Hint under the token dates.</comment>
   </data>
   <data name="VaultNoteBox.Header" xml:space="preserve">
     <value>Note</value>
@@ -5401,6 +5421,10 @@ This key opens your vault if you forget your master password. Keep it somewhere 
   <data name="SubsViewCalendar.Content" xml:space="preserve">
     <value>Calendar</value>
     <comment>View switcher item.</comment>
+  </data>
+  <data name="VaultExpiresChoice.Header" xml:space="preserve">
+    <value>Expires</value>
+    <comment>Header of the expiry choice.</comment>
   </data>
   <data name="SubsViewInsights.Content" xml:space="preserve">
     <value>Insights</value>

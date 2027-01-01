@@ -970,6 +970,12 @@ public static class StringKeys
     public const string SubscriptionsViewList = "Subscriptions_ViewList";
     public const string SubscriptionsViewCalendar = "Subscriptions_ViewCalendar";
     public const string SubscriptionsViewInsights = "Subscriptions_ViewInsights";
+    public const string VaultExpiryInDays = "Vault_ExpiryInDays";
+    public const string VaultExpiryOneYear = "Vault_ExpiryOneYear";
+    public const string VaultExpiryOnDate = "Vault_ExpiryOnDate";
+    public const string VaultExpiryNever = "Vault_ExpiryNever";
+    public const string VaultExpiryNeverHint = "Vault_ExpiryNeverHint";
+    public const string VaultExpiryDateHint = "Vault_ExpiryDateHint";
     public const string SubscriptionsHomeTrialEnds = "Subscriptions_HomeTrialEnds";
     public const string VaultBadgeExpiredOn = "Vault_BadgeExpiredOn";
     public const string VaultAttachmentLine = "Vault_AttachmentLine";

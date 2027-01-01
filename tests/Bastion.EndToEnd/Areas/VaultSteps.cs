@@ -576,6 +576,11 @@ public static class VaultSteps
         return Task.CompletedTask;
     }
 
+    private static string AllHint(BastionApp app)
+    {
+        return Name(app.Find("VaultExpiryHint"));
+    }
+
     private static Task AddItems(StepContext context)
     {
         BastionApp app = Ready(context);
@@ -598,6 +603,13 @@ public static class VaultSteps
         app.Type(app.Find("VaultService"), "GitHub");
         app.TypeSecret(app.Find("VaultToken"), token);
         app.Type(app.Find("VaultScopes"), "repo, workflow");
+        context.Check(AllHint(app).Contains(context.Text("Vault_ExpiryNeverHint"), StringComparison.Ordinal), $"A new token does not start as never expiring: '{AllHint(app)}'.");
+        app.Choose(app.Find("VaultExpiry"), context.Text("Vault_ExpiryOneYear"));
+        context.Eventually(() => !AllHint(app).Contains(context.Text("Vault_ExpiryNeverHint"), StringComparison.Ordinal), SaveWait, "the hint to name the expiry date");
+        app.Choose(app.Find("VaultExpiry"), context.Text("Vault_ExpiryNever"));
+        context.Eventually(() => AllHint(app).Contains(context.Text("Vault_ExpiryNeverHint"), StringComparison.Ordinal), SaveWait, "the hint to say the token never expires");
+        context.Pass("a token can be set to never expire");
+        app.Choose(app.Find("VaultExpiry"), context.Text("Vault_ExpiryOnDate"));
         DatePicker.Choose(app, "VaultExpiresDate", DateTime.Today.AddDays(6));
         app.Type(app.Find("VaultTagsBelow"), "work");
         Save(context, app, TokenTitle);

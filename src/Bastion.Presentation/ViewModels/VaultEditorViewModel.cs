@@ -31,6 +31,17 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
     private const int DefaultPasswordLength = 20;
     private const int DefaultTokenBytes = 32;
     private const string IsoDate = "yyyy-MM-dd";
+    private const int DaysInYear = 365;
+    #endregion
+
+    #region Static Fields
+    /// <summary>
+    /// The days behind the first entries of <see cref="ExpiryChoices"/>; after them come a
+    /// date of one's own and Never.
+    /// </summary>
+    private static readonly int[] expiryDays = [7, 30, 60, 90, DaysInYear];
+    private static readonly int expiryOnDate = expiryDays.Length;
+    private static readonly int expiryNever = expiryDays.Length + 1;
     #endregion
 
     #region Fields
@@ -46,6 +57,7 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
     private CancellationTokenSource? encrypting;
     private long progressShown;
     private readonly List<string> folderPaths = [string.Empty];
+    private bool isSettingExpiry;
     #endregion
 
     #region Bindable Properties
@@ -96,6 +108,16 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     public partial DateTimeOffset? ExpiresDate { get; set; }
+
+    /// <summary>
+    /// The chosen entry of <see cref="ExpiryChoices"/>. A token with no expiry date never
+    /// expires, which is where a new one starts.
+    /// </summary>
+    [ObservableProperty]
+    public partial int ExpiryIndex { get; set; } = expiryNever;
+
+    [ObservableProperty]
+    public partial string ExpiryHint { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string Note { get; set; } = string.Empty;
@@ -261,6 +283,19 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
     public IReadOnlyList<string> TokenFormats { get; }
 
     /// <summary>
+    /// Figma: Vault - Access token, expiry choices.
+    /// </summary>
+    public IReadOnlyList<string> ExpiryChoices { get; }
+
+    public bool IsExpiryOnDate
+    {
+        get
+        {
+            return ExpiryIndex == expiryOnDate;
+        }
+    }
+
+    /// <summary>
     /// No folder, then every folder in the vault. Figma: Vault - Edit password, folder and
     /// backup codes.
     /// </summary>
@@ -300,6 +335,8 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
         this.timeProvider = timeProvider;
         itemId = existing?.Id;
         TokenFormats = [formatter.GetString(StringKeys.VaultTokenFormatHex), formatter.GetString(StringKeys.VaultTokenFormatBase64), formatter.GetString(StringKeys.VaultTokenFormatLetters)];
+        ExpiryChoices = [.. expiryDays.Select(days => days == DaysInYear ? formatter.GetString(StringKeys.VaultExpiryOneYear) : formatter.Format(StringKeys.VaultExpiryInDays, days)), formatter.GetString(StringKeys.VaultExpiryOnDate), formatter.GetString(StringKeys.VaultExpiryNever)];
+        UpdateExpiryHint();
         HeaderText = formatter.GetString(HeaderKey(type, existing == null));
         CertificateNote = formatter.GetString(StringKeys.VaultCertificateNothingInstalled);
         folderPaths.AddRange(store.Session?.Folders ?? []);
@@ -491,6 +528,11 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
     #endregion
 
     #region Private Methods
+    private void UpdateExpiryHint()
+    {
+        ExpiryHint = ExpiresDate == null ? formatter.GetString(StringKeys.VaultExpiryNeverHint) : formatter.Format(StringKeys.VaultExpiryDateHint, formatter.FormatLongDate(DateOnly.FromDateTime(ExpiresDate.Value.Date)));
+    }
+
     private void Load(VaultItem item)
     {
         Title = item.Title;
@@ -837,6 +879,48 @@ public sealed partial class VaultEditorViewModel : ObservableObject, IDisposable
     {
         if (newValue < 0)
             FolderIndex = Math.Max(0, oldValue);
+    }
+
+    /// <summary>
+    /// A choice sets the date; a date of one's own starts at the date already there.
+    /// </summary>
+    partial void OnExpiryIndexChanged(int oldValue, int newValue)
+    {
+        if (newValue < 0)
+        {
+            ExpiryIndex = oldValue;
+            return;
+        }
+
+        if (!isSettingExpiry)
+        {
+            isSettingExpiry = true;
+            DateTimeOffset today = new DateTimeOffset(timeProvider.GetLocalNow().Date);
+
+            if (newValue == expiryNever)
+                ExpiresDate = null;
+            else if (newValue < expiryDays.Length)
+                ExpiresDate = expiryDays[newValue] == DaysInYear ? today.AddYears(1) : today.AddDays(expiryDays[newValue]);
+            else
+                ExpiresDate ??= today.AddDays(expiryDays[1]);
+
+            isSettingExpiry = false;
+        }
+
+        OnPropertyChanged(nameof(IsExpiryOnDate));
+        UpdateExpiryHint();
+    }
+
+    partial void OnExpiresDateChanged(DateTimeOffset? value)
+    {
+        if (!isSettingExpiry)
+        {
+            isSettingExpiry = true;
+            ExpiryIndex = value == null ? expiryNever : expiryOnDate;
+            isSettingExpiry = false;
+        }
+
+        UpdateExpiryHint();
     }
 
     partial void OnPasswordChanged(string value)
