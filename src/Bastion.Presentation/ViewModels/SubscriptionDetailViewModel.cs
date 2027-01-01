@@ -34,6 +34,8 @@ public sealed class SubscriptionDetailViewModel
 
     public string Initial { get; }
 
+    public int ColorIndex { get; }
+
     public string AmountLine { get; }
 
     public string NextLine { get; }
@@ -117,8 +119,9 @@ public sealed class SubscriptionDetailViewModel
     }
     #endregion
 
-    public SubscriptionDetailViewModel(Subscription subscription, SubscriptionText text, DateOnly today, string vaultItemText)
+    public SubscriptionDetailViewModel(Subscription subscription, SubscriptionText text, DateOnly today, string vaultItemText, int colorIndex)
     {
+        ColorIndex = colorIndex;
         DisplayFormatter formatter = text.Formatter;
         string none = formatter.GetString(StringKeys.SubscriptionsNoDate);
         Subscription = subscription;

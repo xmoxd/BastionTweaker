@@ -15,14 +15,17 @@ public sealed class TimelineEntryViewModel
     public string AmountText { get; }
 
     public bool IsFirstCharge { get; }
+
+    public int ColorIndex { get; }
     #endregion
 
-    public TimelineEntryViewModel(Guid id, string dateText, string name, string amountText, bool isFirstCharge)
+    public TimelineEntryViewModel(Guid id, string dateText, string name, string amountText, bool isFirstCharge, int colorIndex)
     {
         Id = id;
         DateText = dateText;
         Name = name;
         AmountText = amountText;
         IsFirstCharge = isFirstCharge;
+        ColorIndex = colorIndex;
     }
 }

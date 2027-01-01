@@ -57,6 +57,8 @@ public sealed class SubscriptionRowViewModel
 
     public string Initial { get; }
 
+    public int ColorIndex { get; }
+
     public string AmountText { get; }
 
     public string CycleText { get; }
@@ -94,8 +96,9 @@ public sealed class SubscriptionRowViewModel
     public bool IsDueSoon { get; }
     #endregion
 
-    public SubscriptionRowViewModel(Subscription subscription, SubscriptionText text, DateOnly today)
+    public SubscriptionRowViewModel(Subscription subscription, SubscriptionText text, DateOnly today, int colorIndex)
     {
+        ColorIndex = colorIndex;
         Subscription = subscription;
         Glyph = SubscriptionText.GlyphOf(subscription.Category);
         Initial = SubscriptionText.Initial(subscription.Name);

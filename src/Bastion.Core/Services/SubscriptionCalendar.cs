@@ -5,8 +5,9 @@ namespace Bastion.Core.Services;
 
 /// <summary>
 /// Lays subscriptions out on days for the calendar view. Days before a subscription's next
-/// due date show what its payment history records; from the next due date on, the charges
-/// its cycle will bring. A free trial's first charge falls on its next due date, a
+/// due date show what its payment history records, and with a day given for today also the
+/// earlier charges its start date implies; from the next due date on, the charges its cycle
+/// will bring. A free trial's first charge falls on its next due date, a
 /// cancelled one shows the day it ends, and paused and expired ones show nothing to come.
 /// </summary>
 public static class SubscriptionCalendar
@@ -16,7 +17,7 @@ public static class SubscriptionCalendar
     #endregion
 
     #region Static Methods
-    public static IReadOnlyList<CalendarCharge> ChargesBetween(IEnumerable<Subscription> subscriptions, DateOnly first, DateOnly last)
+    public static IReadOnlyList<CalendarCharge> ChargesBetween(IEnumerable<Subscription> subscriptions, DateOnly first, DateOnly last, DateOnly? today = null)
     {
         List<CalendarCharge> charges = [];
 
@@ -24,6 +25,9 @@ public static class SubscriptionCalendar
         {
             foreach (SubscriptionPayment payment in subscription.Payments.Where(payment => payment.DueOn >= first && payment.DueOn <= last && payment.DueOn < subscription.NextDue))
                 charges.Add(new CalendarCharge(payment.DueOn, subscription, payment.Kind == PaymentKind.Skipped ? ChargeKind.Skipped : ChargeKind.Paid, payment.Amount));
+
+            if (today != null)
+                charges.AddRange(PaymentHistory.Estimated(subscription, today.Value).Where(entry => entry.Day >= first && entry.Day <= last).Select(entry => new CalendarCharge(entry.Day, subscription, ChargeKind.Paid, entry.Amount)));
 
             AddComing(charges, subscription, first, last);
         }

@@ -17,6 +17,8 @@ public sealed class CategorySpendViewModel
 
     public double Share { get; }
 
+    public int ColorIndex { get; }
+
     public double BarLength
     {
         get
@@ -26,10 +28,11 @@ public sealed class CategorySpendViewModel
     }
     #endregion
 
-    public CategorySpendViewModel(string name, string amountText, double share)
+    public CategorySpendViewModel(string name, string amountText, double share, int colorIndex)
     {
         Name = name;
         AmountText = amountText;
         Share = Math.Clamp(share, 0, 1);
+        ColorIndex = colorIndex;
     }
 }

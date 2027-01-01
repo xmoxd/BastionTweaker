@@ -17,8 +17,8 @@ namespace Bastion.Presentation.ViewModels;
 /// <summary>
 /// The Subscriptions page. The summary cards total every cycle per month and per year in
 /// each currency, and in one home currency when the user has typed its rates; Bastion
-/// never looks rates up. The overview shows the subscriptions as a list, a month calendar
-/// or insights; a subscription opens in its detail, where it can be marked as paid,
+/// never looks rates up. The overview shows the subscriptions as a list, a month calendar,
+/// the payments so far or insights; a subscription opens in its detail, where it can be marked as paid,
 /// skipped or cancelled, and the add and edit form refuses whole card numbers.
 ///
 /// The file is kept for the signed-in Windows user and protected for that user. When it
@@ -31,7 +31,13 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
     #region Constants
     private const int DueSoonDays = 7;
     private const int TimelineDays = 30;
-    private const int ChipsPerDay = 2;
+    private const int FirstCategoryColor = 5;
+    private const int UsualChips = 2;
+    private const int FewestChips = 1;
+    private const int MostChips = 6;
+    private const double DayHeaderHeight = 46;
+    private const double ChipHeight = 24;
+    private const double WideDay = 168;
     private const decimal MaximumRate = 1_000_000m;
     private const string CsvExtension = ".csv";
     #endregion
@@ -56,6 +62,8 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
     private bool isRefreshing;
     private DateOnly shownMonth;
     private DateOnly selectedDay;
+    private int chipsPerDay = UsualChips;
+    private bool showChipAmounts;
     #endregion
 
     #region Bindable Properties
@@ -130,6 +138,27 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string MonthTitle { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string MonthTotal { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string MonthPaidText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string MonthToComeText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string MonthProgressText { get; set; } = string.Empty;
+
+    /// <summary>
+    /// How much of the month shown is paid, from 0 to 1.
+    /// </summary>
+    [ObservableProperty]
+    public partial double MonthProgress { get; set; }
+
+    [ObservableProperty]
+    public partial string SelectedDayDetail { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string SelectedDayTitle { get; set; } = string.Empty;
@@ -229,7 +258,7 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
     {
         get
         {
-            return (SubscriptionsView)Math.Clamp(ViewIndex, 0, 2);
+            return (SubscriptionsView)Math.Clamp(ViewIndex, 0, 3);
         }
     }
 
@@ -249,11 +278,41 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
         }
     }
 
+    public bool IsPaymentsView
+    {
+        get
+        {
+            return View == SubscriptionsView.Payments;
+        }
+    }
+
+    /// <summary>
+    /// The weeks the month shown takes, so the page can share its height between them.
+    /// </summary>
+    public int CalendarWeeks
+    {
+        get
+        {
+            return Math.Max(1, CalendarDays.Count / 7);
+        }
+    }
+
     public bool IsInsightsView
     {
         get
         {
             return View == SubscriptionsView.Insights;
+        }
+    }
+
+    /// <summary>
+    /// The Payments view has its own period cards in place of the summary cards.
+    /// </summary>
+    public bool ShowsSummary
+    {
+        get
+        {
+            return View != SubscriptionsView.Payments;
         }
     }
 
@@ -331,7 +390,7 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
         Import = new SubscriptionImportViewModel(formatter, text);
         SortChoices = [formatter.GetString(StringKeys.SubscriptionsSortDue), formatter.GetString(StringKeys.SubscriptionsSortAmount), formatter.GetString(StringKeys.SubscriptionsSortName)];
         StatusChoices = [formatter.GetString(StringKeys.SubscriptionsAllStatuses), .. Enum.GetValues<SubscriptionStatus>().Select(text.Status)];
-        ViewChoices = [formatter.GetString(StringKeys.SubscriptionsViewList), formatter.GetString(StringKeys.SubscriptionsViewCalendar), formatter.GetString(StringKeys.SubscriptionsViewInsights)];
+        ViewChoices = [formatter.GetString(StringKeys.SubscriptionsViewList), formatter.GetString(StringKeys.SubscriptionsViewCalendar), formatter.GetString(StringKeys.SubscriptionsViewPayments), formatter.GetString(StringKeys.SubscriptionsViewInsights)];
         DateOnly today = Today();
         shownMonth = new DateOnly(today.Year, today.Month, 1);
         selectedDay = today;
@@ -369,6 +428,23 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
 
         if (subscription != null)
             ShowDetail(subscription);
+    }
+
+    /// <summary>
+    /// Fits the calendar to the space each day has: taller days list more renewals, and
+    /// wide ones show their amounts.
+    /// </summary>
+    public void FitCalendar(double dayWidth, double dayHeight)
+    {
+        int chips = Math.Clamp((int)((dayHeight - DayHeaderHeight) / ChipHeight), FewestChips, MostChips);
+        bool wide = dayWidth >= WideDay;
+
+        if (chips == chipsPerDay && wide == showChipAmounts)
+            return;
+
+        chipsPerDay = chips;
+        showChipAmounts = wide;
+        BuildCalendar();
     }
 
     /// <summary>
@@ -633,6 +709,20 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
     {
         if (entry != null)
             OpenSubscription(entry.Id);
+    }
+
+    [RelayCommand]
+    private void OpenPayment(PaymentRowViewModel? payment)
+    {
+        if (payment != null)
+            OpenSubscription(payment.Id);
+    }
+
+    [RelayCommand]
+    private void OpenPaymentShare(PaymentShareViewModel? share)
+    {
+        if (share != null)
+            OpenSubscription(share.Id);
     }
 
     [RelayCommand]
@@ -927,7 +1017,7 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
 
     private void ShowDetail(Subscription subscription)
     {
-        Detail = new SubscriptionDetailViewModel(subscription, text, Today(), VaultItemText(subscription.VaultItemId));
+        Detail = new SubscriptionDetailViewModel(subscription, text, Today(), VaultItemText(subscription.VaultItemId), ColorOf(subscription.Id));
         Screen = SubscriptionsScreen.Detail;
     }
 
@@ -937,6 +1027,7 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
         BuildSummary(today);
         BuildList(today);
         BuildCalendar();
+        BuildPayments(today);
         BuildInsights(today);
     }
 
@@ -1058,7 +1149,7 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
         Rows.Clear();
 
         foreach (Subscription subscription in SubscriptionTotals.Sort(shown, (SubscriptionSort)Math.Clamp(SortIndex, 0, 2)))
-            Rows.Add(new SubscriptionRowViewModel(subscription, text, today));
+            Rows.Add(new SubscriptionRowViewModel(subscription, text, today, ColorOf(subscription.Id)));
 
         CountText = formatter.FormatCount(Rows.Count, StringKeys.SubscriptionsCountOne, StringKeys.SubscriptionsCount);
         HasNoMatches = book.Subscriptions.Count > 0 && Rows.Count == 0;
@@ -1077,7 +1168,7 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
 
         chargesByDay.Clear();
 
-        foreach (CalendarCharge charge in SubscriptionCalendar.ChargesBetween(book.Subscriptions, first, last))
+        foreach (CalendarCharge charge in SubscriptionCalendar.ChargesBetween(book.Subscriptions, first, last, today))
         {
             if (!chargesByDay.TryGetValue(charge.Day, out List<CalendarCharge>? list))
             {
@@ -1093,26 +1184,69 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
         for (DateOnly day = first; day <= last; day = day.AddDays(1))
         {
             List<CalendarCharge> charges = chargesByDay.TryGetValue(day, out List<CalendarCharge>? found) ? found : [];
-            List<CalendarChipViewModel> chips = [.. charges.Take(ChipsPerDay).Select(charge => new CalendarChipViewModel(charge.Kind == ChargeKind.Ends ? formatter.Format(StringKeys.SubscriptionsChipEnds, charge.Subscription.Name) : charge.Subscription.Name, charge.Kind))];
-            string more = charges.Count > ChipsPerDay ? formatter.Format(StringKeys.SubscriptionsMoreOnDay, charges.Count - ChipsPerDay) : string.Empty;
-            CalendarDayViewModel cell = new CalendarDayViewModel(day, day.Month == shownMonth.Month, day == today, chips, more);
+            List<CalendarChipViewModel> chips = [.. charges.Take(chipsPerDay).Select(charge => new CalendarChipViewModel(charge.Kind == ChargeKind.Ends ? formatter.Format(StringKeys.SubscriptionsChipEnds, charge.Subscription.Name) : charge.Subscription.Name, charge.Kind, ColorOf(charge.Subscription.Id), showChipAmounts && IsCharge(charge) ? text.Amount(charge.Amount, charge.Subscription.Currency) : string.Empty))];
+            string more = charges.Count > chipsPerDay ? formatter.Format(StringKeys.SubscriptionsMoreOnDay, charges.Count - chipsPerDay) : string.Empty;
+            CalendarDayViewModel cell = new CalendarDayViewModel(day, day.Month == shownMonth.Month, day == today, chips, DayTotal(charges), more);
             cell.IsSelected = day == selectedDay;
             CalendarDays.Add(cell);
         }
 
         MonthTitle = shownMonth.ToString(formatter.GetString(StringKeys.SubscriptionsFormatMonth), CultureInfo.CurrentCulture);
+        OnPropertyChanged(nameof(CalendarWeeks));
+        BuildMonthProgress();
         BuildDay();
+    }
+
+    /// <summary>
+    /// What the month shown costs, and how much of it is already paid.
+    /// </summary>
+    private void BuildMonthProgress()
+    {
+        List<CalendarCharge> charges = [.. chargesByDay.Where(day => day.Key.Year == shownMonth.Year && day.Key.Month == shownMonth.Month).SelectMany(day => day.Value).Where(IsCharge)];
+        List<CalendarCharge> paid = [.. charges.Where(charge => charge.Kind == ChargeKind.Paid)];
+        string currency = ChartCurrency();
+        decimal all = charges.Sum(charge => ValueIn(currency, charge.Amount, charge.Subscription.Currency) ?? 0);
+        decimal done = paid.Sum(charge => ValueIn(currency, charge.Amount, charge.Subscription.Currency) ?? 0);
+        MonthTotal = formatter.Format(StringKeys.SubscriptionsMonthTotal, ChargesText(charges));
+        MonthPaidText = ChargesText(paid);
+        MonthToComeText = ChargesText([.. charges.Where(charge => charge.Kind != ChargeKind.Paid)]);
+        MonthProgress = all == 0 ? 0 : (double)(done / all);
+        MonthProgressText = charges.Count == 0 ? formatter.GetString(StringKeys.SubscriptionsPaymentsNone) : formatter.Format(StringKeys.SubscriptionsMonthProgress, paid.Count, charges.Count);
+    }
+
+    private string ChargesText(IReadOnlyList<CalendarCharge> charges)
+    {
+        IReadOnlyList<(decimal Amount, string Currency)> totals = SubscriptionText.SumByCurrency(charges.Select(charge => (charge.Amount, charge.Subscription.Currency)));
+
+        if (totals.Count == 0)
+            return text.Amount(0, ChartCurrency());
+
+        decimal? home = InHomeCurrency(totals);
+        return home != null ? text.Amount(home.Value, book.HomeCurrency!) : text.Amounts(totals);
+    }
+
+    /// <summary>
+    /// The day's charges as one number, when they can be added up in one currency.
+    /// </summary>
+    private string DayTotal(List<CalendarCharge> charges)
+    {
+        IReadOnlyList<(decimal Amount, string Currency)> totals = SubscriptionText.SumByCurrency(charges.Where(IsCharge).Select(charge => (charge.Amount, charge.Subscription.Currency)));
+        decimal? total = InHomeCurrency(totals) ?? (book.HomeCurrency == null && totals.Count == 1 ? totals[0].Amount : null);
+        return total == null ? string.Empty : total.Value.ToString("N2", CultureInfo.CurrentCulture);
     }
 
     private void BuildDay()
     {
         SelectedDayTitle = selectedDay.ToString(formatter.GetString(StringKeys.SubscriptionsFormatDayTitle), CultureInfo.CurrentCulture);
         DayCharges.Clear();
+        List<CalendarCharge> due = chargesByDay.TryGetValue(selectedDay, out List<CalendarCharge>? charges) ? [.. charges.Where(IsCharge)] : [];
+        int away = selectedDay.DayNumber - Today().DayNumber;
+        SelectedDayDetail = text.JoinFacts([due.Count == 0 ? string.Empty : ChargesText(due), away >= 0 ? text.InDays(away) : formatter.FormatPlural(-away, StringKeys.SubscriptionsDaysAgoOne, StringKeys.SubscriptionsDaysAgo, -away)]);
 
-        if (chargesByDay.TryGetValue(selectedDay, out List<CalendarCharge>? charges))
+        if (charges != null)
         {
             foreach (CalendarCharge charge in charges)
-                DayCharges.Add(new CalendarChargeViewModel(charge.Subscription, Describe(charge), text.JoinFacts([charge.Subscription.PaymentMethod, formatter.GetString(charge.Subscription.RenewsAutomatically ? StringKeys.SubscriptionsRenewsAutomatically : StringKeys.SubscriptionsDoesNotRenew)])));
+                DayCharges.Add(new CalendarChargeViewModel(charge.Subscription, SubscriptionText.Initial(charge.Subscription.Name), ColorOf(charge.Subscription.Id), IsCharge(charge) ? text.Amount(charge.Amount, charge.Subscription.Currency) : string.Empty, Describe(charge), text.JoinFacts([charge.Subscription.PaymentMethod, formatter.GetString(charge.Subscription.RenewsAutomatically ? StringKeys.SubscriptionsRenewsAutomatically : StringKeys.SubscriptionsDoesNotRenew)])));
         }
 
         DayEmptyText = formatter.GetString(DayCharges.Count > 0 ? StringKeys.SubscriptionsNothingElseDue : StringKeys.SubscriptionsNothingDueDay);
@@ -1192,7 +1326,7 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
         decimal largest = bars.Count == 0 ? 0 : bars.Max(entry => entry.Amount);
 
         foreach ((string name, decimal amount) in bars)
-            CategorySpend.Add(new CategorySpendViewModel(name, text.Amount(amount, currency), largest == 0 ? 0 : (double)(amount / largest)));
+            CategorySpend.Add(new CategorySpendViewModel(name, text.Amount(amount, currency), largest == 0 ? 0 : (double)(amount / largest), FirstCategoryColor + CategorySpend.Count));
 
         HasCategorySpend = CategorySpend.Count > 0;
         CategoryTotal = HasCategorySpend ? text.Amount(bars.Sum(entry => entry.Amount), currency) : string.Empty;
@@ -1203,7 +1337,7 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
         foreach ((DateOnly day, Subscription subscription) in upcoming)
         {
             bool isFirst = subscription.Status == SubscriptionStatus.FreeTrial && day == subscription.NextDue;
-            Timeline.Add(new TimelineEntryViewModel(subscription.Id, text.DayMonth(day), isFirst ? formatter.Format(StringKeys.SubscriptionsTimelineFirstCharge, subscription.Name) : subscription.Name, text.Amount(subscription.Amount, subscription.Currency), isFirst));
+            Timeline.Add(new TimelineEntryViewModel(subscription.Id, text.DayMonth(day), isFirst ? formatter.Format(StringKeys.SubscriptionsTimelineFirstCharge, subscription.Name) : subscription.Name, text.Amount(subscription.Amount, subscription.Currency), isFirst, ColorOf(subscription.Id)));
         }
 
         HasTimeline = Timeline.Count > 0;
@@ -1321,6 +1455,8 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
         OnPropertyChanged(nameof(View));
         OnPropertyChanged(nameof(IsListView));
         OnPropertyChanged(nameof(IsCalendarView));
+        OnPropertyChanged(nameof(IsPaymentsView));
+        OnPropertyChanged(nameof(ShowsSummary));
         OnPropertyChanged(nameof(IsInsightsView));
     }
 
@@ -1360,6 +1496,14 @@ public sealed partial class SubscriptionsViewModel : ObservableObject
     #endregion
 
     #region Static Methods
+    /// <summary>
+    /// A charge that costs something: not skipped, and not just the day one ends.
+    /// </summary>
+    private static bool IsCharge(CalendarCharge charge)
+    {
+        return charge.Kind is not (ChargeKind.Ends or ChargeKind.Skipped);
+    }
+
     private static string FixedRateText(string currency, string home)
     {
         if (!SubscriptionRules.IsCurrencyCode(home))

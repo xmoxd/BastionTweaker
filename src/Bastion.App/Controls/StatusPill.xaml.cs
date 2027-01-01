@@ -7,8 +7,8 @@ using Microsoft.UI.Xaml.Controls;
 namespace Bastion.App.Controls;
 
 /// <summary>
-/// A small coloured pill with a word or two: a vault item's expiry, or a subscription's
-/// status.
+/// A small coloured pill with a word or two: a vault item's expiry, a subscription's
+/// status, or how a payment is known.
 /// </summary>
 public sealed partial class StatusPill : UserControl
 {
@@ -107,6 +107,21 @@ public sealed partial class StatusPill : UserControl
             SubscriptionStatus.FreeTrial => PillTone.Informational,
             SubscriptionStatus.Cancelled => PillTone.Caution,
             SubscriptionStatus.Expired => PillTone.Critical,
+            _ => PillTone.Neutral
+        };
+    }
+
+    /// <summary>
+    /// Paid and renewed are green, one that renews today blue, an estimate amber and a
+    /// skipped one grey.
+    /// </summary>
+    public static PillTone ToneOfPayment(PaymentOrigin origin)
+    {
+        return origin switch
+        {
+            PaymentOrigin.Paid or PaymentOrigin.Renewed => PillTone.Success,
+            PaymentOrigin.Today => PillTone.Informational,
+            PaymentOrigin.Estimated => PillTone.Caution,
             _ => PillTone.Neutral
         };
     }

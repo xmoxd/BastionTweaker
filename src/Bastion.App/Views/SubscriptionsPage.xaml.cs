@@ -1,15 +1,18 @@
+using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using Bastion.Presentation.Constants;
 using Bastion.Presentation.ViewModels;
+using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+using Windows.UI.Text;
 
 namespace Bastion.App.Views;
 
 /// <summary>
-/// The Subscriptions page: the overview with its three views, the form, the detail, and
+/// The Subscriptions page: the overview with its four views, the form, the detail, and
 /// the cancel, home currency and import dialogs.
 /// </summary>
 public sealed partial class SubscriptionsPage : Page
@@ -17,7 +20,14 @@ public sealed partial class SubscriptionsPage : Page
     #region Constants
     private const double OtherMonthOpacity = 0.45;
     private const double QuietChipOpacity = 0.6;
+    private const double QuietBarOpacity = 0.5;
     private const int DaysInWeek = 7;
+
+    /// <summary>
+    /// A day is never lower than this; shorter windows scroll the month.
+    /// </summary>
+    private const double LowestDay = 72;
+    private const double DayGap = 4;
 
     /// <summary>
     /// Below this width the title, the view switch and the buttons no longer fit on one row.
@@ -39,6 +49,7 @@ public sealed partial class SubscriptionsPage : Page
     {
         ViewModel = App.GetService<SubscriptionsViewModel>();
         InitializeComponent();
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
     #region Private Methods
@@ -62,6 +73,24 @@ public sealed partial class SubscriptionsPage : Page
         {
             openDialog = null;
         }
+    }
+
+    /// <summary>
+    /// Shares the calendar's height between the weeks of the month shown, and tells the view
+    /// model how much fits on a day.
+    /// </summary>
+    private void FitCalendar()
+    {
+        double width = CalendarScroller.ActualWidth;
+        double height = CalendarScroller.ActualHeight;
+
+        if (width <= 0 || height <= 0)
+            return;
+
+        int weeks = ViewModel.CalendarWeeks;
+        double dayHeight = Math.Max(LowestDay, Math.Floor((height - DayGap * (weeks - 1)) / weeks));
+        CalendarLayout.MinItemHeight = dayHeight;
+        ViewModel.FitCalendar((width - DayGap * (DaysInWeek - 1)) / DaysInWeek, dayHeight);
     }
     #endregion
 
@@ -88,6 +117,17 @@ public sealed partial class SubscriptionsPage : Page
     private void OnOverviewSizeChanged(object sender, SizeChangedEventArgs e)
     {
         VisualStateManager.GoToState(this, e.NewSize.Width < NarrowWidth ? NarrowState : WideState, false);
+    }
+
+    private void OnCalendarSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        FitCalendar();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (string.Equals(e.PropertyName, nameof(SubscriptionsViewModel.CalendarWeeks), StringComparison.Ordinal))
+            DispatcherQueue.TryEnqueue(FitCalendar);
     }
 
     private async void OnImportCsvClick(object sender, RoutedEventArgs e)
@@ -160,6 +200,36 @@ public sealed partial class SubscriptionsPage : Page
             ViewModel.OpenChargeManagePageCommand.Execute(charge);
     }
 
+    private void OnPeriodClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: PaymentPeriodViewModel period })
+            ViewModel.SelectPeriodCommand.Execute(period);
+    }
+
+    private void OnPaymentMonthClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: PaymentMonthViewModel month })
+            ViewModel.SelectPaymentMonthCommand.Execute(month);
+    }
+
+    private void OnPaymentClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: PaymentRowViewModel payment })
+            ViewModel.OpenPaymentCommand.Execute(payment);
+    }
+
+    private void OnPaymentShareClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: PaymentShareViewModel share })
+            ViewModel.OpenPaymentShareCommand.Execute(share);
+    }
+
+    private void OnWaitingPaidClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: PaymentWaitingViewModel waiting })
+            ViewModel.ConfirmWaitingCommand.Execute(waiting);
+    }
+
     private void OnTimelineClick(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { Tag: TimelineEntryViewModel entry })
@@ -192,6 +262,16 @@ public sealed partial class SubscriptionsPage : Page
     public static double DayOpacity(bool isInMonth)
     {
         return isInMonth ? 1d : OtherMonthOpacity;
+    }
+
+    public static double BarOpacity(bool isSelected)
+    {
+        return isSelected ? 1d : QuietBarOpacity;
+    }
+
+    public static FontWeight SelectedWeight(bool isSelected)
+    {
+        return isSelected ? FontWeights.SemiBold : FontWeights.Normal;
     }
 
     public static double ChipOpacity(bool isQuiet)

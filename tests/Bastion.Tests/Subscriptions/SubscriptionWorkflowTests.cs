@@ -371,6 +371,23 @@ public sealed class SubscriptionWorkflowTests
     }
 
     [Fact]
+    public void EarlierChargesFollowTheStartDateTheTrialAndThePriceOfTheirTime()
+    {
+        DateOnly day = new DateOnly(2027, 5, 15);
+        Subscription monthEnd = new Subscription { Name = "Bravo", Amount = 12m, Currency = "EUR", NextDue = new DateOnly(2027, 5, 31), AnchorDay = 31, StartDate = new DateOnly(2027, 1, 10), TrialEndsOn = new DateOnly(2027, 1, 31), PriceChanges = [new SubscriptionPriceChange(new DateOnly(2027, 3, 15), 10m, 12m)] };
+
+        Assert.Equal([(new DateOnly(2027, 4, 30), 12m), (new DateOnly(2027, 3, 31), 12m), (new DateOnly(2027, 2, 28), 10m), (new DateOnly(2027, 1, 31), 10m)], PaymentHistory.Estimated(monthEnd, day).Select(entry => (entry.Day, entry.Amount)));
+        Assert.Empty(PaymentHistory.Estimated(monthEnd with { StartDate = null }, day));
+        Assert.Empty(PaymentHistory.Estimated(monthEnd with { Status = SubscriptionStatus.FreeTrial }, day));
+        Assert.Equal(new DateOnly(2027, 3, 31), PaymentHistory.Estimated(monthEnd with { Status = SubscriptionStatus.Paused, PausedOn = new DateOnly(2027, 4, 1) }, day)[0].Day);
+
+        // A recorded payment takes the place of the estimate for its day.
+        Subscription recorded = monthEnd with { Payments = [new SubscriptionPayment(new DateOnly(2027, 4, 30), new DateOnly(2027, 5, 2), 12m, "EUR", PaymentKind.Paid)] };
+        IReadOnlyList<PaymentEntry> entries = PaymentHistory.Entries([recorded], day);
+        Assert.Equal((4, PaymentOrigin.Paid, new DateOnly(2027, 5, 2)), (entries.Count, entries[0].Origin, entries[0].Day));
+    }
+
+    [Fact]
     public void SortingByDueDateAmountAndName()
     {
         Subscription a = new Subscription { Name = "Bravo", Amount = 1, Currency = "EUR", NextDue = today.AddDays(9) };

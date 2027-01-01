@@ -266,6 +266,79 @@ public sealed class SubscriptionsPageTests : IDisposable
     }
 
     [Fact]
+    public async Task PaymentsListEachPeriodWithEarlierChargesWorkedOutFromTheStartDateAsync()
+    {
+        Seed(Contoso());
+        SubscriptionsViewModel page = await LoadedAsync();
+        page.ViewIndex = 2;
+
+        Assert.Equal((true, false), (page.IsPaymentsView, page.ShowsSummary));
+        Assert.Equal([("Today", "0.00 USD", "No payments"), ("Last 7 days", "0.00 USD", "No payments"), ("Last 30 days", "12.99 USD", "1 payment"), ("This year", "142.89 USD", "11 payments"), ("Everything", "272.79 USD", "21 payments")], page.PaymentPeriods.Select(period => (period.Title, period.TotalText, period.CountText)));
+        Assert.Equal("Last 30 days", page.PaymentPeriods.Single(period => period.IsSelected).Title);
+        PaymentGroupViewModel group = Assert.Single(page.PaymentGroups);
+        Assert.Equal(("November 2026", "12.99 USD"), (group.Title, group.TotalText));
+        PaymentRowViewModel row = Assert.Single(group.Rows);
+        Assert.Equal(("Contoso Stream", "21 Nov 2026", "Estimated", "12.99 USD"), (row.Name, row.DateText, row.OriginText, row.AmountText));
+        Assert.True(page.HasEstimates);
+
+        page.SelectPeriodCommand.Execute(page.PaymentPeriods[4]);
+        Assert.Equal(21, page.PaymentGroups.Count);
+        Assert.Equal("272.79 USD", Assert.Single(page.PaymentShares).AmountText);
+
+        Assert.Equal(12, page.PaymentMonths.Count);
+        page.SelectPaymentMonthCommand.Execute(page.PaymentMonths[9]);
+        Assert.Equal(("October 2026", "12.99 USD", true), (page.PaymentsTitle, page.PaymentsTotal, page.PaymentMonths[9].IsSelected));
+        Assert.DoesNotContain(page.PaymentPeriods, period => period.IsSelected);
+        page.SelectPaymentMonthCommand.Execute(page.PaymentMonths[9]);
+        Assert.Equal("Everything", page.PaymentsTitle);
+
+        page.PaymentSearch = "litware";
+        Assert.Empty(page.PaymentGroups);
+        Assert.Equal("No payment matches that name.", page.PaymentsEmptyText);
+        page.PaymentSearch = "contoso";
+        page.OpenPaymentCommand.Execute(page.PaymentGroups[0].Rows[0]);
+        Assert.Equal(SubscriptionsScreen.Detail, page.Screen);
+    }
+
+    [Fact]
+    public async Task AChargeDueTodayCountsWhenItRenewsItselfAndWaitsForAnAnswerWhenItDoesNotAsync()
+    {
+        Seed(Contoso() with { NextDue = today, AnchorDay = 19, StartDate = null }, Adatum() with { NextDue = today, AnchorDay = 19, RenewsAutomatically = false, Currency = "USD" });
+        SubscriptionsViewModel page = await LoadedAsync();
+
+        Assert.Equal(("12.99 USD", "1 payment"), (page.PaymentPeriods[0].TotalText, page.PaymentPeriods[0].CountText));
+        Assert.Equal(PaymentOrigin.Today, page.PaymentGroups[0].Rows[0].Origin);
+        PaymentWaitingViewModel waiting = Assert.Single(page.PaymentsWaiting);
+        Assert.Equal(("Adatum News", "Mark Adatum News as paid"), (waiting.Name, waiting.ButtonName));
+
+        await page.ConfirmWaitingCommand.ExecuteAsync(waiting);
+        Assert.Empty(page.PaymentsWaiting);
+        Assert.False(page.HasWaiting);
+        Assert.Equal(("19.49 USD", "2 payments"), (page.PaymentPeriods[0].TotalText, page.PaymentPeriods[0].CountText));
+        Assert.Equal(["Paid", "Renews today"], page.PaymentGroups[0].Rows.Select(row => row.OriginText));
+        Assert.Equal(new DateOnly(2026, 12, 26), store.Load(out _)!.Subscriptions.Single(subscription => subscription.Name == "Adatum News").NextDue);
+    }
+
+    [Fact]
+    public async Task TheCalendarMarksWhatIsPaidAndFitsMoreOnTallerDaysAsync()
+    {
+        Seed(Contoso() with { NextDue = new DateOnly(2026, 12, 22), AnchorDay = 22 }, Adatum(), Fabrikam() with { NextDue = new DateOnly(2026, 12, 22), TrialEndsOn = new DateOnly(2026, 12, 22), AnchorDay = 22 });
+        SubscriptionsViewModel page = await LoadedAsync();
+        CalendarDayViewModel busy = page.CalendarDays.Single(day => day.Date == new DateOnly(2026, 12, 22));
+        Assert.Equal((2, "+1 more"), (busy.Chips.Count, busy.MoreText));
+        Assert.Equal(string.Empty, busy.Chips[0].AmountText);
+
+        page.FitCalendar(200, 180);
+        busy = page.CalendarDays.Single(day => day.Date == new DateOnly(2026, 12, 22));
+        Assert.Equal((3, false), (busy.Chips.Count, busy.HasMore));
+        Assert.Contains(busy.Chips, chip => chip.AmountText == "12.99 USD");
+
+        page.PreviousMonthCommand.Execute(null);
+        Assert.True(page.CalendarDays.Single(day => day.Date == new DateOnly(2026, 11, 22)).Chips.Single().IsPaid);
+        Assert.Equal((1d, "1 of 1 payments done", "12.99 USD this month"), (page.MonthProgress, page.MonthProgressText, page.MonthTotal));
+    }
+
+    [Fact]
     public async Task SubscriptionsGoOutToCsvAndComeBackWithBrokenRowsNamedAsync()
     {
         Seed(Contoso(), Adatum());

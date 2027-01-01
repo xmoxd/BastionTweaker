@@ -4546,6 +4546,86 @@ This key opens your vault if you forget your master password. Keep it somewhere 
     <value>Calendar</value>
     <comment>View choice</comment>
   </data>
+  <data name="Subscriptions_ViewPayments" xml:space="preserve">
+    <value>Payments</value>
+    <comment>View choice</comment>
+  </data>
+  <data name="Subscriptions_PaymentsToday" xml:space="preserve">
+    <value>Today</value>
+    <comment>Payment history: period card and group title</comment>
+  </data>
+  <data name="Subscriptions_PaymentsYesterday" xml:space="preserve">
+    <value>Yesterday</value>
+    <comment>Payment history: group title</comment>
+  </data>
+  <data name="Subscriptions_PaymentsEarlierInMonth" xml:space="preserve">
+    <value>Earlier in {0}</value>
+    <comment>{0}: month name. Payment history: group title</comment>
+  </data>
+  <data name="Subscriptions_PaymentsSevenDays" xml:space="preserve">
+    <value>Last 7 days</value>
+    <comment>Payment history: period card and group title</comment>
+  </data>
+  <data name="Subscriptions_PaymentsThirtyDays" xml:space="preserve">
+    <value>Last 30 days</value>
+    <comment>Payment history: period card</comment>
+  </data>
+  <data name="Subscriptions_PaymentsThisYear" xml:space="preserve">
+    <value>This year</value>
+    <comment>Payment history: period card</comment>
+  </data>
+  <data name="Subscriptions_PaymentsEverything" xml:space="preserve">
+    <value>Everything</value>
+    <comment>Payment history: period card for all payments</comment>
+  </data>
+  <data name="Subscriptions_PaymentsNone" xml:space="preserve">
+    <value>No payments</value>
+    <comment>A period or month with no payments</comment>
+  </data>
+  <data name="Subscriptions_PaymentsCount_One" xml:space="preserve">
+    <value>1 payment</value>
+    <comment>One payment</comment>
+  </data>
+  <data name="Subscriptions_PaymentsCount" xml:space="preserve">
+    <value>{0} payments</value>
+    <comment>{0}: number of payments</comment>
+  </data>
+  <data name="Subscriptions_PaymentsNothing" xml:space="preserve">
+    <value>Nothing was paid in this period. Add a start date to a subscription to fill in its earlier payments.</value>
+    <comment>Payment history: empty list</comment>
+  </data>
+  <data name="Subscriptions_PaymentsNoMatch" xml:space="preserve">
+    <value>No payment matches that name.</value>
+    <comment>Payment history: nothing found by the search</comment>
+  </data>
+  <data name="Subscriptions_PaymentsMarkName" xml:space="preserve">
+    <value>Mark {0} as paid</value>
+    <comment>{0}: subscription name. Name of the button for screen readers</comment>
+  </data>
+  <data name="Subscriptions_PaymentEstimated" xml:space="preserve">
+    <value>Estimated</value>
+    <comment>Payment history: worked out from the start date</comment>
+  </data>
+  <data name="Subscriptions_PaymentRenewsToday" xml:space="preserve">
+    <value>Renews today</value>
+    <comment>Payment history: renews on its own today</comment>
+  </data>
+  <data name="Subscriptions_MonthTotal" xml:space="preserve">
+    <value>{0} this month</value>
+    <comment>{0}: amount. Calendar, under the month</comment>
+  </data>
+  <data name="Subscriptions_MonthProgress" xml:space="preserve">
+    <value>{0} of {1} payments done</value>
+    <comment>{0}: payments made, {1}: payments in the month</comment>
+  </data>
+  <data name="Subscriptions_DaysAgo_One" xml:space="preserve">
+    <value>yesterday</value>
+    <comment>Calendar day panel, one day ago</comment>
+  </data>
+  <data name="Subscriptions_DaysAgo" xml:space="preserve">
+    <value>{0} days ago</value>
+    <comment>{0}: number of days</comment>
+  </data>
   <data name="Vault_ExpiryInDays" xml:space="preserve">
     <value>In {0} days</value>
     <comment>{0}: number of days. Expiry choice</comment>
@@ -5421,6 +5501,58 @@ This key opens your vault if you forget your master password. Keep it somewhere 
   <data name="SubsViewCalendar.Content" xml:space="preserve">
     <value>Calendar</value>
     <comment>View switcher item.</comment>
+  </data>
+  <data name="SubsViewPayments.Content" xml:space="preserve">
+    <value>Payments</value>
+    <comment>View switcher item.</comment>
+  </data>
+  <data name="SubsPaidEachMonth.Text" xml:space="preserve">
+    <value>Paid each month</value>
+    <comment>Title of the payment chart.</comment>
+  </data>
+  <data name="SubsPaidEachMonthHint.Text" xml:space="preserve">
+    <value>Select a month to see its payments</value>
+    <comment>Hint under the payment chart title.</comment>
+  </data>
+  <data name="SubsPaymentSearch.PlaceholderText" xml:space="preserve">
+    <value>Search payments</value>
+    <comment>Placeholder of the payment search box.</comment>
+  </data>
+  <data name="SubsPaymentSearch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Search payments</value>
+    <comment>Name of the payment search box.</comment>
+  </data>
+  <data name="SubsWhereItWent.Text" xml:space="preserve">
+    <value>Where it went</value>
+    <comment>Title of the cost per subscription.</comment>
+  </data>
+  <data name="SubsWaitingTitle.Text" xml:space="preserve">
+    <value>Were these paid?</value>
+    <comment>Title over charges that do not renew on their own and are due.</comment>
+  </data>
+  <data name="SubsWaitingPaid.Content" xml:space="preserve">
+    <value>Mark as paid</value>
+    <comment>Button that records a payment.</comment>
+  </data>
+  <data name="SubsShowMorePayments.Content" xml:space="preserve">
+    <value>Show more</value>
+    <comment>Button that lists more payments.</comment>
+  </data>
+  <data name="SubsEstimatedHint.Text" xml:space="preserve">
+    <value>Estimated payments come from each subscription's start date and price.</value>
+    <comment>Note under the payment list.</comment>
+  </data>
+  <data name="SubsMonthProgressTitle.Text" xml:space="preserve">
+    <value>Paid so far</value>
+    <comment>Title of the month card.</comment>
+  </data>
+  <data name="SubsMonthPaid.Text" xml:space="preserve">
+    <value>Paid</value>
+    <comment>Month card.</comment>
+  </data>
+  <data name="SubsMonthToCome.Text" xml:space="preserve">
+    <value>To come</value>
+    <comment>Month card.</comment>
   </data>
   <data name="VaultExpiresChoice.Header" xml:space="preserve">
     <value>Expires</value>

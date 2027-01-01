@@ -51,7 +51,7 @@ public static class SubscriptionSteps
             new E2EStep("subs-month-end", Area, "Paying a charge due on 31 January moves it to 28 February", MonthEnd),
             new E2EStep("subs-history", Area, "Mark as paid and Skip are in the payment history; a new amount records a price change", PaymentsAndPrices),
             new E2EStep("subs-cancel", Area, "Cancel keeps the subscription until the paid period ends", CancelKeeps),
-            new E2EStep("subs-calendar", Area, "The calendar's day panel and Insights", CalendarAndInsights),
+            new E2EStep("subs-calendar", Area, "The calendar's day panel, the payments so far and Insights", CalendarAndInsights),
             new E2EStep("subs-csv", Area, "CSV export, then import into an empty list", CsvRoundTrip),
             new E2EStep("subs-file", Area, "The file on disk is protected with no readable names, and a damaged file is set aside safely", FileOnDisk),
             new E2EStep("subs-reminders", Area, "A free trial ending tomorrow and a renewal in 3 days, each with its reminder due today", RemindersDueToday),
@@ -341,7 +341,14 @@ public static class SubscriptionSteps
         context.Note($"monthly: {monthly}; yearly: {yearly}");
         context.Check(monthly.Contains("USD", StringComparison.Ordinal) && monthly.Contains("EUR", StringComparison.Ordinal), $"The monthly total is not shown per currency: '{monthly}'.");
         ExpectNear(context, monthly, usdMonthly, "the monthly total in USD");
-        ExpectNear(context, monthly, eurMonthly, "the monthly total in EUR");
+
+        // With a home currency from the Windows region and no EUR rate, the card asks for the
+        // rate; without a home currency it lists the EUR total beside the USD one.
+        if (monthly.Contains(context.Text("Subscriptions_AddRateForTotal", "EUR"), StringComparison.Ordinal))
+            context.Pass("the card asks for the missing EUR rate");
+        else
+            ExpectNear(context, monthly, eurMonthly, "the monthly total in EUR");
+
         ExpectNear(context, yearly + " " + monthly, usdMonthly * 12, "the yearly total in USD");
         string active = AllText(app, "SubsActiveCount");
         context.Check(active.Contains('7', StringComparison.Ordinal), $"The number active is shown as '{active}'.");
@@ -353,7 +360,8 @@ public static class SubscriptionSteps
         app.Choose(app.Find("SubsHomeCurrencyChoice"), "USD");
         app.Type(app.Find("SubsRate", PageWait), "1.10");
         dialog.Confirm();
-        context.Eventually(() => AllText(app, "SubsMonthly").Contains(context.Text("Subscriptions_InAll", string.Empty).Trim(), StringComparison.Ordinal) || AllText(app, "SubsMonthlyDetail").Contains(context.Text("Subscriptions_InAll", string.Empty).Trim(), StringComparison.Ordinal), PageWait, "a total in the home currency");
+        string includes = context.Text("Subscriptions_Includes", string.Empty).Trim();
+        context.Eventually(() => AllText(app, "SubsMonthlyDetail").Contains(includes, StringComparison.Ordinal), PageWait, "a total in the home currency");
         ExpectNear(context, AllText(app, "SubsMonthly") + " " + AllText(app, "SubsMonthlyDetail"), usdMonthly + (eurMonthly * 1.10), "the monthly total in USD at 1 EUR = 1.10 USD");
 
         ClickMenuItem(app, "SubsMore", "SubsHomeCurrency");
@@ -460,6 +468,19 @@ public static class SubscriptionSteps
         app.Click(app.Find("SubsDay", dayName, PageWait));
         context.Eventually(() => Shows(app, WeeklyName) && Shows(app, context.Text("Subscriptions_DayRenewal", "\u0001").Split('\u0001')[0]), PageWait, "the day panel to list the renewals");
         context.Pass($"the day panel for {dayName} lists its renewals");
+
+        // An earlier step marked a charge of this one as paid, so it is among today's.
+        app.ClickId("SubsViewPayments");
+        app.Click(app.Find("SubsPeriod", context.Text("Subscriptions_PaymentsToday"), PageWait));
+        context.Eventually(() => AllText(app, "SubsPaymentsTitle").Contains(context.Text("Subscriptions_PaymentsToday"), StringComparison.Ordinal), PageWait, "today's payments");
+        app.Find("SubsPayment", StreamName, PageWait);
+        app.Type(app.Find("SubsPaymentSearch"), "no such name");
+        context.Eventually(() => AllText(app, "SubsPaymentsEmpty").Contains(context.Text("Subscriptions_PaymentsNoMatch"), StringComparison.Ordinal), PageWait, "the search to find nothing");
+        app.Type(app.Find("SubsPaymentSearch"), StreamName);
+        app.Click(app.Find("SubsPayment", StreamName, PageWait));
+        app.Find("SubsDetailTitle", PageWait);
+        BackToList(app);
+        context.Pass("Payments lists what was paid today, searches it and opens the subscription");
 
         app.ClickId("SubsViewInsights");
         context.Eventually(() => AllText(app, "SubsCategorySpend").Contains("Entertainment", StringComparison.Ordinal), PageWait, "spending by category");

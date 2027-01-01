@@ -3,7 +3,7 @@ using Bastion.Core.Models;
 namespace Bastion.Presentation.ViewModels;
 
 /// <summary>
-/// A card in the calendar's day panel: the subscription, what happens that day, and its
+/// A card in the calendar's day panel: the subscription in its colour, what happens that day, its
 /// payment method and whether it renews on its own.
 /// </summary>
 public sealed class CalendarChargeViewModel
@@ -19,6 +19,12 @@ public sealed class CalendarChargeViewModel
         }
     }
 
+    public string Initial { get; }
+
+    public int ColorIndex { get; }
+
+    public string AmountText { get; }
+
     public string Description { get; }
 
     public string Detail { get; }
@@ -32,9 +38,12 @@ public sealed class CalendarChargeViewModel
     }
     #endregion
 
-    public CalendarChargeViewModel(Subscription subscription, string description, string detail)
+    public CalendarChargeViewModel(Subscription subscription, string initial, int colorIndex, string amountText, string description, string detail)
     {
         Subscription = subscription;
+        Initial = initial;
+        ColorIndex = colorIndex;
+        AmountText = amountText;
         Description = description;
         Detail = detail;
     }

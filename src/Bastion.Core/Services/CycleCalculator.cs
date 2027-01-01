@@ -28,6 +28,20 @@ public static class CycleCalculator
     }
 
     /// <summary>
+    /// The due date one cycle before, keeping the anchor day as <see cref="Next"/> does.
+    /// </summary>
+    public static DateOnly Previous(DateOnly current, BillingCycle cycle, int anchorDay)
+    {
+        return cycle.Unit switch
+        {
+            CycleUnit.Day => current.AddDays(-cycle.Every),
+            CycleUnit.Week => current.AddDays(-7 * cycle.Every),
+            CycleUnit.Month => AddMonthsKeepingDay(current, -cycle.Every, anchorDay),
+            _ => AddMonthsKeepingDay(current, -12 * cycle.Every, anchorDay)
+        };
+    }
+
+    /// <summary>
     /// The first due date on or after <paramref name="day"/>, stepping from
     /// <paramref name="current"/>.
     /// </summary>
